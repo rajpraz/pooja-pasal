@@ -16,4 +16,8 @@ abstract final class ApiConfig {
     }
     return 'http://127.0.0.1:8000/api';
   }
+
+  /// The public privacy policy page the API serves next to `/api`.
+  static Uri get privacyPolicyUrl =>
+      Uri.parse('${baseUrl.replaceFirst(RegExp(r'/api/?$'), '')}/privacy');
 }

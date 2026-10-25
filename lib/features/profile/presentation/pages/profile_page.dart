@@ -6,6 +6,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/appearance_sheet.dart';
 import 'package:pooja_pasal/app/theme/theme_mode_provider.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
+import 'package:pooja_pasal/core/widgets/privacy_policy_link.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:pooja_pasal/features/profile/presentation/widgets/seller_application_dialog.dart';
@@ -200,6 +201,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ),
                   _tile(Icons.help_outline, 'Help & Support',
                       () => context.push(RouteNames.helpSupport)),
+                  _tile(Icons.privacy_tip_outlined, 'Privacy Policy',
+                      () => openPrivacyPolicy(context)),
                   ListTile(
                     leading: Icon(Icons.logout, color: AppColors.accent),
                     title: Text('Logout', style: TextStyle(color: AppColors.text)),

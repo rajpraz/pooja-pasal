@@ -5,6 +5,7 @@ import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/appearance_sheet.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/widgets/privacy_policy_link.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/core/widgets/stat_card.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -99,6 +100,10 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
           PopupMenuButton<void>(
             tooltip: 'More',
             itemBuilder: (_) => [
+              PopupMenuItem(
+                onTap: () => openPrivacyPolicy(context),
+                child: const Text('Privacy Policy'),
+              ),
               PopupMenuItem(
                 onTap: _deleteAccount,
                 child: Text('Delete account', style: TextStyle(color: AppColors.error)),

@@ -5,6 +5,7 @@ import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
+import 'package:pooja_pasal/core/widgets/privacy_policy_link.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 
 class SignUpPage extends ConsumerStatefulWidget {
@@ -232,6 +233,24 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                             )
                           : const Text('Sign Up',
                               style: TextStyle(fontSize: 18, color: Colors.white)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Center(
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      children: [
+                        Text('By signing up you agree to our ',
+                            style: TextStyle(color: AppColors.muted, fontSize: 13)),
+                        GestureDetector(
+                          onTap: () => openPrivacyPolicy(context),
+                          child: Text('Privacy Policy',
+                              style: TextStyle(
+                                  color: AppColors.accent,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600)),
+                        ),
+                      ],
                     ),
                   ),
                 ],

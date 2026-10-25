@@ -10,6 +10,7 @@ import 'package:pooja_pasal/core/widgets/stat_card.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
+import 'package:pooja_pasal/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:pooja_pasal/features/seller/dashboard/domain/entities/seller_dashboard_stats.dart';
 import 'package:pooja_pasal/features/seller/dashboard/presentation/providers/seller_dashboard_stats_provider.dart';
 import 'package:pooja_pasal/features/seller/orders/presentation/pages/seller_orders_page.dart';
@@ -67,6 +68,13 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
     context.go('${RouteNames.login}?role=seller');
   }
 
+  Future<void> _deleteAccount() async {
+    if (!await showDeleteAccountDialog(context, ref) || !mounted) return;
+    context.go('${RouteNames.login}?role=seller');
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Your account has been deleted.')));
+  }
+
   @override
   Widget build(BuildContext context) {
     final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
@@ -87,6 +95,15 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
             icon: const Icon(Icons.logout),
             onPressed: logout,
             tooltip: 'Logout',
+          ),
+          PopupMenuButton<void>(
+            tooltip: 'More',
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                onTap: _deleteAccount,
+                child: Text('Delete account', style: TextStyle(color: AppColors.error)),
+              ),
+            ],
           ),
         ],
       ),

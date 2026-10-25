@@ -40,7 +40,7 @@ class FakeAuthRepository implements AuthRepository {
   }) async {}
 
   @override
-  Future<void> signIn({required String email, required String password}) async {}
+  Future<void> signIn({required String email, required String password, String? asRole}) async {}
 
   @override
   Future<void> sendPasswordResetEmail(String email) async {}
@@ -56,6 +56,9 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> applyToSell({required String shopName, required String phone, String? reason}) async {}
+
+  @override
+  Future<void> deleteAccount(String password) async {}
 
   @override
   Future<void> signOut() async {}

@@ -140,6 +140,34 @@ void main() {
       expect(auth.currentUser!.uid, 'u1');
     });
 
+    test('signing in on the wrong role tab is refused and the token revoked', () async {
+      final fake = _FakeApi({
+        'POST /auth/login': (_) => {'token': 'tok', 'user': _user},
+        'POST /auth/logout': (_) => <String, dynamic>{},
+      });
+      final auth = AuthRemoteDataSource(fake.api);
+      await expectLater(
+        auth.signIn(email: 'sita@example.com', password: 'password123', asRole: 'seller'),
+        throwsA(isA<AuthException>().having((e) => e.code, 'code', 'wrong-role')),
+      );
+      expect(auth.currentUser, isNull);
+      expect(fake.tokens.token, isNull);
+      expect(fake.calls, ['POST /auth/login', 'POST /auth/logout']);
+      expect(fake.requests.last.headers['Authorization'], 'Bearer tok');
+    });
+
+    test('an admin may sign in from either role tab', () async {
+      final fake = _FakeApi({
+        'POST /auth/login': (_) => {
+              'token': 'tok',
+              'user': {..._user, 'role': 'admin'},
+            },
+      });
+      final auth = AuthRemoteDataSource(fake.api);
+      await auth.signIn(email: 'sita@example.com', password: 'password123', asRole: 'buyer');
+      expect(auth.currentUser, isNotNull);
+    });
+
     test('bad credentials surface as AuthException with the API message', () async {
       final fake = _FakeApi({
         'POST /auth/login': (_) => http.Response(

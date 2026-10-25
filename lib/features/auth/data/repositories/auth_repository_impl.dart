@@ -42,8 +42,8 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> signIn({required String email, required String password}) {
-    return _dataSource.signIn(email: email, password: password);
+  Future<void> signIn({required String email, required String password, String? asRole}) {
+    return _dataSource.signIn(email: email, password: password, asRole: asRole);
   }
 
   @override
@@ -67,6 +67,9 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> applyToSell({required String shopName, required String phone, String? reason}) {
     return _dataSource.applyToSell(shopName: shopName, phone: phone, reason: reason);
   }
+
+  @override
+  Future<void> deleteAccount(String password) => _dataSource.deleteAccount(password);
 
   @override
   Future<void> signOut() => _dataSource.signOut();

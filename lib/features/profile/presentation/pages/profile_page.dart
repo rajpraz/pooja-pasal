@@ -7,6 +7,7 @@ import 'package:pooja_pasal/app/theme/appearance_sheet.dart';
 import 'package:pooja_pasal/app/theme/theme_mode_provider.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:pooja_pasal/features/profile/presentation/widgets/seller_application_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -62,6 +63,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     await ref.read(signOutActionProvider)();
     if (!mounted) return;
     context.go(RouteNames.login);
+  }
+
+  Future<void> _deleteAccount() async {
+    if (!await showDeleteAccountDialog(context, ref) || !mounted) return;
+    context.go(RouteNames.login);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Your account has been deleted.')));
   }
 
   Widget _tile(IconData icon, String label, VoidCallback onTap, {String? trailingText}) {
@@ -197,6 +205,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     title: Text('Logout', style: TextStyle(color: AppColors.text)),
                     onTap: _logout,
                   ),
+                  // Admins are kept out of this so the shop can't lose its last one.
+                  if (userDocAsync.value case final user? when user.role != 'admin') ...[
+                    Divider(height: 1, color: AppColors.border),
+                    ListTile(
+                      leading: Icon(Icons.delete_forever_outlined, color: AppColors.error),
+                      title: Text('Delete account', style: TextStyle(color: AppColors.error)),
+                      onTap: _deleteAccount,
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -96,12 +96,30 @@ class AuthRemoteDataSource {
     }
   }
 
-  Future<void> signIn({required String email, required String password}) async {
+  /// With [asRole], an account of a different role is turned away before
+  /// any session starts (admins excepted — they have no login tab of
+  /// their own), so the router never sees it signed in.
+  Future<void> signIn({required String email, required String password, String? asRole}) async {
+    final dynamic payload;
     try {
-      await _startSession(await _api.post('/auth/login', {'email': email, 'password': password}));
+      payload = await _api.post('/auth/login', {'email': email, 'password': password});
     } on AppFunctionException catch (e) {
       throw AuthException(e.code, e.message);
     }
+    final role = ((payload as Map<String, dynamic>)['user'] as Map<String, dynamic>)['role'];
+    if (asRole != null && role != 'admin' && role != asRole) {
+      // Revoke the token the server just issued instead of leaving it live.
+      await _api.tokenStore.write(payload['token'] as String);
+      try {
+        await _api.post('/auth/logout');
+      } on AppFunctionException {
+        // The token is dropped locally either way.
+      }
+      await _api.tokenStore.clear();
+      throw AuthException('wrong-role',
+          'This is a $role account. Switch to the ${role == 'seller' ? 'Seller' : 'Buyer'} tab to log in.');
+    }
+    await _startSession(payload);
   }
 
   Future<void> sendPasswordResetEmail(String email) async {
@@ -133,6 +151,17 @@ class AuthRemoteDataSource {
       if (reason != null && reason.isNotEmpty) 'reason': reason,
     });
     _api.notifyChanged(const [ApiTopics.profile]);
+  }
+
+  /// Permanently deletes the signed-in account (the API re-checks
+  /// [password]), then ends the session locally.
+  Future<void> deleteAccount(String password) async {
+    try {
+      await _api.delete('/auth/account', {'password': password});
+    } on AppFunctionException catch (e) {
+      throw AuthException(e.code, e.message);
+    }
+    await _clearSession();
   }
 
   Future<void> signOut() async {

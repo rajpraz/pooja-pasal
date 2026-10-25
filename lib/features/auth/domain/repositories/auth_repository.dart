@@ -27,7 +27,9 @@ abstract class AuthRepository {
     String? shopName,
   });
 
-  Future<void> signIn({required String email, required String password});
+  /// With [asRole], rejects (with an [AuthException]) an account whose role
+  /// doesn't match, other than an admin's, without signing it in.
+  Future<void> signIn({required String email, required String password, String? asRole});
 
   Future<void> sendPasswordResetEmail(String email);
 
@@ -42,6 +44,10 @@ abstract class AuthRepository {
   /// Files (or re-files after a rejection) a seller application for the
   /// signed-in buyer.
   Future<void> applyToSell({required String shopName, required String phone, String? reason});
+
+  /// Permanently deletes the signed-in account after re-checking its
+  /// [password], and signs out.
+  Future<void> deleteAccount(String password);
 
   Future<void> signOut();
 }

@@ -60,7 +60,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final authRepository = ref.read(authRepositoryProvider);
 
     try {
-      await authRepository.signIn(email: email, password: password);
+      await authRepository.signIn(email: email, password: password, asRole: currentRole);
       final user = authRepository.currentUser;
       final appUser = user == null ? null : await authRepository.getUserDoc(user.uid);
 

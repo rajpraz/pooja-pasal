@@ -38,6 +38,15 @@ final signOutActionProvider = Provider<Future<void> Function()>((ref) {
   };
 });
 
+/// Deletes the account for good, first unregistering this device from push
+/// (afterwards there is no token left to do it with).
+final deleteAccountActionProvider = Provider<Future<void> Function(String password)>((ref) {
+  return (password) async {
+    await ref.read(pushNotificationServiceProvider).onSigningOut();
+    await ref.read(authRepositoryProvider).deleteAccount(password);
+  };
+});
+
 /// For providers holding one account's data: watching this makes them
 /// restart with the new token whenever someone signs in or out, and returns
 /// false once signed out so they stop fetching (and polling) altogether.

@@ -78,10 +78,35 @@ Seeded accounts (development only), password `password123`:
 | Delivery fee shown in the cart preview | `lib/features/cart/domain/pricing_service.dart` — keep in sync with the API's `config/shop.php` |
 | Push | `lib/firebase_options.dart`, `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`; server side needs `FCM_CREDENTIALS` |
 
-The Android application ID is still `com.example.untitled3`, because the
-Firebase app (push) is registered under it. To change it, register the new
-ID in the Firebase console, re-run `flutterfire configure`, then update
-`applicationId`/`namespace` in `android/app/build.gradle`.
+The app ID is `com.poojapasal.app` on Android (`applicationId`/`namespace`
+in `android/app/build.gradle`) and iOS (`PRODUCT_BUNDLE_IDENTIFIER`). The
+Firebase apps (push) must be registered under the same ID: add it in the
+Firebase console, then re-run `flutterfire configure` to regenerate
+`lib/firebase_options.dart`, `android/app/google-services.json` and
+`ios/Runner/GoogleService-Info.plist`.
+
+## Android release signing
+
+Play Store builds must be signed with your own upload key. Create it once
+and back up the `.jks` file and its passwords somewhere safe — losing them
+means you can't ship updates under the same key:
+
+```bash
+keytool -genkey -v -keystore ~/pooja-pasal-upload.jks -keyalg RSA \
+  -keysize 2048 -validity 10000 -alias upload
+```
+
+Then create `android/key.properties` (git-ignored, never commit it):
+
+```properties
+storePassword=<store password>
+keyPassword=<key password>
+keyAlias=upload
+storeFile=/Users/<you>/pooja-pasal-upload.jks
+```
+
+`flutter build appbundle` then signs with it. Without `key.properties`,
+release builds fall back to the debug key, which Play rejects.
 
 ## Code quality
 

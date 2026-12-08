@@ -19,7 +19,11 @@ class SupportInfo {
   final String hours;
   final List<Faq> faqs;
 
-  const SupportInfo({this.email = '', this.phone = '', this.hours = '', this.faqs = const []});
+  const SupportInfo(
+      {this.email = '',
+      this.phone = '',
+      this.hours = '',
+      this.faqs = const []});
 
   factory SupportInfo.fromJson(Map<String, dynamic> map) => SupportInfo(
         email: map.str('email'),

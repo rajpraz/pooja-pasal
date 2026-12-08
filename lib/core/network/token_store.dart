@@ -11,8 +11,12 @@ class TokenStore {
   // Kept on this device only: not synced to iCloud Keychain or restored
   // from a backup onto another phone.
   static const _storage = FlutterSecureStorage(
-    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
+    iOptions: IOSOptions(
+        accessibility: KeychainAccessibility.first_unlock_this_device),
   );
+
+  /// Not a secret, so plain preferences are fine.
+  static const _emailKey = 'remembered_email';
 
   String? _cached;
   bool _loaded = false;
@@ -31,11 +35,35 @@ class TokenStore {
     return _cached;
   }
 
-  Future<void> write(String token) async {
+  /// Stores [token]. With [persist] false it lives in memory only, so the
+  /// user is signed out when the app is closed.
+  Future<void> write(String token, {bool persist = true}) async {
     _cached = token;
     _loaded = true;
-    await _storage.write(key: _key, value: token);
-    await (await SharedPreferences.getInstance()).setBool(_installedKey, true);
+    if (persist) {
+      await _storage.write(key: _key, value: token);
+      await (await SharedPreferences.getInstance())
+          .setBool(_installedKey, true);
+    } else {
+      // "Remember me" off: keep it in memory only, and drop any saved one.
+      await _storage.delete(key: _key);
+    }
+  }
+
+  /// The email saved by the last "Remember me" sign-in, if any.
+  Future<String?> readRememberedEmail() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_emailKey);
+  }
+
+  /// Saves [email] for pre-filling the login form, or forgets it when null.
+  Future<void> writeRememberedEmail(String? email) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (email == null) {
+      await prefs.remove(_emailKey);
+    } else {
+      await prefs.setString(_emailKey, email);
+    }
   }
 
   Future<void> clear() async {

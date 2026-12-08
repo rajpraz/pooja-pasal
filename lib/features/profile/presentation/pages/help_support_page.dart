@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/support_info.dart';
 import 'package:pooja_pasal/features/storefront/presentation/providers/storefront_providers.dart';
@@ -24,7 +25,7 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
   Future<void> _open(Uri uri) async {
     final opened = await launchUrl(uri).catchError((_) => false);
     if (!opened && mounted) {
-      showMessage(context, 'No app available to open ${uri.path}.');
+      showMessage(context, tr('No app available to open {0}.', [uri.path]));
     }
   }
 
@@ -33,11 +34,11 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
     final infoAsync = ref.watch(supportInfoProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Help & Support')),
+      appBar: AppBar(title: Text(tr('Help & Support'))),
       body: infoAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
-            title: 'Could not load help',
+            title: tr('Could not load help'),
             error: err,
             onRetry: () => ref.invalidate(supportInfoProvider)),
         data: (info) => RefreshIndicator(
@@ -54,7 +55,8 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
         ? info.faqs
         : info.faqs
             .where((f) =>
-                f.question.toLowerCase().contains(query) || f.answer.toLowerCase().contains(query))
+                f.question.toLowerCase().contains(query) ||
+                f.answer.toLowerCase().contains(query))
             .toList();
     final hasContact = info.phone.isNotEmpty || info.email.isNotEmpty;
 
@@ -63,15 +65,16 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
       padding: const EdgeInsets.all(16),
       children: [
         if (info.faqs.isNotEmpty) ...[
-          const Text('Frequently Asked Questions',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(tr('Frequently Asked Questions'),
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           if (info.faqs.length > 4) ...[
             TextField(
               onChanged: (v) => setState(() => _filter = v),
-              decoration: const InputDecoration(
-                hintText: 'Search help topics',
-                prefixIcon: Icon(Icons.search),
+              decoration: InputDecoration(
+                hintText: tr('Search help topics'),
+                prefixIcon: const Icon(Icons.search),
                 isDense: true,
               ),
             ),
@@ -84,7 +87,8 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
                   style: TextStyle(color: AppColors.muted)),
             ),
           ...faqs.map((faq) => Theme(
-                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                data: Theme.of(context)
+                    .copyWith(dividerColor: Colors.transparent),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Material(
@@ -96,11 +100,13 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
                     ),
                     child: ExpansionTile(
                       title: Text(faq.question,
-                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w600, fontSize: 14)),
                       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                       expandedCrossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SelectableText(faq.answer, style: TextStyle(color: AppColors.muted)),
+                        SelectableText(faq.answer,
+                            style: TextStyle(color: AppColors.muted)),
                       ],
                     ),
                   ),
@@ -109,10 +115,13 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
           const SizedBox(height: 20),
         ],
         if (hasContact) ...[
-          const Text('Contact Us', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(tr('Contact Us'),
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           if (info.hours.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(info.hours, style: TextStyle(color: AppColors.muted, fontSize: 12)),
+            Text(info.hours,
+                style: TextStyle(color: AppColors.muted, fontSize: 12)),
           ],
           const SizedBox(height: 12),
           Material(
@@ -126,23 +135,27 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
               children: [
                 if (info.phone.isNotEmpty)
                   ListTile(
-                    leading: Icon(Icons.phone_outlined, color: AppColors.accent),
-                    title: const Text('Call us'),
+                    leading:
+                        Icon(Icons.phone_outlined, color: AppColors.accent),
+                    title: Text(tr('Call us')),
                     subtitle: Text(info.phone),
-                    onTap: () => _open(
-                        Uri(scheme: 'tel', path: info.phone.replaceAll(RegExp(r'[^0-9+]'), ''))),
+                    onTap: () => _open(Uri(
+                        scheme: 'tel',
+                        path: info.phone.replaceAll(RegExp(r'[^0-9+]'), ''))),
                   ),
                 if (info.phone.isNotEmpty && info.email.isNotEmpty)
                   Divider(height: 1, color: AppColors.border),
                 if (info.email.isNotEmpty)
                   ListTile(
-                    leading: Icon(Icons.email_outlined, color: AppColors.accent),
-                    title: const Text('Email us'),
+                    leading:
+                        Icon(Icons.email_outlined, color: AppColors.accent),
+                    title: Text(tr('Email us')),
                     subtitle: Text(info.email),
                     onTap: () => _open(Uri(
                       scheme: 'mailto',
                       path: info.email,
-                      query: 'subject=${Uri.encodeComponent('Support request')}',
+                      query:
+                          'subject=${Uri.encodeComponent('Support request')}',
                     )),
                   ),
               ],
@@ -150,10 +163,11 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
           ),
         ],
         if (info.faqs.isEmpty && !hasContact)
-          const EmptyView(
+          EmptyView(
             icon: Icons.support_agent,
-            title: 'Help is on the way',
-            subtitle: 'Support details haven\'t been published yet. Please check back soon.',
+            title: tr('Help is on the way'),
+            subtitle:
+                'Support details haven\'t been published yet. Please check back soon.',
           ),
       ],
     );

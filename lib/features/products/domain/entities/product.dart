@@ -17,6 +17,9 @@ class Product {
   final int ratingCount;
   final int lowStockThreshold;
 
+  /// Seller/admin lists only: buyers asking to be told when it's back.
+  final int restockRequests;
+
   const Product({
     required this.id,
     required this.name,
@@ -33,6 +36,7 @@ class Product {
     this.ratingAverage = 0,
     this.ratingCount = 0,
     this.lowStockThreshold = 5,
+    this.restockRequests = 0,
   });
 
   /// Same threshold check as the API's low-stock notification
@@ -62,6 +66,7 @@ class Product {
       ratingAverage: map.dbl('ratingAverage'),
       ratingCount: map.integer('ratingCount'),
       lowStockThreshold: map.integer('lowStockThreshold', 5),
+      restockRequests: map.integer('restockRequests'),
     );
   }
 

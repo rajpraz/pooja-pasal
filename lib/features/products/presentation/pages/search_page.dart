@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/search_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
@@ -38,16 +39,18 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           child: TextField(
             controller: _controller,
             autofocus: true,
-            onChanged: (value) => ref.read(searchQueryProvider.notifier).update(value),
+            onChanged: (value) =>
+                ref.read(searchQueryProvider.notifier).update(value),
             onSubmitted: (value) {
               if (value.trim().isNotEmpty) {
                 ref.read(searchHistoryProvider.notifier).record(value.trim());
               }
             },
             decoration: InputDecoration(
-              hintText: 'Search for pooja items, brands...',
+              hintText: tr('Search for pooja items, brands...'),
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               suffixIcon: rawQuery.isEmpty
                   ? null
                   : IconButton(
@@ -61,8 +64,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           ),
         ),
       ),
-      body:
-          debouncedQuery.isEmpty ? _buildHistory(context) : _buildResults(context, debouncedQuery),
+      body: debouncedQuery.isEmpty
+          ? _buildHistory(context)
+          : _buildResults(context, debouncedQuery),
     );
   }
 
@@ -76,8 +80,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Text('Search for pooja items, idols, incense and more.',
-                  textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
+              child: Text(
+                  tr('Search for pooja items, idols, incense and more.'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.muted)),
             ),
           );
         }
@@ -89,11 +95,13 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Recent searches',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  Text(tr('Recent searches'),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 15)),
                   TextButton(
-                    onPressed: () => ref.read(searchHistoryProvider.notifier).clear(),
-                    child: const Text('Clear'),
+                    onPressed: () =>
+                        ref.read(searchHistoryProvider.notifier).clear(),
+                    child: Text(tr('Clear')),
                   ),
                 ],
               ),
@@ -122,7 +130,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     return resultsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (err, st) => ErrorView(
-          title: 'Could not search',
+          title: tr('Could not search'),
           error: err,
           onRetry: () => ref.invalidate(searchResultsProvider)),
       data: (results) {
@@ -135,10 +143,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 children: [
                   Icon(Icons.search_off, size: 56, color: AppColors.muted),
                   const SizedBox(height: 12),
-                  Text('No results for "$query"',
+                  Text(tr('No results for "{0}"', [query]),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
-                  Text('Try a different keyword.', style: TextStyle(color: AppColors.muted)),
+                  Text(tr('Try a different keyword.'),
+                      style: TextStyle(color: AppColors.muted)),
                 ],
               ),
             ),
@@ -149,7 +158,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           child: GridView.builder(
             itemCount: results.length,
             gridDelegate: const ProductGridDelegate(),
-            itemBuilder: (context, index) => ProductCard(product: results[index]),
+            itemBuilder: (context, index) =>
+                ProductCard(product: results[index]),
           ),
         );
       },

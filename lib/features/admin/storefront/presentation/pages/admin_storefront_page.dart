@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
@@ -28,8 +29,11 @@ class AdminStorefrontPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          title: const Text('Home & Support'),
-          bottom: const TabBar(tabs: [Tab(text: 'Home banners'), Tab(text: 'Help & Support')]),
+          title: Text(tr('Home & Support')),
+          bottom: TabBar(tabs: [
+            Tab(text: tr('Home banners')),
+            Tab(text: tr('Help & Support'))
+          ]),
         ),
         body: const TabBarView(children: [_BannersTab(), _SupportTab()]),
       ),
@@ -55,7 +59,8 @@ class _BannersTabState extends ConsumerState<_BannersTab> {
   bool _busy = false;
 
   Future<void> _add() async {
-    final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
+    final x = await ImagePicker()
+        .pickImage(source: ImageSource.gallery, imageQuality: 85);
     if (x == null) return;
     setState(() => _busy = true);
     try {
@@ -85,10 +90,12 @@ class _BannersTabState extends ConsumerState<_BannersTab> {
   Future<void> _save() async {
     setState(() => _busy = true);
     try {
-      await ref.read(storefrontDataSourceProvider).saveHomeBanners(_draft ?? const []);
+      await ref
+          .read(storefrontDataSourceProvider)
+          .saveHomeBanners(_draft ?? const []);
       if (!mounted) return;
       setState(() => _dirty = false);
-      showMessage(context, 'Home banners saved.');
+      showMessage(context, tr('Home banners saved.'));
     } catch (e) {
       if (mounted) showMessage(context, friendlyErrorMessage(e));
     } finally {
@@ -101,17 +108,20 @@ class _BannersTabState extends ConsumerState<_BannersTab> {
     final festivals = ref.watch(allFestivalsProvider).value ?? const [];
     final categories = ref.watch(categoriesProvider).value ?? const [];
     final items = <DropdownMenuItem<String>>[
-      const DropdownMenuItem(value: '', child: Text('No link')),
+      DropdownMenuItem(value: '', child: Text(tr('No link'))),
       for (final f in festivals)
         DropdownMenuItem(
-            value: RouteNames.festivalCollectionPath(f.name), child: Text('Festival: ${f.name}')),
+            value: RouteNames.festivalCollectionPath(f.name),
+            child: Text(tr('Festival: {0}', [f.name]))),
       for (final c in categories)
         DropdownMenuItem(
-            value: RouteNames.categoryProductsPath(c.name), child: Text('Category: ${c.name}')),
+            value: RouteNames.categoryProductsPath(c.name),
+            child: Text(tr('Category: {0}', [c.name]))),
     ];
     // Keep a saved link whose target was since renamed or removed.
     if (current.isNotEmpty && !items.any((i) => i.value == current)) {
-      items.add(DropdownMenuItem(value: current, child: Text(Uri.decodeComponent(current))));
+      items.add(DropdownMenuItem(
+          value: current, child: Text(Uri.decodeComponent(current))));
     }
     return items;
   }
@@ -119,12 +129,14 @@ class _BannersTabState extends ConsumerState<_BannersTab> {
   @override
   Widget build(BuildContext context) {
     final savedAsync = ref.watch(homeBannersProvider);
-    if (_draft == null && savedAsync.hasValue) _draft = List.of(savedAsync.value!);
+    if (_draft == null && savedAsync.hasValue) {
+      _draft = List.of(savedAsync.value!);
+    }
 
     if (_draft == null) {
       return savedAsync.hasError
           ? ErrorView(
-              title: 'Could not load banners',
+              title: tr('Could not load banners'),
               error: savedAsync.error!,
               onRetry: () => ref.invalidate(homeBannersProvider))
           : const LoadingView();
@@ -138,16 +150,16 @@ class _BannersTabState extends ConsumerState<_BannersTab> {
           : FloatingActionButton.extended(
               onPressed: _busy ? null : _add,
               icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: const Text('Add banner'),
+              label: Text(tr('Add banner')),
             ),
-      bottomNavigationBar: _SaveBar(visible: _dirty, busy: _busy, onSave: _save),
+      bottomNavigationBar:
+          _SaveBar(visible: _dirty, busy: _busy, onSave: _save),
       body: banners.isEmpty
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  'No banners. The home screen skips the banner strip until you add one.\n'
-                  'Wide images (about 2.2 : 1) look best.',
+                  tr('No banners. The home screen skips the banner strip until you add one.\nWide images (about 2.2 : 1) look best.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.muted),
                 ),
@@ -168,7 +180,8 @@ class _BannersTabState extends ConsumerState<_BannersTab> {
                         AspectRatio(
                           aspectRatio: 2.2,
                           child: ProductImage(
-                              url: b.imageUrl, borderRadius: BorderRadius.circular(10)),
+                              url: b.imageUrl,
+                              borderRadius: BorderRadius.circular(10)),
                         ),
                         const SizedBox(height: 8),
                         Row(
@@ -177,31 +190,36 @@ class _BannersTabState extends ConsumerState<_BannersTab> {
                               child: DropdownButtonFormField<String>(
                                 initialValue: b.link,
                                 isExpanded: true,
-                                decoration: const InputDecoration(
-                                    labelText: 'Opens when tapped', isDense: true),
+                                decoration: InputDecoration(
+                                    labelText: tr('Opens when tapped'),
+                                    isDense: true),
                                 items: _linkOptions(b.link),
-                                onChanged: (v) => _update(
-                                    (l) => l[i] = HomeBanner(imageUrl: b.imageUrl, link: v ?? '')),
+                                onChanged: (v) => _update((l) => l[i] =
+                                    HomeBanner(
+                                        imageUrl: b.imageUrl, link: v ?? '')),
                               ),
                             ),
                             IconButton(
-                              tooltip: 'Move up',
+                              tooltip: tr('Move up'),
                               onPressed: i == 0
                                   ? null
-                                  : () => _update((l) => l.insert(i - 1, l.removeAt(i))),
+                                  : () => _update(
+                                      (l) => l.insert(i - 1, l.removeAt(i))),
                               icon: const Icon(Icons.arrow_upward),
                             ),
                             IconButton(
-                              tooltip: 'Move down',
+                              tooltip: tr('Move down'),
                               onPressed: i == banners.length - 1
                                   ? null
-                                  : () => _update((l) => l.insert(i + 1, l.removeAt(i))),
+                                  : () => _update(
+                                      (l) => l.insert(i + 1, l.removeAt(i))),
                               icon: const Icon(Icons.arrow_downward),
                             ),
                             IconButton(
-                              tooltip: 'Remove',
+                              tooltip: tr('Remove'),
                               onPressed: () => _update((l) => l.removeAt(i)),
-                              icon: Icon(Icons.delete_outline, color: AppColors.error),
+                              icon: Icon(Icons.delete_outline,
+                                  color: AppColors.error),
                             ),
                           ],
                         ),
@@ -277,7 +295,7 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
           ));
       if (!mounted) return;
       setState(() => _dirty = false);
-      showMessage(context, 'Help & Support saved.');
+      showMessage(context, tr('Help & Support saved.'));
     } catch (e) {
       if (mounted) showMessage(context, friendlyErrorMessage(e));
     } finally {
@@ -292,7 +310,7 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
     if (_faqs == null) {
       return savedAsync.hasError
           ? ErrorView(
-              title: 'Could not load support details',
+              title: tr('Could not load support details'),
               error: savedAsync.error!,
               onRetry: () => ref.invalidate(supportInfoProvider))
           : const LoadingView();
@@ -301,58 +319,66 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      bottomNavigationBar: _SaveBar(visible: _dirty, busy: _busy, onSave: _save),
+      bottomNavigationBar:
+          _SaveBar(visible: _dirty, busy: _busy, onSave: _save),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('Contact', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(tr('Contact'),
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
-          Text('Leave a field blank to hide it.',
+          Text(tr('Leave a field blank to hide it.'),
               style: TextStyle(color: AppColors.muted, fontSize: 12)),
           const SizedBox(height: 12),
           TextField(
             controller: _phone,
             onChanged: (_) => _changed(),
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Support phone'),
+            decoration: InputDecoration(labelText: tr('Support phone')),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _email,
             onChanged: (_) => _changed(),
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'Support email'),
+            decoration: InputDecoration(labelText: tr('Support email')),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _hours,
             onChanged: (_) => _changed(),
-            decoration:
-                const InputDecoration(labelText: 'Hours', hintText: 'e.g. Sun–Fri, 9am–6pm'),
+            decoration: InputDecoration(
+                labelText: tr('Hours'), hintText: tr('e.g. Sun–Fri, 9am–6pm')),
           ),
           const SizedBox(height: 24),
           Row(
             children: [
-              const Expanded(
-                  child: Text('FAQs', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+              Expanded(
+                  child: Text(tr('FAQs'),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold))),
               TextButton.icon(
                 onPressed: _editFaq,
                 icon: const Icon(Icons.add),
-                label: const Text('Add'),
+                label: Text(tr('Add')),
               ),
             ],
           ),
           if (faqs.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text('No FAQs yet.', style: TextStyle(color: AppColors.muted)),
+              child: Text(tr('No FAQs yet.'),
+                  style: TextStyle(color: AppColors.muted)),
             ),
           for (var i = 0; i < faqs.length; i++)
             Card(
               margin: const EdgeInsets.only(bottom: 8),
               child: ListTile(
-                title: Text(faqs[i].question, style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(faqs[i].answer, maxLines: 2, overflow: TextOverflow.ellipsis),
+                title: Text(faqs[i].question,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text(faqs[i].answer,
+                    maxLines: 2, overflow: TextOverflow.ellipsis),
                 onTap: () => _editFaq(index: i),
                 trailing: PopupMenuButton<String>(
                   onSelected: (action) => setState(() {
@@ -367,10 +393,12 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
                     _dirty = true;
                   }),
                   itemBuilder: (_) => [
-                    if (i > 0) const PopupMenuItem(value: 'up', child: Text('Move up')),
+                    if (i > 0)
+                      PopupMenuItem(value: 'up', child: Text(tr('Move up'))),
                     if (i < faqs.length - 1)
-                      const PopupMenuItem(value: 'down', child: Text('Move down')),
-                    const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                      PopupMenuItem(
+                          value: 'down', child: Text(tr('Move down'))),
+                    PopupMenuItem(value: 'delete', child: Text(tr('Delete'))),
                   ],
                 ),
               ),
@@ -413,18 +441,19 @@ class _FaqDialogState extends State<_FaqDialog> {
             TextField(
                 controller: _q,
                 maxLength: 300,
-                decoration: const InputDecoration(labelText: 'Question')),
+                decoration: InputDecoration(labelText: tr('Question'))),
             TextField(
                 controller: _a,
                 maxLength: 3000,
                 minLines: 3,
                 maxLines: 8,
-                decoration: const InputDecoration(labelText: 'Answer')),
+                decoration: InputDecoration(labelText: tr('Answer'))),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
         FilledButton(
           onPressed: () {
             final q = _q.text.trim();
@@ -432,7 +461,7 @@ class _FaqDialogState extends State<_FaqDialog> {
             if (q.isEmpty || a.isEmpty) return;
             Navigator.pop(context, Faq(question: q, answer: a));
           },
-          child: const Text('Done'),
+          child: Text(tr('Done')),
         ),
       ],
     );
@@ -445,7 +474,8 @@ class _SaveBar extends StatelessWidget {
   final bool busy;
   final VoidCallback onSave;
 
-  const _SaveBar({required this.visible, required this.busy, required this.onSave});
+  const _SaveBar(
+      {required this.visible, required this.busy, required this.onSave});
 
   @override
   Widget build(BuildContext context) {
@@ -459,13 +489,17 @@ class _SaveBar extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Expanded(child: Text('Unsaved changes', style: TextStyle(color: AppColors.muted))),
+            Expanded(
+                child: Text(tr('Unsaved changes'),
+                    style: TextStyle(color: AppColors.muted))),
             ElevatedButton(
               onPressed: busy ? null : onSave,
               child: busy
                   ? const SizedBox(
-                      width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Save'),
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(tr('Save')),
             ),
           ],
         ),

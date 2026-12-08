@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/notifications/domain/entities/app_notification.dart';
 import 'package:pooja_pasal/features/notifications/presentation/providers/notification_providers.dart';
@@ -78,13 +79,14 @@ class NotificationsPage extends ConsumerWidget {
   String _timeAgo(DateTime? time) {
     if (time == null) return '';
     final diff = DateTime.now().difference(time);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return tr('Just now');
+    if (diff.inMinutes < 60) return tr('{0}m ago', [diff.inMinutes]);
+    if (diff.inHours < 24) return tr('{0}h ago', [diff.inHours]);
+    return tr('{0}d ago', [diff.inDays]);
   }
 
-  void _onTap(BuildContext context, WidgetRef ref, String uid, AppNotification n) {
+  void _onTap(
+      BuildContext context, WidgetRef ref, String uid, AppNotification n) {
     if (!n.read) {
       ref.read(notificationRepositoryProvider).markRead(uid, n.id);
     }
@@ -99,13 +101,13 @@ class NotificationsPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Notifications')),
+      appBar: AppBar(title: Text(tr('Notifications'))),
       body: uid == null
-          ? const Center(child: Text('Please log in to view notifications'))
+          ? Center(child: Text(tr('Please log in to view notifications')))
           : ref.watch(notificationsProvider(uid)).when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (err, st) => ErrorView(
-                    title: 'Could not load notifications',
+                    title: tr('Could not load notifications'),
                     error: err,
                     onRetry: () => ref.invalidate(notificationsProvider(uid))),
                 data: (notifications) {
@@ -114,12 +116,15 @@ class NotificationsPage extends ConsumerWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.notifications_none, size: 56, color: AppColors.muted),
+                          Icon(Icons.notifications_none,
+                              size: 56, color: AppColors.muted),
                           const SizedBox(height: 12),
-                          const Text('No notifications yet',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                          Text(tr('No notifications yet'),
+                              style: const TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 4),
-                          Text('Order updates and offers will show up here.',
+                          Text(
+                              tr('Order updates and offers will show up here.'),
                               style: TextStyle(color: AppColors.muted)),
                         ],
                       ),
@@ -147,7 +152,8 @@ class NotificationsPage extends ConsumerWidget {
                             children: [
                               CircleAvatar(
                                 backgroundColor: AppColors.surface,
-                                child: Icon(_iconFor(n.type), color: _colorFor(n.type), size: 20),
+                                child: Icon(_iconFor(n.type),
+                                    color: _colorFor(n.type), size: 20),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -158,24 +164,31 @@ class NotificationsPage extends ConsumerWidget {
                                       children: [
                                         Expanded(
                                           child: Text(n.title,
-                                              style: const TextStyle(fontWeight: FontWeight.bold)),
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.bold)),
                                         ),
                                         if (!n.read)
                                           Container(
                                             width: 8,
                                             height: 8,
-                                            margin: const EdgeInsets.only(left: 6),
+                                            margin:
+                                                const EdgeInsets.only(left: 6),
                                             decoration: BoxDecoration(
-                                                color: AppColors.accent, shape: BoxShape.circle),
+                                                color: AppColors.accent,
+                                                shape: BoxShape.circle),
                                           ),
                                       ],
                                     ),
                                     const SizedBox(height: 4),
                                     Text(n.body,
-                                        style: TextStyle(color: AppColors.muted, fontSize: 13)),
+                                        style: TextStyle(
+                                            color: AppColors.muted,
+                                            fontSize: 13)),
                                     const SizedBox(height: 6),
                                     Text(_timeAgo(n.createdAt),
-                                        style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                                        style: TextStyle(
+                                            color: AppColors.muted,
+                                            fontSize: 11)),
                                   ],
                                 ),
                               ),

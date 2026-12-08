@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/reviews/presentation/providers/review_providers.dart';
@@ -24,7 +25,7 @@ Future<void> showReviewDialog(
       return StatefulBuilder(
         builder: (dialogContext, setDialogState) {
           return AlertDialog(
-            title: Text('Review ${item.name}'),
+            title: Text(tr('Review {0}', [item.name])),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,19 +46,19 @@ Future<void> showReviewDialog(
                 TextField(
                   controller: textController,
                   maxLines: 3,
-                  decoration:
-                      const InputDecoration(hintText: 'Share your experience with this product'),
+                  decoration: InputDecoration(
+                      hintText: tr('Share your experience with this product')),
                 ),
               ],
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel'),
+                child: Text(tr('Cancel')),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Submit'),
+                child: Text(tr('Submit')),
               ),
             ],
           );
@@ -68,8 +69,8 @@ Future<void> showReviewDialog(
 
   if (submitted != true || !context.mounted) return;
   if (textController.text.trim().isEmpty) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Please write a short review.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Please write a short review.'))));
     return;
   }
 
@@ -82,9 +83,10 @@ Future<void> showReviewDialog(
         );
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Thanks for your review!')));
+        .showSnackBar(SnackBar(content: Text(tr('Thanks for your review!'))));
   } catch (e) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
@@ -18,15 +19,19 @@ import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 class WishlistPage extends ConsumerWidget {
   const WishlistPage({super.key});
 
-  Future<void> _remove(BuildContext context, WidgetRef ref, String uid, String productId) async {
+  Future<void> _remove(
+      BuildContext context, WidgetRef ref, String uid, String productId) async {
     try {
-      await ref.read(wishlistControllerProvider.notifier).remove(uid, productId);
+      await ref
+          .read(wishlistControllerProvider.notifier)
+          .remove(uid, productId);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Removed from wishlist')));
+          .showSnackBar(SnackBar(content: Text(tr('Removed from wishlist'))));
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
     }
   }
 
@@ -36,14 +41,15 @@ class WishlistPage extends ConsumerWidget {
     if (uid == null) {
       return Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(title: const Text('Wishlist')),
+        appBar: AppBar(title: Text(tr('Wishlist'))),
         body: EmptyView(
           icon: Icons.favorite_border,
-          title: 'Sign in to save items',
-          subtitle: 'Your wishlist syncs across devices once you\'re signed in.',
+          title: tr('Sign in to save items'),
+          subtitle:
+              tr('Your wishlist syncs across devices once you\'re signed in.'),
           action: ElevatedButton(
             onPressed: () => context.go('${RouteNames.login}?role=buyer'),
-            child: const Text('Sign In'),
+            child: Text(tr('Sign In')),
           ),
         ),
         bottomNavigationBar: const AppBottomNav(currentIndex: 3),
@@ -55,7 +61,7 @@ class WishlistPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Wishlist'),
+        title: Text(tr('Wishlist')),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16.0),
@@ -66,15 +72,15 @@ class WishlistPage extends ConsumerWidget {
       body: wishlistAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
-            title: 'Could not load wishlist',
+            title: tr('Could not load wishlist'),
             error: err,
             onRetry: () => ref.invalidate(wishlistProvider(uid))),
         data: (items) {
           if (items.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.favorite_border,
-              title: 'No favorites yet',
-              subtitle: 'Tap the heart icon on any item to save it here.',
+              title: tr('No favorites yet'),
+              subtitle: tr('Tap the heart icon on any item to save it here.'),
             );
           }
           return Padding(
@@ -82,14 +88,17 @@ class WishlistPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Favorites',
+                Text(tr('Favorites'),
                     style: TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.text)),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.text)),
                 const SizedBox(height: 14),
                 Expanded(
                   child: GridView.builder(
                     itemCount: items.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       mainAxisSpacing: 14,
                       crossAxisSpacing: 14,
@@ -98,7 +107,8 @@ class WishlistPage extends ConsumerWidget {
                     itemBuilder: (context, index) {
                       return _WishlistTile(
                         item: items[index],
-                        onRemove: () => _remove(context, ref, uid, items[index].productId),
+                        onRemove: () =>
+                            _remove(context, ref, uid, items[index].productId),
                       );
                     },
                   ),
@@ -132,14 +142,19 @@ class _WishlistTile extends ConsumerWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
-          BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.06), blurRadius: 8, spreadRadius: 1),
+          BoxShadow(
+              color: Color.fromRGBO(0, 0, 0, 0.06),
+              blurRadius: 8,
+              spreadRadius: 1),
         ],
       ),
       child: productAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, st) => _unavailableTile('Could not load this item'),
+        error: (err, st) => _unavailableTile(tr('Could not load this item')),
         data: (product) {
-          if (product == null) return _unavailableTile('No longer available');
+          if (product == null) {
+            return _unavailableTile(tr('No longer available'));
+          }
           return _productTile(context, product);
         },
       ),
@@ -153,19 +168,22 @@ class _WishlistTile extends ConsumerWidget {
         Expanded(
           child: Container(
             width: double.infinity,
-            decoration:
-                BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(
+                color: AppColors.card, borderRadius: BorderRadius.circular(12)),
             alignment: Alignment.center,
-            child: Icon(Icons.remove_shopping_cart_outlined, color: AppColors.muted, size: 32),
+            child: Icon(Icons.remove_shopping_cart_outlined,
+                color: AppColors.muted, size: 32),
           ),
         ),
         const SizedBox(height: 8),
         Text(message,
-            maxLines: 2, style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
+            maxLines: 2,
+            style:
+                TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         SizedBox(
           width: double.infinity,
-          child: OutlinedButton(onPressed: onRemove, child: const Text('Remove')),
+          child: OutlinedButton(onPressed: onRemove, child: Text(tr('Remove'))),
         ),
       ],
     );
@@ -196,12 +214,16 @@ class _WishlistTile extends ConsumerWidget {
                     left: 6,
                     top: 6,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                          color: AppColors.error, borderRadius: BorderRadius.circular(6)),
-                      child: const Text('Out of stock',
-                          style: TextStyle(
-                              color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
+                          color: AppColors.error,
+                          borderRadius: BorderRadius.circular(6)),
+                      child: Text(tr('Out of stock'),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600)),
                     ),
                   ),
                 Positioned(
@@ -212,11 +234,13 @@ class _WishlistTile extends ConsumerWidget {
                     height: 44,
                     child: IconButton(
                       onPressed: onRemove,
-                      tooltip: 'Remove from wishlist',
+                      tooltip: tr('Remove from wishlist'),
                       padding: EdgeInsets.zero,
                       style: IconButton.styleFrom(
-                          backgroundColor: AppColors.surface, minimumSize: const Size(44, 44)),
-                      icon: Icon(Icons.favorite, size: 16, color: AppColors.accent),
+                          backgroundColor: AppColors.surface,
+                          minimumSize: const Size(44, 44)),
+                      icon: Icon(Icons.favorite,
+                          size: 16, color: AppColors.accent),
                     ),
                   ),
                 ),
@@ -229,8 +253,9 @@ class _WishlistTile extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
-          Text('Rs.${product.price.toStringAsFixed(0)}',
-              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+          Text(tr('Rs.{0}', [product.price.toStringAsFixed(0)]),
+              style: TextStyle(
+                  color: AppColors.primary, fontWeight: FontWeight.w600)),
         ],
       ),
     );

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
@@ -18,14 +19,18 @@ import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 class AdminFestivalsPage extends ConsumerWidget {
   const AdminFestivalsPage({super.key});
 
-  Future<void> _toggle(BuildContext context, WidgetRef ref, Festival festival) async {
+  Future<void> _toggle(
+      BuildContext context, WidgetRef ref, Festival festival) async {
     try {
       await ref
           .read(storefrontDataSourceProvider)
           .setFestivalActive(festival.id, !festival.isActive);
       if (context.mounted) {
         showMessage(
-            context, festival.isActive ? '${festival.name} hidden.' : '${festival.name} is live.');
+            context,
+            festival.isActive
+                ? tr('{0} hidden.', [festival.name])
+                : tr('{0} is live.', [festival.name]));
       }
     } catch (e) {
       if (context.mounted) showMessage(context, friendlyErrorMessage(e));
@@ -36,7 +41,8 @@ class AdminFestivalsPage extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _FestivalFormSheet(existing: existing, nextSort: nextSort),
+      builder: (_) =>
+          _FestivalFormSheet(existing: existing, nextSort: nextSort),
     );
   }
 
@@ -47,24 +53,24 @@ class AdminFestivalsPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Festivals')),
+      appBar: AppBar(title: Text(tr('Festivals'))),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openForm(context, nextSort: count),
-        tooltip: 'New festival',
+        tooltip: tr('New festival'),
         child: const Icon(Icons.add),
       ),
       body: festivalsAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
-            title: 'Could not load festivals',
+            title: tr('Could not load festivals'),
             error: err,
             onRetry: () => ref.invalidate(allFestivalsProvider)),
         data: (festivals) {
           if (festivals.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.temple_hindu_outlined,
-              title: 'No festivals yet',
-              subtitle: 'Tap + to add a collection like Dashain or Tihar.',
+              title: tr('No festivals yet'),
+              subtitle: tr('Tap + to add a collection like Dashain or Tihar.'),
             );
           }
           return ListView.builder(
@@ -83,19 +89,23 @@ class AdminFestivalsPage extends ConsumerWidget {
                       height: 52,
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
-                          color: f.displayColor, borderRadius: BorderRadius.circular(10)),
+                          color: f.displayColor,
+                          borderRadius: BorderRadius.circular(10)),
                       child: f.imageUrl.isEmpty
-                          ? const Icon(Icons.temple_hindu, color: Colors.white70)
+                          ? const Icon(Icons.temple_hindu,
+                              color: Colors.white70)
                           : Image.network(f.imageUrl,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) =>
-                                  const Icon(Icons.temple_hindu, color: Colors.white70)),
+                              errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.temple_hindu,
+                                  color: Colors.white70)),
                     ),
-                    title: Text(f.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    title: Text(f.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(
                       [
-                        f.isActive ? 'Live' : 'Hidden',
-                        '${f.productCount} on sale',
+                        f.isActive ? tr('Live') : tr('Hidden'),
+                        tr('{0} on sale', [f.productCount]),
                         if (f.tagline.isNotEmpty) f.tagline,
                       ].join(' • '),
                       maxLines: 2,
@@ -105,8 +115,9 @@ class AdminFestivalsPage extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
-                          icon: Icon(Icons.edit_outlined, color: AppColors.primary),
-                          tooltip: 'Edit',
+                          icon: Icon(Icons.edit_outlined,
+                              color: AppColors.primary),
+                          tooltip: tr('Edit'),
                           onPressed: () => _openForm(context, existing: f),
                         ),
                         IconButton(
@@ -114,7 +125,9 @@ class AdminFestivalsPage extends ConsumerWidget {
                               f.isActive
                                   ? Icons.visibility_off_outlined
                                   : Icons.visibility_outlined,
-                              color: f.isActive ? AppColors.error : AppColors.success),
+                              color: f.isActive
+                                  ? AppColors.error
+                                  : AppColors.success),
                           tooltip: f.isActive ? 'Hide' : 'Show',
                           onPressed: () => _toggle(context, ref, f),
                         ),
@@ -144,14 +157,16 @@ class _FestivalFormSheet extends ConsumerStatefulWidget {
 class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
   /// Quick picks; any #RRGGBB can be typed instead.
   static const _swatches = [
-    '#E8590C', '#7A1E1E', '#B23A6B', '#3B3B58', '#2B8A3E', '#1864AB', '#E67700', '#5F3DC4', //
+    '#E8590C', '#7A1E1E', '#B23A6B', '#3B3B58', '#2B8A3E', '#1864AB', '#E67700',
+    '#5F3DC4', //
   ];
 
   late final _name = TextEditingController(text: widget.existing?.name ?? '');
-  late final _tagline = TextEditingController(text: widget.existing?.tagline ?? '');
+  late final _tagline =
+      TextEditingController(text: widget.existing?.tagline ?? '');
   late final _color = TextEditingController(text: widget.existing?.color ?? '');
-  late final _sort =
-      TextEditingController(text: '${widget.existing?.sortOrder ?? widget.nextSort}');
+  late final _sort = TextEditingController(
+      text: '${widget.existing?.sortOrder ?? widget.nextSort}');
   late bool _isActive = widget.existing?.isActive ?? true;
   late String _imageUrl = widget.existing?.imageUrl ?? '';
   File? _picked;
@@ -167,16 +182,19 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
   }
 
   Future<void> _pick() async {
-    final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
+    final x = await ImagePicker()
+        .pickImage(source: ImageSource.gallery, imageQuality: 85);
     if (x != null) setState(() => _picked = File(x.path));
   }
 
   Future<void> _save() async {
     final name = _name.text.trim();
     final color = _color.text.trim();
-    if (name.isEmpty) return showMessage(context, 'Festival name is required.');
+    if (name.isEmpty) {
+      return showMessage(context, tr('Festival name is required.'));
+    }
     if (color.isNotEmpty && parseHexColor(color) == null) {
-      return showMessage(context, 'Colour must look like #E8590C.');
+      return showMessage(context, tr('Colour must look like #E8590C.'));
     }
     setState(() => _saving = true);
     try {
@@ -189,7 +207,9 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
             id: widget.existing?.id ?? '',
             name: name,
             tagline: _tagline.text.trim(),
-            color: color.isEmpty ? '' : (color.startsWith('#') ? color : '#$color').toUpperCase(),
+            color: color.isEmpty
+                ? ''
+                : (color.startsWith('#') ? color : '#$color').toUpperCase(),
             imageUrl: _imageUrl,
             sortOrder: int.tryParse(_sort.text.trim()) ?? 0,
             isActive: _isActive,
@@ -207,14 +227,18 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
     final preview = parseHexColor(_color.text) ?? AppColors.primary;
     return Padding(
       padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom, left: 16, right: 16, top: 16),
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+          left: 16,
+          right: 16,
+          top: 16),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(widget.existing == null ? 'New Festival' : 'Edit Festival',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             InkWell(
               onTap: _pick,
@@ -223,17 +247,20 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
                 height: 110,
                 width: double.infinity,
                 clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(color: preview, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(
+                    color: preview, borderRadius: BorderRadius.circular(12)),
                 child: _picked != null
                     ? Image.file(_picked!, fit: BoxFit.cover)
                     : _imageUrl.isNotEmpty
                         ? Image.network(_imageUrl, fit: BoxFit.cover)
-                        : const Column(
+                        : Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.add_a_photo_outlined, color: Colors.white),
-                              SizedBox(height: 6),
-                              Text('Add a photo (optional)', style: TextStyle(color: Colors.white)),
+                              const Icon(Icons.add_a_photo_outlined,
+                                  color: Colors.white),
+                              const SizedBox(height: 6),
+                              Text(tr('Add a photo (optional)'),
+                                  style: const TextStyle(color: Colors.white)),
                             ],
                           ),
               ),
@@ -245,20 +272,23 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
                   _imageUrl = '';
                 }),
                 icon: const Icon(Icons.delete_outline, size: 18),
-                label: const Text('Remove photo'),
+                label: Text(tr('Remove photo')),
               ),
             const SizedBox(height: 12),
             TextField(
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Name (e.g. Tihar)')),
+                decoration:
+                    InputDecoration(labelText: tr('Name (e.g. Tihar)'))),
             const SizedBox(height: 12),
             TextField(
                 controller: _tagline,
                 maxLength: 160,
-                decoration: const InputDecoration(labelText: 'Tagline (optional)')),
+                decoration:
+                    InputDecoration(labelText: tr('Tagline (optional)'))),
             const SizedBox(height: 4),
-            const Text('Colour', style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(tr('Colour'),
+                style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -287,17 +317,19 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
             TextField(
               controller: _color,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                  labelText: 'Hex colour (blank = automatic)', hintText: '#E8590C'),
+              decoration: InputDecoration(
+                  labelText: tr('Hex colour (blank = automatic)'),
+                  hintText: '#E8590C'),
             ),
             const SizedBox(height: 12),
             TextField(
                 controller: _sort,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Position (lower shows first)')),
+                decoration: InputDecoration(
+                    labelText: tr('Position (lower shows first)'))),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Show on the storefront'),
+              title: Text(tr('Show on the storefront')),
               value: _isActive,
               onChanged: (v) => setState(() => _isActive = v),
             ),
@@ -308,8 +340,12 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
                 onPressed: _saving ? null : _save,
                 child: _saving
                     ? const SizedBox(
-                        width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(widget.existing == null ? 'Create Festival' : 'Save Changes'),
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : Text(widget.existing == null
+                        ? 'Create Festival'
+                        : 'Save Changes'),
               ),
             ),
             const SizedBox(height: 16),

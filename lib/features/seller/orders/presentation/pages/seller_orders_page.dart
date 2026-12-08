@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/widgets/open_link.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/business/presentation/business_providers.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
+import 'package:pooja_pasal/features/orders/presentation/widgets/puja_date_info.dart';
 import 'package:pooja_pasal/features/payments/presentation/providers/payment_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
@@ -21,10 +25,15 @@ class _SellerOrderStatusFilter extends Notifier<String?> {
 }
 
 final _sellerOrderStatusFilterProvider =
-    NotifierProvider.autoDispose<_SellerOrderStatusFilter, String?>(_SellerOrderStatusFilter.new);
+    NotifierProvider.autoDispose<_SellerOrderStatusFilter, String?>(
+        _SellerOrderStatusFilter.new);
+
+/// Pseudo-status: open orders whose puja date is close or past.
+const _dueSoon = 'dueSoon';
 
 const _filterTabs = <String?>[
   null,
+  _dueSoon,
   'pending',
   'confirmed',
   'processing',
@@ -33,8 +42,20 @@ const _filterTabs = <String?>[
   'cancelled'
 ];
 
-String _filterLabel(String? status) =>
-    status == null ? 'All' : status[0].toUpperCase() + status.substring(1);
+String _filterLabel(String? status) => switch (status) {
+      null => tr('All'),
+      _dueSoon => tr('Due soon'),
+      _ => L10n.nepali
+          ? trCode(status)
+          : status[0].toUpperCase() + status.substring(1),
+    };
+
+bool _matches(PoojaOrder order, String? filter, DateTime today) =>
+    switch (filter) {
+      null => true,
+      _dueSoon => order.urgencyOn(today).needsAttention,
+      _ => order.status == filter,
+    };
 
 /// Embeddable body (no own Scaffold/AppBar) showing orders that contain at
 /// least one of this seller's products, with the ability to advance status
@@ -83,12 +104,23 @@ class SellerOrdersPage extends ConsumerWidget {
     }
   }
 
+  /// Pickup orders are "ready for pickup" rather than shipped.
+  static String _statusLabel(String status, {required bool pickup}) =>
+      switch (status) {
+        'shipped' when pickup => tr('Ready for pickup'),
+        'delivered' when pickup => tr('Collected'),
+        _ => L10n.nepali
+            ? trCode(status)
+            : status[0].toUpperCase() + status.substring(1),
+      };
+
   /// Mirrors the API's seller cancel window (`OrderService`):
   /// pending/confirmed/processing only, never once shipped.
   bool _canCancel(String status) =>
       status == 'pending' || status == 'confirmed' || status == 'processing';
 
-  Future<void> _advanceStatus(BuildContext context, WidgetRef ref, PoojaOrder order) async {
+  Future<void> _advanceStatus(
+      BuildContext context, WidgetRef ref, PoojaOrder order) async {
     final next = _nextStatus(order.status);
     if (next == null) return;
     try {
@@ -97,7 +129,7 @@ class SellerOrdersPage extends ConsumerWidget {
           .updateStatus(orderId: order.id, status: next);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Order marked as $next')),
+        SnackBar(content: Text(tr('Order marked as {0}', [next]))),
       );
     } catch (e) {
       if (!context.mounted) return;
@@ -107,20 +139,23 @@ class SellerOrdersPage extends ConsumerWidget {
     }
   }
 
-  Future<void> _confirmCancel(BuildContext context, WidgetRef ref, PoojaOrder order) async {
+  Future<void> _confirmCancel(
+      BuildContext context, WidgetRef ref, PoojaOrder order) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Cancel this order?'),
-        content: Text(
-            'Order #${order.id.substring(0, order.id.length.clamp(0, 8))} will be cancelled and the buyer notified. This can\'t be undone.'),
+        title: Text(tr('Cancel this order?')),
+        content: Text(tr(
+            'Order #{0} will be cancelled and the buyer notified. This can\'t be undone.',
+            [order.id.substring(0, order.id.length.clamp(0, 8))])),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Keep order')),
+              child: Text(tr('Keep order'))),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Cancel order', style: TextStyle(color: AppColors.error)),
+            child: Text(tr('Cancel order'),
+                style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -130,24 +165,30 @@ class SellerOrdersPage extends ConsumerWidget {
     try {
       await ref
           .read(orderControllerProvider.notifier)
-          .cancelOrder(order.id, note: 'Cancelled by seller');
+          .cancelOrder(order.id, note: tr('Cancelled by seller'));
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Order cancelled')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(tr('Order cancelled'))));
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
     }
   }
 
-  Future<void> _confirmCodPayment(BuildContext context, WidgetRef ref, PoojaOrder order) async {
+  Future<void> _confirmCodPayment(
+      BuildContext context, WidgetRef ref, PoojaOrder order) async {
     try {
-      await ref.read(paymentControllerProvider.notifier).confirmCodPayment(order.id);
+      await ref
+          .read(paymentControllerProvider.notifier)
+          .confirmCodPayment(order.id);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Payment collection confirmed')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Payment collection confirmed'))));
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
     }
   }
 
@@ -155,7 +196,7 @@ class SellerOrdersPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
     if (uid == null) {
-      return const Center(child: Text('Not signed in'));
+      return Center(child: Text(tr('Not signed in')));
     }
     final ordersAsync = ref.watch(sellerOrdersProvider(uid));
     final isBusy = ref.watch(orderControllerProvider).isLoading ||
@@ -165,45 +206,49 @@ class SellerOrdersPage extends ConsumerWidget {
     return ordersAsync.when(
       loading: () => const LoadingView(),
       error: (err, st) => ErrorView(
-          title: 'Could not load orders',
+          title: tr('Could not load orders'),
           error: err,
           onRetry: () => ref.invalidate(sellerOrdersProvider(uid))),
       data: (allOrders) {
         if (allOrders.isEmpty) {
-          return const EmptyView(
+          return EmptyView(
             icon: Icons.receipt_long_outlined,
-            title: 'No orders yet',
-            subtitle: 'Orders containing your products will show up here.',
+            title: tr('No orders yet'),
+            subtitle: tr('Orders containing your products will show up here.'),
           );
         }
 
-        final orders = activeFilter == null
-            ? allOrders
-            : allOrders.where((o) => o.status == activeFilter).toList();
+        final today = DateTime.now();
+        // Open orders with the nearest puja date come first.
+        final orders = urgentFirst(
+            allOrders.where((o) => _matches(o, activeFilter, today)).toList());
 
         return Column(
           children: [
             SizedBox(
               height: 44,
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 scrollDirection: Axis.horizontal,
                 itemCount: _filterTabs.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final tab = _filterTabs[index];
                   final selected = tab == activeFilter;
-                  final count = tab == null
-                      ? allOrders.length
-                      : allOrders.where((o) => o.status == tab).length;
+                  final count =
+                      allOrders.where((o) => _matches(o, tab, today)).length;
                   return ChoiceChip(
                     label: Text('${_filterLabel(tab)} ($count)'),
                     selected: selected,
-                    onSelected: (_) => ref.read(_sellerOrderStatusFilterProvider.notifier).set(tab),
+                    onSelected: (_) => ref
+                        .read(_sellerOrderStatusFilterProvider.notifier)
+                        .set(tab),
                     selectedColor: AppColors.accent.withValues(alpha: 0.2),
                     labelStyle: TextStyle(
                         color: selected ? AppColors.accent : AppColors.muted,
-                        fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                        fontWeight:
+                            selected ? FontWeight.w600 : FontWeight.normal,
                         fontSize: 12),
                   );
                 },
@@ -213,27 +258,33 @@ class SellerOrdersPage extends ConsumerWidget {
               child: orders.isEmpty
                   ? EmptyView(
                       icon: Icons.filter_list_off,
-                      title: 'No ${_filterLabel(activeFilter).toLowerCase()} orders',
-                      subtitle: 'Try a different filter.',
+                      title: tr('No {0} orders',
+                          [_filterLabel(activeFilter).toLowerCase()]),
+                      subtitle: tr('Try a different filter.'),
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.all(16),
                       itemCount: orders.length,
                       itemBuilder: (context, index) {
                         final order = orders[index];
-                        final myItems = order.items.where((item) => item.sellerId == uid).toList();
+                        final myItems = order.items
+                            .where((item) => item.sellerId == uid)
+                            .toList();
                         // An unpaid Khalti/eSewa order is confirmed by its
                         // payment verification, not by the seller.
                         final awaitingPayment =
-                            (order.paymentMethod == 'khalti' || order.paymentMethod == 'esewa') &&
+                            (order.paymentMethod == 'khalti' ||
+                                    order.paymentMethod == 'esewa') &&
                                 order.paymentStatus != 'paid';
-                        final next = awaitingPayment && order.status == 'pending'
-                            ? null
-                            : _nextStatus(order.status);
+                        final next =
+                            awaitingPayment && order.status == 'pending'
+                                ? null
+                                : _nextStatus(order.status);
                         final canCancel = _canCancel(order.status);
-                        final needsCodConfirmation = order.paymentMethod == 'cod' &&
-                            order.status == 'delivered' &&
-                            order.paymentStatus != 'paid';
+                        final needsCodConfirmation =
+                            order.paymentMethod == 'cod' &&
+                                order.status == 'delivered' &&
+                                order.paymentStatus != 'paid';
 
                         return Card(
                           margin: const EdgeInsets.only(bottom: 12),
@@ -243,21 +294,28 @@ class SellerOrdersPage extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Expanded(
                                       child: Text(
-                                          'Order #${order.id.substring(0, order.id.length.clamp(0, 8))}',
-                                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                                          tr('Order #{0}', [
+                                            order.id.substring(
+                                                0, order.id.length.clamp(0, 8))
+                                          ]),
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.bold)),
                                     ),
                                     Container(
-                                      padding:
-                                          const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
-                                        color: _statusColor(order.status).withValues(alpha: 0.15),
+                                        color: _statusColor(order.status)
+                                            .withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(20),
                                       ),
-                                      child: Text(order.status.toUpperCase(),
+                                      child: Text(
+                                          trCode(order.status).toUpperCase(),
                                           style: TextStyle(
                                               color: _statusColor(order.status),
                                               fontWeight: FontWeight.w600,
@@ -268,25 +326,89 @@ class SellerOrdersPage extends ConsumerWidget {
                                 const SizedBox(height: 8),
                                 for (final item in myItems)
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 2),
-                                    child: Text(
-                                        '${item.name} × ${item.qty} — Rs.${(item.price * item.qty).toStringAsFixed(0)}'),
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 2),
+                                    child: Text(tr('{0} × {1} — Rs.{2}', [
+                                      item.name,
+                                      item.qty,
+                                      (item.price * item.qty).toStringAsFixed(0)
+                                    ])),
                                   ),
                                 const SizedBox(height: 6),
-                                Text('Ship to: ${order.shippingAddress}',
-                                    style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                                if (order.isPickup)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 2),
+                                    child: Row(children: [
+                                      Icon(Icons.storefront_outlined,
+                                          size: 14, color: AppColors.accent),
+                                      const SizedBox(width: 4),
+                                      Text(tr('Buyer collects from your shop'),
+                                          style: TextStyle(
+                                              color: AppColors.accent,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600)),
+                                    ]),
+                                  )
+                                else
+                                  Text(
+                                      tr('Ship to: {0}',
+                                          [order.shippingAddress]),
+                                      style: TextStyle(
+                                          color: AppColors.muted,
+                                          fontSize: 12)),
+                                if (order.shops.firstOrNull?.earning
+                                    case final earning?)
+                                  Text(
+                                      tr('You earn Rs.{0} after commission',
+                                          [earning.toStringAsFixed(0)]),
+                                      style: TextStyle(
+                                          color: AppColors.muted,
+                                          fontSize: 12)),
+                                PujaDateInfo(order: order, today: today),
                                 Text(
-                                    'Payment: ${order.paymentMethod.toUpperCase()} • ${order.paymentStatus.toUpperCase()}',
-                                    style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                                    tr('Payment: {0} • {1}', [
+                                      trCode(order.paymentMethod).toUpperCase(),
+                                      trCode(order.paymentStatus).toUpperCase()
+                                    ]),
+                                    style: TextStyle(
+                                        color: AppColors.muted, fontSize: 12)),
+                                if (order.shops.firstOrNull
+                                    case final part?) ...[
+                                  if (order.paymentMethod == 'cod' &&
+                                      !part.cashCollected &&
+                                      order.isOpen)
+                                    Text(
+                                        tr('Collect Rs.{0} in cash',
+                                            [part.payable.toStringAsFixed(0)]),
+                                        style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600)),
+                                  if (part.billReady)
+                                    TextButton.icon(
+                                      onPressed: () => openPrintable(
+                                          context,
+                                          ref,
+                                          () => ref
+                                              .read(businessDataSourceProvider)
+                                              .orderBillUrl(order.id)),
+                                      icon: const Icon(Icons.receipt_outlined,
+                                          size: 18),
+                                      label: Text(tr('Bill')),
+                                    ),
+                                ],
                                 if (next != null) ...[
                                   const SizedBox(height: 10),
                                   SizedBox(
                                     width: double.infinity,
                                     child: OutlinedButton(
-                                      onPressed:
-                                          isBusy ? null : () => _advanceStatus(context, ref, order),
-                                      child: Text(
-                                          'Mark as ${next[0].toUpperCase()}${next.substring(1)}'),
+                                      onPressed: isBusy
+                                          ? null
+                                          : () => _advanceStatus(
+                                              context, ref, order),
+                                      child: Text(tr('Mark as {0}', [
+                                        _statusLabel(next,
+                                            pickup: order.isPickup)
+                                      ])),
                                     ),
                                   ),
                                 ],
@@ -297,8 +419,10 @@ class SellerOrdersPage extends ConsumerWidget {
                                     child: OutlinedButton(
                                       onPressed: isBusy
                                           ? null
-                                          : () => _confirmCodPayment(context, ref, order),
-                                      child: const Text('Confirm Cash Payment Collected'),
+                                          : () => _confirmCodPayment(
+                                              context, ref, order),
+                                      child: Text(
+                                          tr('Confirm Cash Payment Collected')),
                                     ),
                                   ),
                                 ],
@@ -307,10 +431,13 @@ class SellerOrdersPage extends ConsumerWidget {
                                   SizedBox(
                                     width: double.infinity,
                                     child: TextButton(
-                                      onPressed:
-                                          isBusy ? null : () => _confirmCancel(context, ref, order),
-                                      style: TextButton.styleFrom(foregroundColor: AppColors.error),
-                                      child: const Text('Cancel Order'),
+                                      onPressed: isBusy
+                                          ? null
+                                          : () => _confirmCancel(
+                                              context, ref, order),
+                                      style: TextButton.styleFrom(
+                                          foregroundColor: AppColors.error),
+                                      child: Text(tr('Cancel Order')),
                                     ),
                                   ),
                                 ],

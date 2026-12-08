@@ -8,29 +8,40 @@ import 'package:pooja_pasal/features/products/domain/entities/product_page.dart'
 import 'package:pooja_pasal/features/products/domain/repositories/product_repository.dart';
 
 final productRepositoryProvider = Provider<ProductRepository>((ref) {
-  return ProductRepositoryImpl(ProductRemoteDataSource(ref.watch(apiClientProvider)));
+  return ProductRepositoryImpl(
+      ProductRemoteDataSource(ref.watch(apiClientProvider)));
 });
 
 /// Which products a [productsWhereProvider] list shows. Records compare by
 /// value, so the same filters share one live list.
-typedef ProductQuery = ({String? category, String? festival, String? exclude, int? max});
+typedef ProductQuery = ({
+  String? category,
+  String? festival,
+  String? exclude,
+  int? max
+});
 
 /// Products on sale filtered by the API (category page, festival
 /// collection, related products) — only the matching rows are downloaded.
 final productsWhereProvider =
     StreamProvider.autoDispose.family<List<Product>, ProductQuery>((ref, q) {
   return ref.watch(productRepositoryProvider).streamActiveProducts(
-      category: q.category, festival: q.festival, exclude: q.exclude, max: q.max);
+      category: q.category,
+      festival: q.festival,
+      exclude: q.exclude,
+      max: q.max);
 });
 
-final sellerProductsProvider = StreamProvider.family<List<Product>, String>((ref, sellerId) {
+final sellerProductsProvider =
+    StreamProvider.family<List<Product>, String>((ref, sellerId) {
   if (!watchSignedIn(ref)) return const Stream.empty();
   return ref.watch(productRepositoryProvider).streamSellerProducts(sellerId);
 });
 
 /// Single-product lookup by ID, used by product detail/edit routes so
 /// navigation only has to carry a productId, not a whole `Product`.
-final productProvider = FutureProvider.autoDispose.family<Product?, String>((ref, productId) {
+final productProvider =
+    FutureProvider.autoDispose.family<Product?, String>((ref, productId) {
   return ref.watch(productRepositoryProvider).getProduct(productId);
 });
 
@@ -39,8 +50,11 @@ final productProvider = FutureProvider.autoDispose.family<Product?, String>((ref
 /// (backed by `productListControllerProvider`) for the real paginated
 /// browse. Avoids Home paying for a full catalog download
 /// just to show 8-12 cards.
-final homeFeaturedProductsProvider = FutureProvider.autoDispose<ProductPage>((ref) {
-  return ref.watch(productRepositoryProvider).fetchActiveProductsPage(limit: 10);
+final homeFeaturedProductsProvider =
+    FutureProvider.autoDispose<ProductPage>((ref) {
+  return ref
+      .watch(productRepositoryProvider)
+      .fetchActiveProductsPage(limit: 10);
 });
 
 /// Admin-only: every product (active/inactive), for the admin product

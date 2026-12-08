@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/admin/orders/presentation/pages/admin_orders_page.dart'
     show statusColor;
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
+import 'package:pooja_pasal/features/orders/presentation/widgets/puja_date_info.dart';
+import 'package:pooja_pasal/features/orders/presentation/widgets/shop_parts_card.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
@@ -31,20 +34,23 @@ class AdminOrderDetailPage extends ConsumerWidget {
 
   const AdminOrderDetailPage({super.key, required this.orderId});
 
-  Future<void> _changeStatus(BuildContext context, WidgetRef ref, String orderId, String to) async {
+  Future<void> _changeStatus(
+      BuildContext context, WidgetRef ref, String orderId, String to) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Mark order as $to?'),
+        title: Text(tr('Mark order as {0}?', [to])),
         content: Text(to == 'cancelled' || to == 'returned' || to == 'refunded'
-            ? 'This may restore reserved stock and cannot be undone.'
-            : 'The buyer will be notified of this change.'),
+            ? tr('This may restore reserved stock and cannot be undone.')
+            : tr('The buyer will be notified of this change.')),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(tr('Cancel'))),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Confirm', style: TextStyle(color: statusColor(to))),
+            child:
+                Text(tr('Confirm'), style: TextStyle(color: statusColor(to))),
           ),
         ],
       ),
@@ -52,34 +58,38 @@ class AdminOrderDetailPage extends ConsumerWidget {
     if (confirmed != true || !context.mounted) return;
 
     try {
-      await ref
-          .read(orderControllerProvider.notifier)
-          .updateStatus(orderId: orderId, status: to, note: 'Updated by admin');
+      await ref.read(orderControllerProvider.notifier).updateStatus(
+          orderId: orderId, status: to, note: tr('Updated by admin'));
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Order marked as $to.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Order marked as {0}.', [to]))));
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
     }
   }
 
   /// Paid, but the order won't be fulfilled: the money has to go back.
   static bool _needsRefundRecord(PoojaOrder order) =>
-      order.paymentStatus == 'paid' && (order.status == 'cancelled' || order.status == 'returned');
+      order.paymentStatus == 'paid' &&
+      (order.status == 'cancelled' || order.status == 'returned');
 
-  Future<void> _markRefunded(BuildContext context, WidgetRef ref, String orderId) async {
+  Future<void> _markRefunded(
+      BuildContext context, WidgetRef ref, String orderId) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Record refund?'),
-        content: const Text(
-            'Only do this once the money has been sent back to the buyer. The buyer is notified.'),
+        title: Text(tr('Record refund?')),
+        content: Text(tr(
+            'Only do this once the money has been sent back to the buyer. The buyer is notified.')),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(tr('Cancel'))),
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Mark refunded')),
+              child: Text(tr('Mark refunded'))),
         ],
       ),
     );
@@ -88,7 +98,7 @@ class AdminOrderDetailPage extends ConsumerWidget {
       await ref
           .read(orderControllerProvider.notifier)
           .updatePaymentStatus(orderId: orderId, paymentStatus: 'refunded');
-      if (context.mounted) showMessage(context, 'Refund recorded.');
+      if (context.mounted) showMessage(context, tr('Refund recorded.'));
     } catch (e) {
       if (context.mounted) showMessage(context, friendlyErrorMessage(e));
     }
@@ -101,15 +111,15 @@ class AdminOrderDetailPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Order Detail')),
+      appBar: AppBar(title: Text(tr('Order Detail'))),
       body: orderAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
-            title: 'Could not load order',
+            title: tr('Could not load order'),
             error: err,
             onRetry: () => ref.invalidate(orderProvider(orderId))),
         data: (order) {
-          if (order == null) return const Center(child: Text('Order not found'));
+          if (order == null) return Center(child: Text(tr('Order not found')));
           final nextOptions = _adminNextStatuses[order.status] ?? const [];
 
           return ListView(
@@ -118,15 +128,19 @@ class AdminOrderDetailPage extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Order #${order.id.substring(0, order.id.length.clamp(0, 8))}',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text(
+                      tr('Order #{0}',
+                          [order.id.substring(0, order.id.length.clamp(0, 8))]),
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.bold)),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: statusColor(order.status).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(order.status.toUpperCase(),
+                    child: Text(trCode(order.status).toUpperCase(),
                         style: TextStyle(
                             color: statusColor(order.status),
                             fontWeight: FontWeight.w600,
@@ -142,24 +156,37 @@ class AdminOrderDetailPage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                          'Rs.${order.totalAmount.toStringAsFixed(2)} • ${order.items.length} item(s)',
+                          tr('Rs.{0} • {1} item(s)', [
+                            order.totalAmount.toStringAsFixed(2),
+                            order.items.length
+                          ]),
                           style: const TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       Text(
-                          'Payment: ${order.paymentMethod.toUpperCase()} • ${order.paymentStatus.toUpperCase()}',
+                          tr('Payment: {0} • {1}', [
+                            trCode(order.paymentMethod).toUpperCase(),
+                            trCode(order.paymentStatus).toUpperCase()
+                          ]),
                           style: TextStyle(color: AppColors.muted)),
                       const SizedBox(height: 4),
-                      Text('Placed: ${order.createdAt?.toString().substring(0, 16) ?? '—'}',
-                          style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                      Text(
+                          tr('Placed: {0}', [
+                            order.createdAt?.toString().substring(0, 16) ?? '—'
+                          ]),
+                          style:
+                              TextStyle(color: AppColors.muted, fontSize: 12)),
                       const SizedBox(height: 8),
-                      Text('Shipping to: ${order.shippingAddress}',
+                      Text(tr('Shipping to: {0}', [order.shippingAddress]),
                           style: TextStyle(color: AppColors.muted)),
+                      PujaDateInfo(order: order),
                     ],
                   ),
                 ),
               ),
+              if (order.shops.isNotEmpty) ShopPartsCard(order: order),
               const SizedBox(height: 16),
-              const Text('Items', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(tr('Items'),
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               for (final item in order.items)
                 Padding(
@@ -170,58 +197,72 @@ class AdminOrderDetailPage extends ConsumerWidget {
                         child: Text('${item.name} × ${item.qty}'
                             '${item.sellerName.isNotEmpty ? ' (${item.sellerName})' : ''}'),
                       ),
-                      Text('Rs.${(item.price * item.qty).toStringAsFixed(2)}'),
+                      Text(tr('Rs.{0}',
+                          [(item.price * item.qty).toStringAsFixed(2)])),
                     ],
                   ),
                 ),
               const SizedBox(height: 16),
-              const Text('Status history', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(tr('Status history'),
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               if (order.statusHistory.isEmpty)
-                Text('No history recorded.', style: TextStyle(color: AppColors.muted))
+                Text(tr('No history recorded.'),
+                    style: TextStyle(color: AppColors.muted))
               else
                 for (final entry in order.statusHistory)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 3),
                     child: Row(
                       children: [
-                        Icon(Icons.circle, size: 8, color: statusColor(entry.status)),
+                        Icon(Icons.circle,
+                            size: 8, color: statusColor(entry.status)),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(entry.status.toUpperCase()),
+                              Text(trCode(entry.status).toUpperCase()),
                               // e.g. the buyer's return reason.
                               if (entry.note.isNotEmpty)
                                 Text(entry.note,
-                                    style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                                    style: TextStyle(
+                                        color: AppColors.muted, fontSize: 12)),
                             ],
                           ),
                         ),
                         Text(entry.timestamp?.toString().substring(0, 16) ?? '',
-                            style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                            style: TextStyle(
+                                color: AppColors.muted, fontSize: 11)),
                       ],
                     ),
                   ),
               if (_needsRefundRecord(order)) ...[
                 const SizedBox(height: 20),
-                const Text('Payment', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(tr('Payment'),
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Text(
-                    'This order was paid but is ${order.status}. After refunding it from the '
-                    '${order.paymentMethod.toUpperCase()} dashboard, record it here.',
+                    tr(
+                        'This order was paid but is {0}. After refunding it from the {1} dashboard, record it here.',
+                        [
+                          order.status,
+                          trCode(order.paymentMethod).toUpperCase()
+                        ]),
                     style: TextStyle(color: AppColors.muted, fontSize: 12)),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
-                  onPressed: isBusy ? null : () => _markRefunded(context, ref, order.id),
+                  onPressed: isBusy
+                      ? null
+                      : () => _markRefunded(context, ref, order.id),
                   icon: const Icon(Icons.currency_exchange, size: 18),
-                  label: const Text('Mark payment refunded'),
+                  label: Text(tr('Mark payment refunded')),
                 ),
               ],
               if (nextOptions.isNotEmpty) ...[
                 const SizedBox(height: 20),
-                const Text('Change status', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(tr('Change status'),
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -229,12 +270,16 @@ class AdminOrderDetailPage extends ConsumerWidget {
                   children: [
                     for (final option in nextOptions)
                       OutlinedButton(
-                        onPressed:
-                            isBusy ? null : () => _changeStatus(context, ref, order.id, option),
+                        onPressed: isBusy
+                            ? null
+                            : () =>
+                                _changeStatus(context, ref, order.id, option),
                         style: OutlinedButton.styleFrom(
                             foregroundColor: statusColor(option),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10)),
-                        child: Text('Mark as ${option[0].toUpperCase()}${option.substring(1)}'),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 10)),
+                        child: Text(tr('Mark as {0}{1}',
+                            [option[0].toUpperCase(), option.substring(1)])),
                       ),
                   ],
                 ),

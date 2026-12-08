@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/home_banner.dart';
 
@@ -48,7 +49,8 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
       if (!_controller.hasClients) return;
       final next = (_page + 1) % widget.banners.length;
       _controller.animateToPage(next,
-          duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic);
+          duration: const Duration(milliseconds: 450),
+          curve: Curves.easeOutCubic);
     });
   }
 
@@ -82,7 +84,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Semantics(
-                    label: 'Banner ${i + 1} of ${banners.length}',
+                    label: tr('Banner {0} of {1}', [i + 1, banners.length]),
                     image: true,
                     button: hasLink,
                     child: GestureDetector(

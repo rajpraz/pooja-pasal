@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/reviews/presentation/providers/review_providers.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
@@ -15,10 +16,10 @@ class ReviewList extends ConsumerWidget {
   String _timeAgo(DateTime? time) {
     if (time == null) return '';
     final diff = DateTime.now().difference(time);
-    if (diff.inDays > 0) return '${diff.inDays}d ago';
-    if (diff.inHours > 0) return '${diff.inHours}h ago';
-    if (diff.inMinutes > 0) return '${diff.inMinutes}m ago';
-    return 'Just now';
+    if (diff.inDays > 0) return tr('{0}d ago', [diff.inDays]);
+    if (diff.inHours > 0) return tr('{0}h ago', [diff.inHours]);
+    if (diff.inMinutes > 0) return tr('{0}m ago', [diff.inMinutes]);
+    return tr('Just now');
   }
 
   @override
@@ -34,15 +35,17 @@ class ReviewList extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: ErrorView(
             compact: true,
-            title: 'Could not load reviews',
+            title: tr('Could not load reviews'),
             error: err,
-            onRetry: () => ref.invalidate(reviewsForProductProvider(productId))),
+            onRetry: () =>
+                ref.invalidate(reviewsForProductProvider(productId))),
       ),
       data: (reviews) {
         if (reviews.isEmpty) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('No reviews yet. Be the first to review this product.',
+            child: Text(
+                tr('No reviews yet. Be the first to review this product.'),
                 style: TextStyle(color: AppColors.muted)),
           );
         }
@@ -66,7 +69,9 @@ class ReviewList extends ConsumerWidget {
                               children: List.generate(
                                 5,
                                 (i) => Icon(
-                                  i < review.rating ? Icons.star : Icons.star_border,
+                                  i < review.rating
+                                      ? Icons.star
+                                      : Icons.star_border,
                                   size: 14,
                                   color: AppColors.accent,
                                 ),
@@ -75,17 +80,22 @@ class ReviewList extends ConsumerWidget {
                             if (review.verifiedPurchase) ...[
                               const SizedBox(width: 8),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                    color: AppColors.success.withValues(alpha: 0.15),
+                                    color: AppColors.success
+                                        .withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(6)),
-                                child: Text('Verified Purchase',
-                                    style: TextStyle(fontSize: 10, color: AppColors.success)),
+                                child: Text(tr('Verified Purchase'),
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        color: AppColors.success)),
                               ),
                             ],
                             const Spacer(),
                             Text(_timeAgo(review.createdAt),
-                                style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                                style: TextStyle(
+                                    fontSize: 11, color: AppColors.muted)),
                           ],
                         ),
                         const SizedBox(height: 6),

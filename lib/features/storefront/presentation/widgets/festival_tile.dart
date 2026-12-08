@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/festival.dart';
 
 /// A festival collection card: the admin's photo (darkened for legible
@@ -11,7 +12,8 @@ class FestivalTile extends StatelessWidget {
   final double? width;
   final bool large;
 
-  const FestivalTile({super.key, required this.festival, this.width, this.large = false});
+  const FestivalTile(
+      {super.key, required this.festival, this.width, this.large = false});
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +21,11 @@ class FestivalTile extends StatelessWidget {
     final count = festival.productCount;
     return Semantics(
       button: true,
-      label: '${festival.name} collection, $count items',
+      label: tr('{0} collection, {1} items', [festival.name, count]),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => context.push(RouteNames.festivalCollectionPath(festival.name)),
+        onTap: () =>
+            context.push(RouteNames.festivalCollectionPath(festival.name)),
         child: Ink(
           width: width,
           decoration: BoxDecoration(
@@ -49,7 +52,8 @@ class FestivalTile extends StatelessWidget {
                 else
                   Align(
                     alignment: const Alignment(0.7, -0.5),
-                    child: Icon(Icons.temple_hindu, color: Colors.white24, size: large ? 56 : 36),
+                    child: Icon(Icons.temple_hindu,
+                        color: Colors.white24, size: large ? 56 : 36),
                   ),
                 Positioned(
                   left: 10,
@@ -66,8 +70,10 @@ class FestivalTile extends StatelessWidget {
                               color: Colors.white,
                               fontSize: large ? 16 : 12,
                               fontWeight: FontWeight.bold)),
-                      Text(count == 1 ? '1 item' : '$count items',
-                          style: TextStyle(color: Colors.white70, fontSize: large ? 12 : 10)),
+                      Text(count == 1 ? tr('1 item') : tr('{0} items', [count]),
+                          style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: large ? 12 : 10)),
                     ],
                   ),
                 ),

@@ -16,6 +16,7 @@ class AppUser {
   final String? shopName;
   final bool isActive;
   final bool emailVerified;
+  final bool festivalReminders;
 
   const AppUser({
     required this.uid,
@@ -30,6 +31,7 @@ class AppUser {
     this.shopName,
     this.isActive = true,
     this.emailVerified = false,
+    this.festivalReminders = true,
   });
 
   bool get isSeller => role == 'seller';
@@ -50,6 +52,7 @@ class AppUser {
       shopName: json.strOrNull('shopName'),
       isActive: json.flag('isActive', true),
       emailVerified: json.flag('emailVerified'),
+      festivalReminders: json.flag('festivalReminders', true),
     );
   }
 }

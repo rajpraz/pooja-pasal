@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
@@ -15,8 +16,12 @@ class RelatedProductsRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (current.category.isEmpty) return const SizedBox.shrink();
-    final productsAsync = ref.watch(productsWhereProvider(
-        (category: current.category, festival: null, exclude: current.id, max: 10)));
+    final productsAsync = ref.watch(productsWhereProvider((
+      category: current.category,
+      festival: null,
+      exclude: current.id,
+      max: 10
+    )));
 
     return productsAsync.when(
       loading: () => const SizedBox.shrink(),
@@ -27,8 +32,11 @@ class RelatedProductsRow extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('You may also like',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.text)),
+            Text(tr('You may also like'),
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.text)),
             const SizedBox(height: 10),
             SizedBox(
               height: ProductCard.heightFor(150),
@@ -36,8 +44,8 @@ class RelatedProductsRow extends ConsumerWidget {
                 scrollDirection: Axis.horizontal,
                 itemCount: related.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (context, index) =>
-                    SizedBox(width: 150, child: ProductCard(product: related[index])),
+                itemBuilder: (context, index) => SizedBox(
+                    width: 150, child: ProductCard(product: related[index])),
               ),
             ),
           ],

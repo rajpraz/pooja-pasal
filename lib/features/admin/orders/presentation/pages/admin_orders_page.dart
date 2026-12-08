@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/admin/orders/presentation/providers/admin_order_filter_provider.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
@@ -10,8 +11,11 @@ import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
-String _filterLabel(String? status) =>
-    status == null ? 'All' : status[0].toUpperCase() + status.substring(1);
+String _filterLabel(String? status) => status == null
+    ? tr('All')
+    : L10n.nepali
+        ? trCode(status)
+        : status[0].toUpperCase() + status.substring(1);
 
 Color statusColor(String status) {
   switch (status) {
@@ -44,19 +48,19 @@ class AdminOrdersPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Orders')),
+      appBar: AppBar(title: Text(tr('Orders'))),
       body: ordersAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
-            title: 'Could not load orders',
+            title: tr('Could not load orders'),
             error: err,
             onRetry: () => ref.invalidate(adminAllOrdersProvider)),
         data: (allOrders) {
           if (allOrders.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.receipt_long_outlined,
-              title: 'No orders yet',
-              subtitle: 'Orders placed by buyers will show up here.',
+              title: tr('No orders yet'),
+              subtitle: tr('Orders placed by buyers will show up here.'),
             );
           }
           final orders = activeFilter == null
@@ -68,7 +72,8 @@ class AdminOrdersPage extends ConsumerWidget {
               SizedBox(
                 height: 44,
                 child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   scrollDirection: Axis.horizontal,
                   itemCount: adminOrderFilterTabs.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 8),
@@ -81,11 +86,14 @@ class AdminOrdersPage extends ConsumerWidget {
                     return ChoiceChip(
                       label: Text('${_filterLabel(tab)} ($count)'),
                       selected: selected,
-                      onSelected: (_) => ref.read(adminOrderStatusFilterProvider.notifier).set(tab),
+                      onSelected: (_) => ref
+                          .read(adminOrderStatusFilterProvider.notifier)
+                          .set(tab),
                       selectedColor: AppColors.accent.withValues(alpha: 0.2),
                       labelStyle: TextStyle(
                           color: selected ? AppColors.accent : AppColors.muted,
-                          fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                          fontWeight:
+                              selected ? FontWeight.w600 : FontWeight.normal,
                           fontSize: 12),
                     );
                   },
@@ -95,8 +103,9 @@ class AdminOrdersPage extends ConsumerWidget {
                 child: orders.isEmpty
                     ? EmptyView(
                         icon: Icons.filter_list_off,
-                        title: 'No ${_filterLabel(activeFilter).toLowerCase()} orders',
-                        subtitle: 'Try a different filter.',
+                        title: tr('No {0} orders',
+                            [_filterLabel(activeFilter).toLowerCase()]),
+                        subtitle: tr('Try a different filter.'),
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.all(16),
@@ -107,23 +116,33 @@ class AdminOrdersPage extends ConsumerWidget {
                             margin: const EdgeInsets.only(bottom: 10),
                             child: ListTile(
                               title: Text(
-                                  'Order #${order.id.substring(0, order.id.length.clamp(0, 8))}',
-                                  style: const TextStyle(fontWeight: FontWeight.bold)),
-                              subtitle: Text(
-                                  '${order.items.length} item(s) • Rs.${order.totalAmount.toStringAsFixed(2)} • ${order.paymentStatus.toUpperCase()}'),
+                                  tr('Order #{0}', [
+                                    order.id.substring(
+                                        0, order.id.length.clamp(0, 8))
+                                  ]),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold)),
+                              subtitle: Text(tr('{0} item(s) • Rs.{1} • {2}', [
+                                order.items.length,
+                                order.totalAmount.toStringAsFixed(2),
+                                trCode(order.paymentStatus).toUpperCase()
+                              ])),
                               trailing: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: statusColor(order.status).withValues(alpha: 0.15),
+                                  color: statusColor(order.status)
+                                      .withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
-                                child: Text(order.status.toUpperCase(),
+                                child: Text(trCode(order.status).toUpperCase(),
                                     style: TextStyle(
                                         color: statusColor(order.status),
                                         fontWeight: FontWeight.w600,
                                         fontSize: 11)),
                               ),
-                              onTap: () => context.push(RouteNames.adminOrderDetailPath(order.id)),
+                              onTap: () => context.push(
+                                  RouteNames.adminOrderDetailPath(order.id)),
                             ),
                           );
                         },

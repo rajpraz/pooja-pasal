@@ -60,7 +60,8 @@ class Festival {
     final parsed = parseHexColor(color);
     if (parsed != null) return parsed;
     final palette = _fallbacks;
-    return palette[name.codeUnits.fold<int>(0, (a, b) => a + b) % palette.length];
+    return palette[
+        name.codeUnits.fold<int>(0, (a, b) => a + b) % palette.length];
   }
 }
 

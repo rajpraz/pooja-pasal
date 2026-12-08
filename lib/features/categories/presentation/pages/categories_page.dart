@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/categories/domain/entities/category.dart';
@@ -24,7 +25,10 @@ class CategoriesPage extends ConsumerWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: Image.network(category.imageUrl,
-          width: 52, height: 52, fit: BoxFit.cover, errorBuilder: (_, __, ___) => badge),
+          width: 52,
+          height: 52,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => badge),
     );
   }
 
@@ -35,20 +39,20 @@ class CategoriesPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Categories'),
+        title: Text(tr('Categories')),
       ),
       body: categoriesAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
-            title: 'Could not load categories',
+            title: tr('Could not load categories'),
             error: err,
             onRetry: () => ref.invalidate(categoriesProvider)),
         data: (categories) {
           if (categories.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.grid_view_outlined,
-              title: 'No categories yet',
-              subtitle: 'Check back soon — we\'re still setting these up.',
+              title: tr('No categories yet'),
+              subtitle: tr('Check back soon — we\'re still setting these up.'),
             );
           }
           return Padding(
@@ -65,7 +69,8 @@ class CategoriesPage extends ConsumerWidget {
                 final Category category = categories[index];
                 final count = category.productCount ?? 0;
                 return GestureDetector(
-                  onTap: () => context.push(RouteNames.categoryProductsPath(category.name)),
+                  onTap: () => context
+                      .push(RouteNames.categoryProductsPath(category.name)),
                   child: Container(
                     decoration: BoxDecoration(
                       color: AppColors.surface,
@@ -86,7 +91,7 @@ class CategoriesPage extends ConsumerWidget {
                         _buildImage(category),
                         const SizedBox(height: 10),
                         Text(
-                          category.name,
+                          tr(category.name),
                           textAlign: TextAlign.center,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -98,8 +103,10 @@ class CategoriesPage extends ConsumerWidget {
                         ),
                         if (count > 0) ...[
                           const SizedBox(height: 2),
-                          Text('$count item${count == 1 ? '' : 's'}',
-                              style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                          Text(
+                              tr('{0} item{1}', [count, count == 1 ? '' : 's']),
+                              style: TextStyle(
+                                  fontSize: 10, color: AppColors.muted)),
                         ],
                       ],
                     ),
@@ -122,18 +129,19 @@ class CategoryProductsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ProductQuery query = (category: category, festival: null, exclude: null, max: null);
+    final ProductQuery query =
+        (category: category, festival: null, exclude: null, max: null);
     final productsAsync = ref.watch(productsWhereProvider(query));
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(category),
+        title: Text(tr(category)),
       ),
       body: productsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, st) => ErrorView(
-            title: 'Could not load products',
+            title: tr('Could not load products'),
             error: err,
             onRetry: () => ref.invalidate(productsWhereProvider(query))),
         data: (products) {
@@ -146,7 +154,7 @@ class CategoryProductsPage extends ConsumerWidget {
                 children: [
                   Icon(Icons.search_off, size: 58, color: AppColors.muted),
                   const SizedBox(height: 12),
-                  Text('No items found for this category',
+                  Text(tr('No items found for this category'),
                       style: TextStyle(color: AppColors.muted)),
                 ],
               ),
@@ -159,7 +167,8 @@ class CategoryProductsPage extends ConsumerWidget {
             itemBuilder: (context, index) {
               final product = items[index];
               return GestureDetector(
-                onTap: () => context.push(RouteNames.productDetailPath(product.id)),
+                onTap: () =>
+                    context.push(RouteNames.productDetailPath(product.id)),
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
@@ -185,7 +194,8 @@ class CategoryProductsPage extends ConsumerWidget {
                                 width: 110,
                                 height: 110,
                                 color: AppColors.card,
-                                child: Icon(Icons.temple_hindu, color: AppColors.primary),
+                                child: Icon(Icons.temple_hindu,
+                                    color: AppColors.primary),
                               )
                             : Image.network(
                                 product.image,
@@ -196,7 +206,8 @@ class CategoryProductsPage extends ConsumerWidget {
                                   width: 110,
                                   height: 110,
                                   color: AppColors.card,
-                                  child: Icon(Icons.temple_hindu, color: AppColors.primary),
+                                  child: Icon(Icons.temple_hindu,
+                                      color: AppColors.primary),
                                 ),
                               ),
                       ),
@@ -215,9 +226,12 @@ class CategoryProductsPage extends ConsumerWidget {
                               Text(product.description,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: AppColors.muted, fontSize: 13)),
+                                  style: TextStyle(
+                                      color: AppColors.muted, fontSize: 13)),
                               const SizedBox(height: 8),
-                              Text('Rs.${product.price.toStringAsFixed(2)}',
+                              Text(
+                                  tr('Rs.{0}',
+                                      [product.price.toStringAsFixed(2)]),
                                   style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,

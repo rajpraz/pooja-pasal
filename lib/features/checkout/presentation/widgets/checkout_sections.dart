@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/strings.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/cart/domain/entities/cart_item.dart';
+import 'package:pooja_pasal/features/checkout/domain/checkout_quote.dart';
 import 'package:pooja_pasal/features/checkout/domain/checkout_totals.dart';
 import 'package:pooja_pasal/features/payments/domain/entities/payment_method.dart';
 
@@ -22,7 +25,9 @@ class CheckoutSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(title,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
           child,
         ],
@@ -87,42 +92,49 @@ class DeliveryAddressCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(hasError ? Icons.location_off_outlined : Icons.location_on_outlined,
+              Icon(
+                  hasError
+                      ? Icons.location_off_outlined
+                      : Icons.location_on_outlined,
                   color: hasError ? AppColors.error : AppColors.accent),
               const SizedBox(width: 10),
               Expanded(
                 child: locating
-                    ? const Row(
+                    ? Row(
                         children: [
-                          SizedBox(
+                          const SizedBox(
                               width: 14,
                               height: 14,
                               child: CircularProgressIndicator(strokeWidth: 2)),
-                          SizedBox(width: 10),
-                          Text('Detecting your location...'),
+                          const SizedBox(width: 10),
+                          Text(tr('Detecting your location...')),
                         ],
                       )
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (label != null && label!.isNotEmpty)
-                            Text(label!,
+                            Text(tr(label!),
                                 style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                     color: AppColors.accent)),
                           Text(
-                            address.isEmpty ? (error ?? 'No address set') : address,
+                            address.isEmpty
+                                ? (error ?? tr('No address set'))
+                                : address,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                                 fontWeight: FontWeight.w600,
-                                color: hasError ? AppColors.error : AppColors.text),
+                                color: hasError
+                                    ? AppColors.error
+                                    : AppColors.text),
                           ),
                         ],
                       ),
               ),
-              TextButton(onPressed: onChange, child: const Text('Change')),
+              TextButton(onPressed: onChange, child: Text(tr('Change'))),
             ],
           ),
           if (hasError && !locating)
@@ -131,7 +143,7 @@ class DeliveryAddressCard extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh, size: 16),
-                label: const Text('Retry detection'),
+                label: Text(tr('Retry detection')),
                 style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(0, 32),
@@ -145,22 +157,197 @@ class DeliveryAddressCard extends StatelessWidget {
   }
 }
 
-/// The delivery option and its fee.
-class DeliveryOptionCard extends StatelessWidget {
-  final double fee;
+/// Home delivery or pickup from the shop. Pickup is free and only offered
+/// when every shop in the order allows it (the API decides).
+class FulfilmentSelector extends StatelessWidget {
+  final String value;
+  final CheckoutQuote? quote;
+  final ValueChanged<String> onChanged;
 
-  const DeliveryOptionCard({super.key, required this.fee});
+  const FulfilmentSelector(
+      {super.key,
+      required this.value,
+      required this.quote,
+      required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+    final shops = quote?.shops ?? const <QuoteShop>[];
+    final pickupOk = quote?.pickupAvailable ?? false;
+    final deliveryDetail = shops.length > 1
+        ? shops
+            .map((shop) => s.deliveryFromShop(
+                shop.shopName,
+                shop.deliveryFee == 0
+                    ? s.deliveryFree
+                    : s.money(shop.deliveryFee)))
+            .join(' · ')
+        : [
+            if (quote != null)
+              quote!.deliveryFee == 0 && value == 'delivery'
+                  ? s.deliveryFree
+                  : s.money(
+                      shops.firstOrNull?.deliveryFee ?? quote!.deliveryFee),
+            if (shops.length == 1 && shops.first.freeDeliveryThreshold > 0)
+              s.freeDeliveryAbove(s.money(shops.first.freeDeliveryThreshold)),
+          ].join(' · ');
+
+    Widget option(String key, IconData icon, String title, String subtitle,
+        {bool enabled = true}) {
+      final selected = value == key;
+      return Opacity(
+        opacity: enabled ? 1 : 0.5,
+        child: _CheckoutCard(
+          borderColor: selected ? AppColors.accent : null,
+          padding: EdgeInsets.zero,
+          child: Material(
+            type: MaterialType.transparency,
+            child: ListTile(
+              key: ValueKey('fulfilment-$key'),
+              enabled: enabled,
+              onTap: enabled ? () => onChanged(key) : null,
+              leading: Icon(icon, color: AppColors.accent),
+              title: Text(title,
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: subtitle.isEmpty ? null : Text(subtitle),
+              trailing: Icon(
+                  selected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: selected ? AppColors.accent : AppColors.muted),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        option('delivery', Icons.local_shipping_outlined, s.homeDelivery,
+            deliveryDetail),
+        const SizedBox(height: 8),
+        option(
+          'pickup',
+          Icons.storefront_outlined,
+          s.storePickup,
+          pickupOk
+              ? s.pickupFrom(shops.map((shop) => shop.pickupLabel).join(', '))
+              : s.pickupNotOffered,
+          enabled: pickupOk,
+        ),
+      ],
+    );
+  }
+}
+
+/// Warns, before the order is refused, about shops that don't deliver to
+/// [city] — or that a city is needed to know.
+class DeliveryAreaNotice extends StatelessWidget {
+  final CheckoutQuote? quote;
+  final String? city;
+
+  const DeliveryAreaNotice(
+      {super.key, required this.quote, required this.city});
+
+  @override
+  Widget build(BuildContext context) {
+    final refusing = [
+      for (final shop in quote?.shops ?? const <QuoteShop>[])
+        if (!shop.deliversHere) shop.shopName
+    ];
+    final String? text = refusing.isNotEmpty
+        ? tr('{0} does not deliver to {1}. Remove its items or choose pickup.',
+            [refusing.join(', '), tr(city ?? '')])
+        : (quote?.needsCity ?? false)
+            ? tr('Choose your delivery city.')
+            : null;
+    if (text == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(text, style: TextStyle(color: AppColors.error)),
+    );
+  }
+}
+
+/// "When is your puja?": an optional date the shop must deliver by, plus a
+/// note to the shop. Warns when the date is sooner than normal delivery.
+class PujaDateCard extends StatelessWidget {
+  final DateTime? date;
+  final DateTime today;
+  final TextEditingController noteController;
+  final VoidCallback onPick;
+  final VoidCallback onClear;
+
+  const PujaDateCard({
+    super.key,
+    required this.date,
+    required this.today,
+    required this.noteController,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final picked = date;
+    final daysAway = picked == null
+        ? null
+        : DateTime(picked.year, picked.month, picked.day)
+            .difference(DateTime(today.year, today.month, today.day))
+            .inDays;
     return _CheckoutCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Row(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.local_shipping_outlined, color: AppColors.accent),
-          const SizedBox(width: 10),
-          const Expanded(child: Text('Standard Delivery (1-2 Days)')),
-          Text('Rs.${fee.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Row(
+            children: [
+              Icon(Icons.event_outlined, color: AppColors.accent),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  picked == null ? s.noSpecificDate : s.neededBy(s.day(picked)),
+                  key: const Key('puja-date-label'),
+                  style: TextStyle(
+                      fontWeight:
+                          picked == null ? FontWeight.normal : FontWeight.w600,
+                      color: picked == null ? AppColors.muted : AppColors.text),
+                ),
+              ),
+              if (picked != null)
+                IconButton(
+                  icon: const Icon(Icons.close, size: 18),
+                  tooltip: s.clearDate,
+                  onPressed: onClear,
+                ),
+              TextButton(
+                onPressed: onPick,
+                child: Text(picked == null ? s.setDate : s.change),
+              ),
+            ],
+          ),
+          if (daysAway != null && daysAway <= 1)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                daysAway == 0 ? s.pujaToday : s.pujaTomorrow,
+                style: TextStyle(fontSize: 12, color: AppColors.error),
+              ),
+            ),
+          TextField(
+            controller: noteController,
+            maxLength: 500,
+            maxLines: 2,
+            minLines: 1,
+            decoration: InputDecoration(
+              isDense: true,
+              labelText: s.noteToShop,
+              hintText: s.noteHint,
+              counterText: '',
+            ),
+          ),
         ],
       ),
     );
@@ -186,6 +373,7 @@ class CouponField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     final applied = appliedCode != null;
     return Row(
       children: [
@@ -195,20 +383,23 @@ class CouponField extends StatelessWidget {
             enabled: !applied && !applying,
             textCapitalization: TextCapitalization.characters,
             onSubmitted: (_) => onApply(),
-            decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.local_offer_outlined), hintText: 'Enter coupon code'),
+            decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.local_offer_outlined),
+                hintText: s.couponHint),
           ),
         ),
         const SizedBox(width: 10),
         if (applied)
-          TextButton(onPressed: onRemove, child: const Text('Remove'))
+          TextButton(onPressed: onRemove, child: Text(s.remove))
         else
           OutlinedButton(
             onPressed: applying ? null : onApply,
             child: applying
                 ? const SizedBox(
-                    width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Apply'),
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : Text(s.apply),
           ),
       ],
     );
@@ -231,7 +422,10 @@ class PaymentMethodTile extends StatelessWidget {
   });
 
   (IconData, Color) get _look => switch (method) {
-        PaymentMethod.khalti => (Icons.account_balance_wallet, AppColors.khaltiPurple),
+        PaymentMethod.khalti => (
+            Icons.account_balance_wallet,
+            AppColors.khaltiPurple
+          ),
         PaymentMethod.esewa => (Icons.payments_outlined, AppColors.success),
         PaymentMethod.cod => (Icons.money, AppColors.muted),
       };
@@ -247,7 +441,9 @@ class PaymentMethodTile extends StatelessWidget {
           color: AppColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: selected ? AppColors.accent : AppColors.border, width: 1.4),
+            side: BorderSide(
+                color: selected ? AppColors.accent : AppColors.border,
+                width: 1.4),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -259,16 +455,22 @@ class PaymentMethodTile extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                        color: color.withAlpha(30), borderRadius: BorderRadius.circular(8)),
+                        color: color.withAlpha(30),
+                        borderRadius: BorderRadius.circular(8)),
                     child: Icon(icon, color: color, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(enabled ? method.label : '${method.label} (Unavailable)',
+                    child: Text(
+                        enabled
+                            ? tr(method.label)
+                            : tr('{0} (Unavailable)', [tr(method.label)]),
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                   ),
                   Icon(
-                    selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                    selected
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
                     color: selected ? AppColors.accent : AppColors.muted,
                   ),
                 ],
@@ -281,22 +483,30 @@ class PaymentMethodTile extends StatelessWidget {
   }
 }
 
-/// Subtotal, coupon, delivery and total.
+/// Subtotal, discounts, delivery and total.
 class OrderSummaryCard extends StatelessWidget {
   final CheckoutTotals totals;
   final String? couponCode;
+  final bool pickup;
 
-  const OrderSummaryCard({super.key, required this.totals, this.couponCode});
+  const OrderSummaryCard(
+      {super.key, required this.totals, this.couponCode, this.pickup = false});
 
   Widget _row(String label, String value, {bool emphasised = false}) {
-    final style =
-        emphasised ? TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary) : null;
+    final style = emphasised
+        ? TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)
+        : null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: emphasised ? const TextStyle(fontWeight: FontWeight.bold) : null),
+          Flexible(
+            child: Text(label,
+                style: emphasised
+                    ? const TextStyle(fontWeight: FontWeight.bold)
+                    : null),
+          ),
           Text(value, style: style),
         ],
       ),
@@ -305,19 +515,34 @@ class OrderSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+    String money2(double v) =>
+        s.isNepali ? s.money(v) : tr('Rs.{0}', [v.toStringAsFixed(2)]);
     return _CheckoutCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Order Summary', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(s.orderSummary,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          _row('Subtotal', 'Rs.${totals.subtotal.toStringAsFixed(2)}'),
+          _row(s.subtotal, money2(totals.subtotal)),
+          if (totals.bundleDiscount > 0)
+            _row(s.kitDiscount, '- ${money2(totals.bundleDiscount)}'),
           if (totals.discount > 0)
-            _row(couponCode == null ? 'Discount' : 'Discount ($couponCode)',
-                '- Rs.${totals.discount.toStringAsFixed(2)}'),
-          _row('Delivery', 'Rs.${totals.deliveryFee.toStringAsFixed(0)}'),
+            _row(
+                couponCode == null ? s.discount : '${s.discount} ($couponCode)',
+                '- ${money2(totals.discount)}'),
+          _row(
+              pickup ? s.storePickup : s.delivery,
+              totals.deliveryFee == 0
+                  ? s.deliveryFree
+                  : s.isNepali
+                      ? s.money(totals.deliveryFee)
+                      : tr('Rs.{0}', [totals.deliveryFee.toStringAsFixed(0)])),
+          if (totals.tax > 0) _row(tr('Tax'), money2(totals.tax)),
           const Divider(height: 18),
-          _row('Total Payable', 'Rs.${totals.total.toStringAsFixed(2)}', emphasised: true),
+          _row(s.totalPayable, money2(totals.total), emphasised: true),
         ],
       ),
     );
@@ -342,8 +567,8 @@ class CheckoutItemTile extends StatelessWidget {
             height: 48,
             borderRadius: BorderRadius.circular(8)),
         title: Text(item.name),
-        subtitle: Text('Qty: ${item.qty}'),
-        trailing: Text('Rs.${item.subtotal.toStringAsFixed(2)}'),
+        subtitle: Text(tr('Qty: {0}', [item.qty])),
+        trailing: Text(tr('Rs.{0}', [item.subtotal.toStringAsFixed(2)])),
       ),
     );
   }

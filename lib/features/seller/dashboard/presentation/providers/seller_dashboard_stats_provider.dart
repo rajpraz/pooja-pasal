@@ -26,8 +26,8 @@ final sellerDashboardStatsProvider =
   }
   final error = productsAsync.error ?? ordersAsync.error;
   if (error != null) {
-    return AsyncError(
-        error, productsAsync.stackTrace ?? ordersAsync.stackTrace ?? StackTrace.empty);
+    return AsyncError(error,
+        productsAsync.stackTrace ?? ordersAsync.stackTrace ?? StackTrace.empty);
   }
 
   final products = productsAsync.value ?? const [];
@@ -36,9 +36,10 @@ final sellerDashboardStatsProvider =
 
   var todaySales = 0.0;
   var totalSales = 0.0;
-  var pending = 0, confirmed = 0, shipped = 0, delivered = 0;
+  var pending = 0, confirmed = 0, shipped = 0, delivered = 0, dueSoon = 0;
 
   for (final order in orders) {
+    if (order.urgencyOn(today).needsAttention) dueSoon++;
     switch (order.status) {
       case 'pending':
         pending++;
@@ -54,11 +55,17 @@ final sellerDashboardStatsProvider =
         break;
     }
 
-    if (order.status == 'cancelled' || order.status == 'returned' || order.status == 'refunded') {
+    if (order.status == 'cancelled' ||
+        order.status == 'returned' ||
+        order.status == 'refunded') {
       continue;
     }
-    if (order.paymentStatus == 'refunded' || order.paymentStatus == 'partially_refunded') continue;
-    final isOnlinePayment = order.paymentMethod == 'khalti' || order.paymentMethod == 'esewa';
+    if (order.paymentStatus == 'refunded' ||
+        order.paymentStatus == 'partially_refunded') {
+      continue;
+    }
+    final isOnlinePayment =
+        order.paymentMethod == 'khalti' || order.paymentMethod == 'esewa';
     if (isOnlinePayment && order.paymentStatus != 'paid') continue;
 
     final myTotal = order.items
@@ -84,5 +91,7 @@ final sellerDashboardStatsProvider =
     deliveredOrders: delivered,
     todaySales: todaySales,
     totalSales: totalSales,
+    dueSoonOrders: dueSoon,
+    restockRequests: products.fold(0, (sum, p) => sum + p.restockRequests),
   ));
 });

@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/widgets/city_dropdown.dart';
 import 'package:pooja_pasal/features/addresses/domain/entities/address.dart';
 import 'package:pooja_pasal/features/addresses/presentation/providers/address_providers.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -14,12 +16,17 @@ import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 class AddressesPage extends ConsumerWidget {
   const AddressesPage({super.key});
 
-  void _openForm(BuildContext context, WidgetRef ref, String uid, {Address? existing}) {
-    final labelController = TextEditingController(text: existing?.label ?? 'Home');
-    final nameController = TextEditingController(text: existing?.recipientName ?? '');
+  void _openForm(BuildContext context, WidgetRef ref, String uid,
+      {Address? existing}) {
+    final labelController =
+        TextEditingController(text: existing?.label ?? 'Home');
+    final nameController =
+        TextEditingController(text: existing?.recipientName ?? '');
     final phoneController = TextEditingController(text: existing?.phone ?? '');
-    final addressController = TextEditingController(text: existing?.fullAddress ?? '');
+    final addressController =
+        TextEditingController(text: existing?.fullAddress ?? '');
     bool isDefault = existing?.isDefault ?? false;
+    String? city = existing?.city;
 
     showModalBottomSheet<void>(
       context: context,
@@ -27,49 +34,59 @@ class AddressesPage extends ConsumerWidget {
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setSheetState) => Padding(
           padding: EdgeInsets.only(
-              bottom: MediaQuery.of(sheetContext).viewInsets.bottom, left: 16, right: 16, top: 16),
+              bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+              left: 16,
+              right: 16,
+              top: 16),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(existing == null ? 'Add new address' : 'Edit address',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                Text(
+                    existing == null
+                        ? tr('Add new address')
+                        : tr('Edit address'),
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   children: ['Home', 'Office', 'Other'].map((option) {
                     return ChoiceChip(
-                      label: Text(option),
+                      label: Text(tr(option)),
                       selected: labelController.text == option,
-                      onSelected: (_) => setSheetState(() => labelController.text = option),
+                      onSelected: (_) =>
+                          setSheetState(() => labelController.text = option),
                     );
                   }).toList(),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: nameController,
-                  decoration: const InputDecoration(labelText: 'Recipient name'),
+                  decoration: InputDecoration(labelText: tr('Recipient name')),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: phoneController,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'Phone number'),
+                  decoration: InputDecoration(labelText: tr('Phone number')),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: addressController,
                   maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'Full address'),
+                  decoration: InputDecoration(labelText: tr('Full address')),
                 ),
+                CityDropdown(value: city, onChanged: (v) => city = v),
                 const SizedBox(height: 6),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text('Set as default address'),
+                  title: Text(tr('Set as default address')),
                   value: isDefault,
-                  onChanged: (value) => setSheetState(() => isDefault = value ?? false),
+                  onChanged: (value) =>
+                      setSheetState(() => isDefault = value ?? false),
                 ),
                 const SizedBox(height: 10),
                 SizedBox(
@@ -79,14 +96,20 @@ class AddressesPage extends ConsumerWidget {
                       final name = nameController.text.trim();
                       final phone = phoneController.text.trim();
                       final fullAddress = addressController.text.trim();
-                      if (name.isEmpty || phone.isEmpty || fullAddress.isEmpty) {
+                      if (name.isEmpty ||
+                          phone.isEmpty ||
+                          fullAddress.isEmpty) {
                         ScaffoldMessenger.of(sheetContext).showSnackBar(
-                            const SnackBar(content: Text('Please fill in all fields.')));
+                            SnackBar(
+                                content:
+                                    Text(tr('Please fill in all fields.'))));
                         return;
                       }
                       if (!RegExp(r'^[0-9+ -]{7,15}$').hasMatch(phone)) {
                         ScaffoldMessenger.of(sheetContext).showSnackBar(
-                            const SnackBar(content: Text('Please enter a valid phone number.')));
+                            SnackBar(
+                                content: Text(
+                                    tr('Please enter a valid phone number.'))));
                         return;
                       }
                       final address = Address(
@@ -98,10 +121,13 @@ class AddressesPage extends ConsumerWidget {
                         phone: phone,
                         fullAddress: fullAddress,
                         isDefault: isDefault,
+                        city: city ?? '',
                       );
                       try {
                         if (existing == null) {
-                          await ref.read(addressControllerProvider.notifier).add(uid, address);
+                          await ref
+                              .read(addressControllerProvider.notifier)
+                              .add(uid, address);
                         } else {
                           await ref
                               .read(addressControllerProvider.notifier)
@@ -110,11 +136,13 @@ class AddressesPage extends ConsumerWidget {
                         if (sheetContext.mounted) Navigator.pop(sheetContext);
                       } catch (e) {
                         if (!sheetContext.mounted) return;
-                        ScaffoldMessenger.of(sheetContext)
-                            .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
+                        ScaffoldMessenger.of(sheetContext).showSnackBar(
+                            SnackBar(content: Text(friendlyErrorMessage(e))));
                       }
                     },
-                    child: Text(existing == null ? 'Save Address' : 'Save Changes'),
+                    child: Text(existing == null
+                        ? tr('Save Address')
+                        : tr('Save Changes')),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -126,24 +154,30 @@ class AddressesPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _delete(BuildContext context, WidgetRef ref, String uid, String addressId) async {
+  Future<void> _delete(
+      BuildContext context, WidgetRef ref, String uid, String addressId) async {
     try {
       await ref.read(addressControllerProvider.notifier).delete(uid, addressId);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Address removed')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(tr('Address removed'))));
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
     }
   }
 
   Future<void> _setDefault(
       BuildContext context, WidgetRef ref, String uid, String addressId) async {
     try {
-      await ref.read(addressControllerProvider.notifier).setDefault(uid, addressId);
+      await ref
+          .read(addressControllerProvider.notifier)
+          .setDefault(uid, addressId);
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
     }
   }
 
@@ -164,14 +198,15 @@ class AddressesPage extends ConsumerWidget {
     if (uid == null) {
       return Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(title: const Text('Addresses')),
+        appBar: AppBar(title: Text(tr('Addresses'))),
         body: EmptyView(
           icon: Icons.location_on_outlined,
-          title: 'Sign in to manage addresses',
-          subtitle: 'Saved addresses sync across devices once you\'re signed in.',
+          title: tr('Sign in to manage addresses'),
+          subtitle:
+              tr('Saved addresses sync across devices once you\'re signed in.'),
           action: ElevatedButton(
             onPressed: () => context.go('${RouteNames.login}?role=buyer'),
-            child: const Text('Sign In'),
+            child: Text(tr('Sign In')),
           ),
         ),
       );
@@ -181,7 +216,7 @@ class AddressesPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Addresses')),
+      appBar: AppBar(title: Text(tr('Addresses'))),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openForm(context, ref, uid),
         child: const Icon(Icons.add, color: Colors.white),
@@ -189,15 +224,15 @@ class AddressesPage extends ConsumerWidget {
       body: addressesAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
-            title: 'Could not load addresses',
+            title: tr('Could not load addresses'),
             error: err,
             onRetry: () => ref.invalidate(addressesProvider(uid))),
         data: (addresses) {
           if (addresses.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.location_on_outlined,
-              title: 'No saved addresses yet',
-              subtitle: 'Tap + to add a delivery address.',
+              title: tr('No saved addresses yet'),
+              subtitle: tr('Tap + to add a delivery address.'),
             );
           }
           return ListView.builder(
@@ -213,7 +248,9 @@ class AddressesPage extends ConsumerWidget {
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                      color: address.isDefault ? AppColors.accent : AppColors.border,
+                      color: address.isDefault
+                          ? AppColors.accent
+                          : AppColors.border,
                       width: address.isDefault ? 1.4 : 1),
                 ),
                 child: Column(
@@ -229,18 +266,20 @@ class AddressesPage extends ConsumerWidget {
                             children: [
                               Row(
                                 children: [
-                                  Text(address.label,
-                                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                                  Text(tr(address.label),
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.bold)),
                                   if (address.isDefault) ...[
                                     const SizedBox(width: 6),
                                     Container(
-                                      padding:
-                                          const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
                                           color: AppColors.accent,
-                                          borderRadius: BorderRadius.circular(6)),
-                                      child: const Text('DEFAULT',
-                                          style: TextStyle(
+                                          borderRadius:
+                                              BorderRadius.circular(6)),
+                                      child: Text(tr('DEFAULT'),
+                                          style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 9,
                                               fontWeight: FontWeight.w600)),
@@ -250,9 +289,12 @@ class AddressesPage extends ConsumerWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(address.recipientName,
-                                  style: const TextStyle(fontWeight: FontWeight.w600)),
-                              Text(address.phone, style: TextStyle(color: AppColors.muted)),
-                              Text(address.fullAddress, style: TextStyle(color: AppColors.muted)),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w600)),
+                              Text(address.phone,
+                                  style: TextStyle(color: AppColors.muted)),
+                              Text(address.fullAddress,
+                                  style: TextStyle(color: AppColors.muted)),
                             ],
                           ),
                         ),
@@ -268,9 +310,13 @@ class AddressesPage extends ConsumerWidget {
                           },
                           itemBuilder: (context) => [
                             if (!address.isDefault)
-                              const PopupMenuItem(value: 'default', child: Text('Set as default')),
-                            const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                            const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                              PopupMenuItem(
+                                  value: 'default',
+                                  child: Text(tr('Set as default'))),
+                            PopupMenuItem(
+                                value: 'edit', child: Text(tr('Edit'))),
+                            PopupMenuItem(
+                                value: 'delete', child: Text(tr('Delete'))),
                           ],
                         ),
                       ],

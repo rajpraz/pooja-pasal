@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/strings.dart';
 
 /// Shared bottom navigation used across the buyer-facing pages
 /// (Home / Categories / Cart / Wishlist / Profile). Self-contained: it
@@ -33,6 +34,7 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     Widget cartIcon = const Icon(Icons.shopping_cart_outlined);
     if (cartCount > 0) {
       cartIcon = Badge(
@@ -46,11 +48,15 @@ class AppBottomNav extends StatelessWidget {
       currentIndex: currentIndex,
       onTap: (index) => _onTap(context, index),
       items: [
-        const BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
-        const BottomNavigationBarItem(icon: Icon(Icons.grid_view_outlined), label: 'Categories'),
-        BottomNavigationBarItem(icon: cartIcon, label: 'Cart'),
-        const BottomNavigationBarItem(icon: Icon(Icons.favorite_border), label: 'Wishlist'),
-        const BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Profile'),
+        BottomNavigationBarItem(
+            icon: const Icon(Icons.home_outlined), label: s.navHome),
+        BottomNavigationBarItem(
+            icon: const Icon(Icons.grid_view_outlined), label: s.navCategories),
+        BottomNavigationBarItem(icon: cartIcon, label: s.navCart),
+        BottomNavigationBarItem(
+            icon: const Icon(Icons.favorite_border), label: s.navWishlist),
+        BottomNavigationBarItem(
+            icon: const Icon(Icons.person_outline), label: s.navProfile),
       ],
     );
   }

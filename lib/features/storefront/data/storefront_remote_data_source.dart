@@ -11,14 +11,18 @@ class StorefrontRemoteDataSource {
 
   final ApiClient _api;
 
-  List<Festival> _festivals(dynamic payload) => asJsonList(payload).map(Festival.fromJson).toList();
+  List<Festival> _festivals(dynamic payload) =>
+      asJsonList(payload).map(Festival.fromJson).toList();
 
-  Stream<List<Festival>> streamFestivals() => _api.watch({ApiTopics.festivals, ApiTopics.products},
+  Stream<List<Festival>> streamFestivals() => _api.watch(
+      {ApiTopics.festivals, ApiTopics.products},
       () async => _festivals(await _api.get('/festivals')));
 
   /// Includes inactive festivals (the API only does so for staff).
-  Stream<List<Festival>> streamAllFestivals() => _api.watch({ApiTopics.festivals},
-      () async => _festivals(await _api.get('/festivals', query: {'all': true})));
+  Stream<List<Festival>> streamAllFestivals() => _api.watch(
+      {ApiTopics.festivals},
+      () async =>
+          _festivals(await _api.get('/festivals', query: {'all': true})));
 
   Future<void> saveFestival(Festival festival) async {
     if (festival.id.isEmpty) {
@@ -35,9 +39,11 @@ class StorefrontRemoteDataSource {
     _api.notifyChanged(const [ApiTopics.festivals]);
   }
 
-  Stream<List<HomeBanner>> streamHomeBanners() => _api.watch({ApiTopics.storefront}, () async {
+  Stream<List<HomeBanner>> streamHomeBanners() =>
+      _api.watch({ApiTopics.storefront}, () async {
         final payload = await _api.get('/settings/home-banners');
-        final list = payload is Map<String, dynamic> ? payload['banners'] : null;
+        final list =
+            payload is Map<String, dynamic> ? payload['banners'] : null;
         return (list is List ? list : const <Object?>[])
             .whereType<Map<String, dynamic>>()
             .map(HomeBanner.fromJson)
@@ -46,13 +52,15 @@ class StorefrontRemoteDataSource {
       });
 
   Future<void> saveHomeBanners(List<HomeBanner> banners) async {
-    await _api
-        .put('/admin/settings/home-banners', {'banners': banners.map((b) => b.toJson()).toList()});
+    await _api.put('/admin/settings/home-banners',
+        {'banners': banners.map((b) => b.toJson()).toList()});
     _api.notifyChanged(const [ApiTopics.storefront]);
   }
 
-  Stream<SupportInfo> streamSupportInfo() => _api.watch({ApiTopics.storefront},
-      () async => SupportInfo.fromJson(asJsonMap(await _api.get('/settings/support'))));
+  Stream<SupportInfo> streamSupportInfo() => _api.watch(
+      {ApiTopics.storefront},
+      () async =>
+          SupportInfo.fromJson(asJsonMap(await _api.get('/settings/support'))));
 
   Future<void> saveSupportInfo(SupportInfo info) async {
     await _api.put('/admin/settings/support', info.toJson());

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 
 /// Asks for the password, then permanently deletes the signed-in account
 /// (required by the App Store and Play Store for apps with sign-up).
 /// Returns true once the account is gone and the session has ended.
-Future<bool> showDeleteAccountDialog(BuildContext context, WidgetRef ref) async {
+Future<bool> showDeleteAccountDialog(
+    BuildContext context, WidgetRef ref) async {
   final password = TextEditingController();
   var deleting = false;
   String? error;
@@ -16,22 +18,21 @@ Future<bool> showDeleteAccountDialog(BuildContext context, WidgetRef ref) async 
     context: context,
     builder: (dialogContext) => StatefulBuilder(
       builder: (dialogContext, setState) => AlertDialog(
-        title: const Text('Delete account?'),
+        title: Text(tr('Delete account?')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('This permanently deletes your account, saved addresses, cart and '
-                  'wishlist. Past orders are kept for our records without your name, and a '
-                  "seller's products are taken off sale. This can't be undone."),
+              Text(tr(
+                  "This permanently deletes your account, saved addresses, cart and wishlist. Past orders are kept for our records without your name, and a seller's products are taken off sale. This can't be undone.")),
               const SizedBox(height: 12),
               TextField(
                 controller: password,
                 obscureText: true,
                 enabled: !deleting,
                 decoration: InputDecoration(
-                  labelText: 'Enter your password to confirm',
+                  labelText: tr('Enter your password to confirm'),
                   errorText: error,
                 ),
               ),
@@ -40,8 +41,9 @@ Future<bool> showDeleteAccountDialog(BuildContext context, WidgetRef ref) async 
         ),
         actions: [
           TextButton(
-            onPressed: deleting ? null : () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            onPressed:
+                deleting ? null : () => Navigator.pop(dialogContext, false),
+            child: Text(tr('Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
@@ -49,7 +51,7 @@ Future<bool> showDeleteAccountDialog(BuildContext context, WidgetRef ref) async 
                 ? null
                 : () async {
                     if (password.text.isEmpty) {
-                      setState(() => error = 'Enter your password');
+                      setState(() => error = tr('Enter your password'));
                       return;
                     }
                     setState(() {
@@ -57,7 +59,8 @@ Future<bool> showDeleteAccountDialog(BuildContext context, WidgetRef ref) async 
                       error = null;
                     });
                     try {
-                      await ref.read(deleteAccountActionProvider)(password.text);
+                      await ref
+                          .read(deleteAccountActionProvider)(password.text);
                       if (!dialogContext.mounted) return;
                       Navigator.pop(dialogContext, true);
                     } catch (e) {
@@ -67,7 +70,7 @@ Future<bool> showDeleteAccountDialog(BuildContext context, WidgetRef ref) async 
                       });
                     }
                   },
-            child: Text(deleting ? 'Deleting…' : 'Delete'),
+            child: Text(deleting ? tr('Deleting…') : tr('Delete')),
           ),
         ],
       ),

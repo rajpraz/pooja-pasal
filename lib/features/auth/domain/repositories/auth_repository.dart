@@ -27,9 +27,25 @@ abstract class AuthRepository {
     String? shopName,
   });
 
-  /// With [asRole], rejects (with an [AuthException]) an account whose role
-  /// doesn't match, other than an admin's, without signing it in.
-  Future<void> signIn({required String email, required String password, String? asRole});
+  /// With [rememberMe] false the session lasts until the app is closed.
+  Future<void> signIn({
+    required String email,
+    required String password,
+    bool rememberMe = true,
+  });
+
+  /// The email saved by the last "Remember me" sign-in, to pre-fill the form.
+  Future<String?> rememberedEmail();
+
+  /// Signs in with Google, creating the account if new. False if the user
+  /// dismissed the Google account chooser.
+  Future<bool> signInWithGoogle({bool rememberMe = true});
+
+  /// Texts a one-time login code to [phone].
+  Future<void> sendOtp(String phone);
+
+  /// Signs in with the code texted to [phone], creating the account if new.
+  Future<void> verifyOtp(String phone, String code, {bool rememberMe = true});
 
   Future<void> sendPasswordResetEmail(String email);
 
@@ -43,7 +59,8 @@ abstract class AuthRepository {
 
   /// Files (or re-files after a rejection) a seller application for the
   /// signed-in buyer.
-  Future<void> applyToSell({required String shopName, required String phone, String? reason});
+  Future<void> applyToSell(
+      {required String shopName, required String phone, String? reason});
 
   /// Permanently deletes the signed-in account after re-checking its
   /// [password], and signs out.

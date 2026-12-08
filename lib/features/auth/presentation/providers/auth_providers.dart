@@ -25,7 +25,8 @@ final currentUserDocProvider = StreamProvider<AppUser?>((ref) {
 /// Any user's profile by uid — the caller's own, or (for an admin, which
 /// the API enforces) someone else's. A non-admin asking for another uid
 /// gets a permission-denied stream error, not silently empty data.
-final userDocProvider = StreamProvider.autoDispose.family<AppUser?, String>((ref, uid) {
+final userDocProvider =
+    StreamProvider.autoDispose.family<AppUser?, String>((ref, uid) {
   return ref.watch(authRepositoryProvider).userDocStream(uid);
 });
 
@@ -40,7 +41,8 @@ final signOutActionProvider = Provider<Future<void> Function()>((ref) {
 
 /// Deletes the account for good, first unregistering this device from push
 /// (afterwards there is no token left to do it with).
-final deleteAccountActionProvider = Provider<Future<void> Function(String password)>((ref) {
+final deleteAccountActionProvider =
+    Provider<Future<void> Function(String password)>((ref) {
   return (password) async {
     await ref.read(pushNotificationServiceProvider).onSigningOut();
     await ref.read(authRepositoryProvider).deleteAccount(password);

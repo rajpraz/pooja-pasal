@@ -3,29 +3,63 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/theme/app_theme.dart';
-import 'package:pooja_pasal/core/network/api_client.dart';
-import 'package:pooja_pasal/core/network/token_store.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/addresses/domain/entities/address.dart';
 import 'package:pooja_pasal/features/addresses/presentation/providers/address_providers.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/auth_session.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/cart/domain/entities/cart_item.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
+import 'package:pooja_pasal/features/checkout/data/checkout_remote_data_source.dart';
+import 'package:pooja_pasal/features/checkout/domain/checkout_quote.dart';
+import 'package:pooja_pasal/features/checkout/presentation/checkout_providers.dart';
 import 'package:pooja_pasal/features/checkout/presentation/pages/checkout_page.dart';
-import 'package:pooja_pasal/features/coupons/data/coupon_remote_data_source.dart';
-import 'package:pooja_pasal/features/coupons/domain/coupon_quote.dart';
-import 'package:pooja_pasal/features/coupons/presentation/coupon_providers.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/features/payments/presentation/providers/payment_providers.dart';
 
 import '../../support/fakes.dart';
 
-class _FakeCoupons extends CouponRemoteDataSource {
-  _FakeCoupons() : super(ApiClient(baseUrl: 'http://unused', tokenStore: TokenStore()));
+/// Prices like the API would for the one-shop test cart: Rs.80 delivery,
+/// free pickup, any coupon takes Rs.100 off, BAD is refused.
+class _FakePricing implements CheckoutPricing {
+  final List<String> fulfilments = [];
+  final List<String?> cities = [];
 
   @override
-  Future<CouponQuote> validate(String code, double subtotal) async =>
-      CouponQuote(code: code.toUpperCase(), discount: 100);
+  Future<CheckoutQuote> quote({
+    required List<CartItem> items,
+    String? couponCode,
+    String fulfilment = 'delivery',
+    String? city,
+  }) async {
+    fulfilments.add(fulfilment);
+    cities.add(city);
+    if (couponCode == 'BAD') throw Exception('Coupon is not valid');
+    final subtotal =
+        items.fold<double>(0, (sum, item) => sum + item.price * item.qty);
+    final delivery = fulfilment == 'pickup' ? 0.0 : 80.0;
+    final coupon = couponCode == null ? 0.0 : 100.0;
+    return CheckoutQuote(
+      subtotal: subtotal,
+      couponCode: couponCode,
+      couponDiscount: coupon,
+      deliveryFee: delivery,
+      total: subtotal - coupon + delivery,
+      fulfilment: fulfilment,
+      pickupAvailable: true,
+      shops: [
+        QuoteShop(
+            sellerId: 's1',
+            shopName: 'Bhandar',
+            itemsSubtotal: subtotal,
+            deliveryFee: delivery,
+            offersPickup: true,
+            pickupAddress: 'Gaushala',
+            // This shop only delivers in the valley.
+            deliversHere: city != 'Pokhara'),
+      ],
+    );
+  }
 }
 
 const _home = Address(
@@ -40,15 +74,24 @@ const _home = Address(
 void main() {
   late FakeOrderRepository orders;
   late FakeCartRepository cart;
+  late _FakePricing pricing;
 
-  Future<void> pumpCheckout(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(800, 2400);
+  Future<void> pumpCheckout(WidgetTester tester,
+      {Size size = const Size(800, 2400)}) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     orders = FakeOrderRepository();
+    pricing = _FakePricing();
     cart = FakeCartRepository(const [
-      CartItem(productId: 'p1', name: 'Brass Diya', price: 500, qty: 2, image: '', sellerId: 's1'),
+      CartItem(
+          productId: 'p1',
+          name: 'Brass Diya',
+          price: 500,
+          qty: 2,
+          image: '',
+          sellerId: 's1'),
     ]);
     final router = GoRouter(routes: [
       GoRoute(path: '/', builder: (_, __) => const CheckoutPage(price: 1000)),
@@ -56,12 +99,14 @@ void main() {
     ]);
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        authRepositoryProvider.overrideWithValue(
-            FakeAuthRepository(const AuthSession(uid: 'u1', email: 'sita@example.com'))),
+        authRepositoryProvider.overrideWithValue(FakeAuthRepository(
+            const AuthSession(uid: 'u1', email: 'sita@example.com'))),
         cartRepositoryProvider.overrideWithValue(cart),
-        addressRepositoryProvider.overrideWithValue(FakeAddressRepository(const [_home])),
+        addressRepositoryProvider
+            .overrideWithValue(FakeAddressRepository(const [_home])),
         orderRepositoryProvider.overrideWithValue(orders),
-        couponDataSourceProvider.overrideWithValue(_FakeCoupons()),
+        checkoutPricingProvider.overrideWithValue(pricing),
+        citiesProvider.overrideWith((ref) async => ['Kathmandu', 'Pokhara']),
         // The server only offers Cash on Delivery here.
         availablePaymentMethodsProvider.overrideWith((ref) async => ['cod']),
       ],
@@ -70,7 +115,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('uses the default saved address and only offers what the server accepts',
+  testWidgets(
+      'uses the default saved address and only offers what the server accepts',
       (tester) async {
     await pumpCheckout(tester);
 
@@ -79,20 +125,24 @@ void main() {
     expect(find.text('Khalti (Unavailable)'), findsOneWidget);
     expect(find.text('eSewa (Unavailable)'), findsOneWidget);
     expect(find.text('Cash on Delivery'), findsOneWidget);
-    expect(find.textContaining('Rs.1080.00'), findsWidgets, reason: '1000 + 80 delivery');
+    expect(find.textContaining('Rs.1080.00'), findsWidgets,
+        reason: '1000 + 80 delivery');
   });
 
-  testWidgets('asks for a payment method before placing anything', (tester) async {
+  testWidgets('asks for a payment method before placing anything',
+      (tester) async {
     await pumpCheckout(tester);
 
     await tester.tap(find.textContaining('Place Order'));
     await tester.pump();
 
-    expect(find.text('Please choose a delivery address and payment method'), findsOneWidget);
+    expect(find.text('Please choose a delivery address and payment method'),
+        findsOneWidget);
     expect(orders.placed, isEmpty);
   });
 
-  testWidgets('places a cash-on-delivery order and tells the buyer what to pay', (tester) async {
+  testWidgets('places a cash-on-delivery order and tells the buyer what to pay',
+      (tester) async {
     await pumpCheckout(tester);
 
     await tester.tap(find.text('Cash on Delivery'));
@@ -105,6 +155,8 @@ void main() {
       'shippingAddress': 'Sita, Thamel, Kathmandu, 9800000000',
       'paymentMethod': 'cod',
       'couponCode': null,
+      'neededBy': null,
+      'buyerNote': '',
     });
     expect(cart.clears, 1);
     expect(find.text('Order placed successfully'), findsOneWidget);
@@ -112,15 +164,60 @@ void main() {
         reason: "the server's total, not the preview");
   });
 
-  testWidgets('applies a coupon to the preview and sends it with the order', (tester) async {
+  testWidgets('sends the puja date and a note to the shop with the order',
+      (tester) async {
+    await pumpCheckout(tester);
+    final now = DateTime.now();
+    final expected = DateTime(now.year, now.month, now.day + 2);
+
+    expect(find.text('No specific date'), findsOneWidget);
+    await tester.tap(find.text('Set date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Needed by'), findsOneWidget,
+        reason: 'defaults to two days ahead, enough for normal delivery');
+
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Note to the shop (optional)'),
+        'Call before delivery');
+    await tester.tap(find.text('Cash on Delivery'));
+    await tester.pump();
+    await tester.tap(find.textContaining('Place Order'));
+    await tester.pumpAndSettle();
+
+    expect(orders.placed.single['neededBy'], expected);
+    expect(orders.placed.single['buyerNote'], 'Call before delivery');
+  });
+
+  testWidgets('warns when the puja is sooner than normal delivery',
+      (tester) async {
+    await pumpCheckout(tester);
+    await tester.tap(find.text('Set date'));
+    await tester.pumpAndSettle();
+    // Pick today in the calendar.
+    await tester.tap(find.text('${DateTime.now().day}').last);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Your puja is today'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear puja date'));
+    await tester.pump();
+    expect(find.text('No specific date'), findsOneWidget);
+  });
+
+  testWidgets('applies a coupon to the preview and sends it with the order',
+      (tester) async {
     await pumpCheckout(tester);
 
-    await tester.enterText(find.byType(TextField), 'dashain10');
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Enter coupon code'), 'dashain10');
     await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
 
     expect(find.text('Discount (DASHAIN10)'), findsOneWidget);
-    expect(find.textContaining('Rs.980.00'), findsWidgets, reason: '1000 - 100 + 80');
+    expect(find.textContaining('Rs.980.00'), findsWidgets,
+        reason: '1000 - 100 + 80');
     expect(find.text('Remove'), findsOneWidget);
 
     await tester.tap(find.text('Cash on Delivery'));
@@ -142,5 +239,67 @@ void main() {
 
     expect(find.text('Order placed successfully'), findsNothing);
     expect(cart.clears, 0);
+  });
+
+  testWidgets('store pickup: free, no address needed, pay at the shop',
+      (tester) async {
+    await pumpCheckout(tester);
+
+    expect(find.textContaining('Gaushala'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('fulfilment-pickup')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Deliver to'), findsNothing);
+    expect(find.textContaining('Rs.1000.00'), findsWidgets,
+        reason: 'no delivery fee for pickup');
+
+    await tester.tap(find.text('Cash on Delivery'));
+    await tester.pump();
+    await tester.tap(find.textContaining('Place Order'));
+    await tester.pumpAndSettle();
+
+    expect(orders.placed.single['fulfilment'], 'pickup');
+    expect(orders.placed.single['shippingAddress'], '');
+    expect(pricing.fulfilments, contains('pickup'));
+  });
+
+  testWidgets('a refused coupon shows the reason and is not applied',
+      (tester) async {
+    await pumpCheckout(tester);
+
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Enter coupon code'), 'bad');
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Discount'), findsNothing);
+    expect(find.textContaining('Rs.1080.00'), findsWidgets);
+  });
+
+  testWidgets('warns when a shop does not deliver to the chosen city',
+      (tester) async {
+    await pumpCheckout(tester);
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pokhara').last);
+    await tester.pumpAndSettle();
+
+    expect(pricing.cities.last, 'Pokhara');
+    expect(find.textContaining('Bhandar does not deliver to Pokhara'),
+        findsOneWidget);
+  });
+
+  testWidgets('works in Nepali on a small phone', (tester) async {
+    L10n.nepali = true;
+    addTearDown(() => L10n.nepali = false);
+    await pumpCheckout(tester, size: const Size(360, 640));
+
+    await tester.scrollUntilVisible(find.text('डेलिभरीमा नगद'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('डेलिभरीमा नगद'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

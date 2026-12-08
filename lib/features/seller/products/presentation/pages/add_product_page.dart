@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
@@ -34,14 +35,14 @@ class AddProductPage extends ConsumerWidget {
     return productAsync.when(
       loading: () => Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(title: const Text('Edit Product')),
+        appBar: AppBar(title: Text(tr('Edit Product'))),
         body: Center(child: CircularProgressIndicator(color: AppColors.accent)),
       ),
       error: (err, st) => Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(title: const Text('Edit Product')),
+        appBar: AppBar(title: Text(tr('Edit Product'))),
         body: ErrorView(
-            title: 'Could not load product',
+            title: tr('Could not load product'),
             error: err,
             onRetry: () => ref.invalidate(productProvider(productId!))),
       ),
@@ -49,8 +50,8 @@ class AddProductPage extends ConsumerWidget {
         if (product == null) {
           return Scaffold(
             backgroundColor: AppColors.background,
-            appBar: AppBar(title: const Text('Edit Product')),
-            body: const Center(child: Text('Product not found')),
+            appBar: AppBar(title: Text(tr('Edit Product'))),
+            body: Center(child: Text(tr('Product not found'))),
           );
         }
         return _AddProductForm(existing: product);
@@ -128,41 +129,41 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
     final description = _descriptionController.text.trim();
 
     if (name.isEmpty || price.isEmpty || stock.isEmpty) {
-      showMessage(context, 'Please fill in name, price and stock');
+      showMessage(context, tr('Please fill in name, price and stock'));
       return;
     }
     final parsedPrice = double.tryParse(price);
     if (parsedPrice == null) {
-      showMessage(context, 'Price must be a number');
+      showMessage(context, tr('Price must be a number'));
       return;
     }
     if (parsedPrice < 0) {
-      showMessage(context, 'Price cannot be negative');
+      showMessage(context, tr('Price cannot be negative'));
       return;
     }
     final parsedStock = int.tryParse(stock);
     if (parsedStock == null) {
-      showMessage(context, 'Stock must be a whole number');
+      showMessage(context, tr('Stock must be a whole number'));
       return;
     }
     if (parsedStock < 0) {
-      showMessage(context, 'Stock cannot be negative');
+      showMessage(context, tr('Stock cannot be negative'));
       return;
     }
     final category = _category;
     if (category == null) {
-      showMessage(context, 'Please choose a category');
+      showMessage(context, tr('Please choose a category'));
       return;
     }
     if (_existingImageUrls.isEmpty && _newImages.isEmpty) {
-      showMessage(context, 'Please add at least one product image');
+      showMessage(context, tr('Please add at least one product image'));
       return;
     }
 
     final authRepository = ref.read(authRepositoryProvider);
     final sellerId = authRepository.currentUser?.uid;
     if (sellerId == null) {
-      showMessage(context, 'You must be signed in as a seller');
+      showMessage(context, tr('You must be signed in as a seller'));
       return;
     }
 
@@ -179,7 +180,9 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
           'name': name,
           'price': parsedPrice,
           'stock': parsedStock,
-          'description': description.isEmpty ? 'No description provided.' : description,
+          'description': description.isEmpty
+              ? tr('No description provided.')
+              : description,
           'category': category,
           'festivalTag': _festivalTag,
           'images': images,
@@ -188,7 +191,9 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
         await productRepository.addProduct(Product(
           id: '',
           name: name,
-          description: description.isEmpty ? 'No description provided.' : description,
+          description: description.isEmpty
+              ? tr('No description provided.')
+              : description,
           price: parsedPrice,
           category: category,
           festivalTag: _festivalTag,
@@ -203,7 +208,8 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
-      showMessage(context, 'Could not save product: ${friendlyErrorMessage(e)}');
+      showMessage(context,
+          tr('Could not save product: {0}', [friendlyErrorMessage(e)]));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -226,19 +232,22 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
       for (final c in categoriesAsync.value ?? const <Category>[]) c.name
     ];
     final festivalNames = <String>[
-      for (final f in ref.watch(festivalsProvider).value ?? const <Festival>[]) f.name
+      for (final f in ref.watch(festivalsProvider).value ?? const <Festival>[])
+        f.name
     ];
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(_isEditing ? 'Edit Product' : 'Add Product')),
+      appBar: AppBar(
+          title: Text(_isEditing ? tr('Edit Product') : tr('Add Product'))),
       body: _isSaving
           ? Center(child: CircularProgressIndicator(color: AppColors.accent))
           : Padding(
               padding: const EdgeInsets.all(20.0),
               child: ListView(
                 children: [
-                  const Text('Product Images', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(tr('Product Images'),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 16,
@@ -246,7 +255,8 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                     children: [
                       for (int i = 0; i < _existingImageUrls.length; i++)
                         _imageTile(
-                          child: Image.network(_existingImageUrls[i], fit: BoxFit.cover),
+                          child: Image.network(_existingImageUrls[i],
+                              fit: BoxFit.cover),
                           onRemove: () => _removeExistingImage(i),
                         ),
                       for (int i = 0; i < _newImages.length; i++)
@@ -256,7 +266,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                         ),
                       Semantics(
                         button: true,
-                        label: 'Add product image',
+                        label: tr('Add product image'),
                         child: InkWell(
                           onTap: _pickImages,
                           borderRadius: BorderRadius.circular(10),
@@ -268,18 +278,21 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(color: AppColors.border),
                             ),
-                            child: Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
+                            child: Icon(Icons.add_a_photo_outlined,
+                                color: AppColors.primary),
                           ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Product Name', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(tr('Product Name'),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _nameController,
-                    decoration: const InputDecoration(hintText: 'e.g. Brass Diya Set'),
+                    decoration:
+                        InputDecoration(hintText: tr('e.g. Brass Diya Set')),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -288,13 +301,17 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Price (Rs.)',
-                                style: TextStyle(fontWeight: FontWeight.w600)),
+                            Text(tr('Price (Rs.)'),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
                             const SizedBox(height: 8),
                             TextField(
                               controller: _priceController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              decoration: const InputDecoration(hintText: 'e.g. 850'),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                      decimal: true),
+                              decoration:
+                                  const InputDecoration(hintText: 'e.g. 850'),
                             ),
                           ],
                         ),
@@ -304,12 +321,15 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Stock Qty', style: TextStyle(fontWeight: FontWeight.w600)),
+                            Text(tr('Stock Qty'),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
                             const SizedBox(height: 8),
                             TextField(
                               controller: _stockController,
                               keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(hintText: 'e.g. 20'),
+                              decoration:
+                                  const InputDecoration(hintText: 'e.g. 20'),
                             ),
                           ],
                         ),
@@ -317,52 +337,61 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Category', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(tr('Category'),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: _category,
-                    hint: Text(categoriesLoading ? 'Loading categories…' : 'Choose a category'),
+                    hint: Text(categoriesLoading
+                        ? tr('Loading categories…')
+                        : tr('Choose a category')),
                     isExpanded: true,
                     items: _withCurrent(categoryNames, _category)
                         .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                         .toList(),
-                    onChanged: (value) => setState(() => _category = value ?? _category),
+                    onChanged: (value) =>
+                        setState(() => _category = value ?? _category),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Festival Tag (optional)',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(tr('Festival Tag (optional)'),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
-                  Text('Feature this product on a festival collection page',
+                  Text(tr('Feature this product on a festival collection page'),
                       style: TextStyle(color: AppColors.muted, fontSize: 12)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
-                          initialValue: _festivalTag.isEmpty ? null : _festivalTag,
-                          hint: const Text('None'),
+                          initialValue:
+                              _festivalTag.isEmpty ? null : _festivalTag,
+                          hint: Text(tr('None')),
                           items: _withCurrent(festivalNames, _festivalTag)
-                              .map((f) => DropdownMenuItem(value: f, child: Text(f)))
+                              .map((f) =>
+                                  DropdownMenuItem(value: f, child: Text(f)))
                               .toList(),
-                          onChanged: (value) => setState(() => _festivalTag = value ?? ''),
+                          onChanged: (value) =>
+                              setState(() => _festivalTag = value ?? ''),
                           isExpanded: true,
                         ),
                       ),
                       if (_festivalTag.isNotEmpty)
                         IconButton(
                           onPressed: () => setState(() => _festivalTag = ''),
-                          tooltip: 'Clear festival tag',
+                          tooltip: tr('Clear festival tag'),
                           icon: const Icon(Icons.clear, size: 18),
                         ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Description', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(tr('Description'),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _descriptionController,
                     maxLines: 3,
-                    decoration: const InputDecoration(hintText: 'Tell buyers about this product'),
+                    decoration: InputDecoration(
+                        hintText: tr('Tell buyers about this product')),
                   ),
                   const SizedBox(height: 28),
                   SizedBox(
@@ -370,7 +399,8 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                     height: 50,
                     child: ElevatedButton(
                       onPressed: _saveProduct,
-                      child: Text(_isEditing ? 'Save Changes' : 'Save Product'),
+                      child: Text(
+                          _isEditing ? tr('Save Changes') : tr('Save Product')),
                     ),
                   ),
                 ],
@@ -395,10 +425,11 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
             height: 32,
             child: IconButton(
               onPressed: onRemove,
-              tooltip: 'Remove image',
+              tooltip: tr('Remove image'),
               padding: EdgeInsets.zero,
               style: IconButton.styleFrom(
-                  backgroundColor: Colors.black54, minimumSize: const Size(32, 32)),
+                  backgroundColor: Colors.black54,
+                  minimumSize: const Size(32, 32)),
               icon: const Icon(Icons.close, size: 16, color: Colors.white),
             ),
           ),

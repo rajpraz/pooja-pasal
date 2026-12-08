@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 
 /// Load-failure state: what failed, why (in words a shopper understands,
@@ -27,7 +28,8 @@ class ErrorView extends StatelessWidget {
 
   bool get _isOffline {
     final e = error;
-    return e is AppFunctionException && (e.code == 'unavailable' || e.code == 'deadline-exceeded');
+    return e is AppFunctionException &&
+        (e.code == 'unavailable' || e.code == 'deadline-exceeded');
   }
 
   @override
@@ -38,7 +40,7 @@ class ErrorView extends StatelessWidget {
         : OutlinedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh, size: 18),
-            label: const Text('Try again'),
+            label: Text(tr('Try again')),
           );
 
     if (compact) {
@@ -48,7 +50,9 @@ class ErrorView extends StatelessWidget {
           children: [
             Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
-            Text(message, textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
+            Text(message,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.muted)),
             if (retry != null) ...[const SizedBox(height: 8), retry],
           ],
         ),
@@ -60,14 +64,19 @@ class ErrorView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(_isOffline ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
-              size: 56, color: AppColors.muted),
+          Icon(
+              _isOffline ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
+              size: 56,
+              color: AppColors.muted),
           const SizedBox(height: 16),
           Text(title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+              style:
+                  const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
-          Text(message, textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
+          Text(message,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.muted)),
           if (retry != null) ...[const SizedBox(height: 20), retry],
         ],
       ),
@@ -76,7 +85,9 @@ class ErrorView extends StatelessWidget {
     // scrolling column a nested scroll view would have unbounded height.
     return LayoutBuilder(
       builder: (context, constraints) => Center(
-        child: constraints.hasBoundedHeight ? SingleChildScrollView(child: body) : body,
+        child: constraints.hasBoundedHeight
+            ? SingleChildScrollView(child: body)
+            : body,
       ),
     );
   }

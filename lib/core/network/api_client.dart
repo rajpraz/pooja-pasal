@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:pooja_pasal/core/constants/api_config.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/token_store.dart';
 
 /// Resource topics used to tell live [ApiClient.watch] streams their data
@@ -24,6 +25,14 @@ abstract final class ApiTopics {
   static const String orders = 'orders';
   static const String users = 'users';
   static const String sellerApplications = 'sellerApplications';
+  static const String kits = 'kits';
+  static const String stockAlerts = 'stockAlerts';
+  static const String shops = 'shops';
+  static const String sellerCoupons = 'sellerCoupons';
+  static const String counterSales = 'counterSales';
+  static const String settlements = 'settlements';
+  static const String calendar = 'calendar';
+  static const String repeatOrders = 'repeatOrders';
 }
 
 /// The one place the app talks HTTP to the Laravel API. Feature data
@@ -79,13 +88,16 @@ class ApiClient {
       }
       cleaned[key] = value.toString();
     });
-    return Uri.parse('$baseUrl$path').replace(queryParameters: cleaned.isEmpty ? null : cleaned);
+    return Uri.parse('$baseUrl$path')
+        .replace(queryParameters: cleaned.isEmpty ? null : cleaned);
   }
 
   Future<Map<String, String>> _headers({bool json = true}) async {
     final token = await _tokenStore.read();
     return {
       'Accept': 'application/json',
+      // Error messages come back in the app's language.
+      'Accept-Language': L10n.nepali ? 'ne' : 'en',
       if (json) 'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Bearer $token',
     };
@@ -94,13 +106,17 @@ class ApiClient {
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) =>
       _send('GET', path, query: query);
 
-  Future<dynamic> post(String path, [Object? body]) => _send('POST', path, body: body);
+  Future<dynamic> post(String path, [Object? body]) =>
+      _send('POST', path, body: body);
 
-  Future<dynamic> put(String path, [Object? body]) => _send('PUT', path, body: body);
+  Future<dynamic> put(String path, [Object? body]) =>
+      _send('PUT', path, body: body);
 
-  Future<dynamic> patch(String path, [Object? body]) => _send('PATCH', path, body: body);
+  Future<dynamic> patch(String path, [Object? body]) =>
+      _send('PATCH', path, body: body);
 
-  Future<dynamic> delete(String path, [Object? body]) => _send('DELETE', path, body: body);
+  Future<dynamic> delete(String path, [Object? body]) =>
+      _send('DELETE', path, body: body);
 
   Future<dynamic> _send(String method, String path,
       {Map<String, dynamic>? query, Object? body}) async {
@@ -108,7 +124,8 @@ class ApiClient {
     var delay = retryDelay;
     for (var attempt = 0;; attempt++) {
       // A sent request can't be re-sent, so build a fresh one per attempt.
-      final request = http.Request(method, _uri(path, query))..headers.addAll(await _headers());
+      final request = http.Request(method, _uri(path, query))
+        ..headers.addAll(await _headers());
       if (body != null) request.body = jsonEncode(body);
       try {
         return await _run(() => _http.send(request).timeout(timeout));
@@ -135,14 +152,14 @@ class ApiClient {
     try {
       response = await http.Response.fromStream(await send());
     } on TimeoutException {
-      throw const AppFunctionException('deadline-exceeded',
-          'The request timed out. Please check your connection and try again.');
+      throw AppFunctionException('deadline-exceeded',
+          tr('The request timed out. Please check your connection and try again.'));
     } on SocketException {
-      throw const AppFunctionException(
-          'unavailable', 'Could not connect. Please check your internet connection and try again.');
+      throw AppFunctionException('unavailable',
+          tr('Could not connect. Please check your internet connection and try again.'));
     } on http.ClientException {
-      throw const AppFunctionException(
-          'unavailable', 'Could not connect. Please check your internet connection and try again.');
+      throw AppFunctionException('unavailable',
+          tr('Could not connect. Please check your internet connection and try again.'));
     }
     return _decode(response);
   }
@@ -163,8 +180,8 @@ class ApiClient {
     // overload), not that it rejected the request: report it as
     // `unavailable` so it reads as a connection problem and GETs retry.
     if (const {502, 503, 504}.contains(response.statusCode)) {
-      throw const AppFunctionException(
-          'unavailable', 'The shop is briefly unavailable. Please try again in a moment.');
+      throw const AppFunctionException('unavailable',
+          'The shop is briefly unavailable. Please try again in a moment.');
     }
     throw apiErrorFrom(response.statusCode, payload);
   }
@@ -183,7 +200,8 @@ class ApiClient {
   ///
   /// Overlapping re-fetches keep only the newest result, so a slow earlier
   /// response never overwrites a fresher one.
-  Stream<T> watch<T>(Set<String> topics, Future<T> Function() fetch, {Duration? pollEvery}) {
+  Stream<T> watch<T>(Set<String> topics, Future<T> Function() fetch,
+      {Duration? pollEvery}) {
     late final StreamController<T> controller;
     StreamSubscription<String>? changeSub;
     Timer? timer;
@@ -193,17 +211,25 @@ class ApiClient {
       final requestId = ++latestRequest;
       try {
         final value = await fetch();
-        if (!controller.isClosed && requestId == latestRequest) controller.add(value);
+        if (!controller.isClosed && requestId == latestRequest) {
+          controller.add(value);
+        }
       } catch (e, st) {
-        if (!controller.isClosed && requestId == latestRequest) controller.addError(e, st);
+        if (!controller.isClosed && requestId == latestRequest) {
+          controller.addError(e, st);
+        }
       }
     }
 
     controller = StreamController<T>(
       onListen: () {
         unawaited(load());
-        changeSub = _changes.stream.where(topics.contains).listen((_) => unawaited(load()));
-        if (pollEvery != null) timer = Timer.periodic(pollEvery, (_) => unawaited(load()));
+        changeSub = _changes.stream
+            .where(topics.contains)
+            .listen((_) => unawaited(load()));
+        if (pollEvery != null) {
+          timer = Timer.periodic(pollEvery, (_) => unawaited(load()));
+        }
       },
       // The listener is gone for good (single-subscription stream): stop
       // polling and release the controller.
@@ -225,7 +251,8 @@ class ApiClient {
 /// Builds the [AppFunctionException] for a failed API response. Validation
 /// failures (422) show the first field message, which is the most specific.
 AppFunctionException apiErrorFrom(int statusCode, dynamic payload) {
-  final map = payload is Map<String, dynamic> ? payload : const <String, dynamic>{};
+  final map =
+      payload is Map<String, dynamic> ? payload : const <String, dynamic>{};
   final errors = map['errors'];
   String? message;
   if (errors is Map && errors.isNotEmpty) {
@@ -245,8 +272,8 @@ AppFunctionException apiErrorFrom(int statusCode, dynamic payload) {
       };
   if (message == null || message.isEmpty || statusCode >= 500) {
     message = statusCode >= 500
-        ? 'Something went wrong. Please try again.'
-        : 'This request could not be completed.';
+        ? tr('Something went wrong. Please try again.')
+        : tr('This request could not be completed.');
   }
   return AppFunctionException(code, message);
 }
@@ -254,7 +281,8 @@ AppFunctionException apiErrorFrom(int statusCode, dynamic payload) {
 final tokenStoreProvider = Provider<TokenStore>((ref) => TokenStore());
 
 final apiClientProvider = Provider<ApiClient>((ref) {
-  final client = ApiClient(baseUrl: ApiConfig.baseUrl, tokenStore: ref.watch(tokenStoreProvider));
+  final client = ApiClient(
+      baseUrl: ApiConfig.baseUrl, tokenStore: ref.watch(tokenStoreProvider));
   ref.onDispose(client.dispose);
   return client;
 });

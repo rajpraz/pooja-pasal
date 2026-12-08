@@ -1,10 +1,13 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/strings.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -13,6 +16,7 @@ import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/related_products_row.dart';
 import 'package:pooja_pasal/features/reviews/presentation/widgets/review_list.dart';
+import 'package:pooja_pasal/features/stock_alerts/presentation/stock_alert_providers.dart';
 import 'package:pooja_pasal/features/wishlist/presentation/providers/wishlist_providers.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
@@ -38,10 +42,11 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   }
 
   void _shareProduct(Product product) {
-    Clipboard.setData(
-        ClipboardData(text: 'Check out ${product.name} on Pooja Pasal - Rs.${product.price}'));
+    Clipboard.setData(ClipboardData(
+        text: tr('Check out {0} on Pooja Pasal - Rs.{1}',
+            [product.name, product.price])));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Product details copied to clipboard')),
+      SnackBar(content: Text(tr('Product details copied to clipboard'))),
     );
   }
 
@@ -53,7 +58,10 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
           height: 260,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 16, spreadRadius: 1)],
+            boxShadow: [
+              BoxShadow(
+                  color: AppColors.shadow, blurRadius: 16, spreadRadius: 1)
+            ],
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(18),
@@ -97,15 +105,21 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     final uid = ref.read(authRepositoryProvider).currentUser?.uid;
     if (uid == null) return;
     try {
-      await ref.read(cartControllerProvider.notifier).addToCart(uid, product, qty: quantity);
+      await ref
+          .read(cartControllerProvider.notifier)
+          .addToCart(uid, product, qty: quantity);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Added $quantity ${product.name} to cart')),
+        SnackBar(
+            content:
+                Text(tr('Added {0} {1} to cart', [quantity, product.name]))),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not add to cart: ${friendlyErrorMessage(e)}')),
+        SnackBar(
+            content: Text(
+                tr('Could not add to cart: {0}', [friendlyErrorMessage(e)]))),
       );
     }
   }
@@ -113,14 +127,18 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   Future<void> _toggleWishlist(String productId) async {
     final uid = ref.read(authRepositoryProvider).currentUser?.uid;
     if (uid == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Please sign in to save items.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Please sign in to save items.'))));
       return;
     }
-    final isSaved = await ref.read(wishlistControllerProvider.notifier).toggle(uid, productId);
+    final isSaved = await ref
+        .read(wishlistControllerProvider.notifier)
+        .toggle(uid, productId);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(isSaved ? 'Added to wishlist' : 'Removed from wishlist')),
+      SnackBar(
+          content: Text(
+              isSaved ? tr('Added to wishlist') : tr('Removed from wishlist'))),
     );
   }
 
@@ -136,16 +154,16 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Product Details')),
+      appBar: AppBar(title: Text(S.of(context).productDetails)),
       body: productAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, st) => ErrorView(
-            title: 'Could not load product',
+            title: tr('Could not load product'),
             error: err,
             onRetry: () => ref.invalidate(productProvider(widget.productId))),
         data: (product) {
           if (product == null) {
-            return const Center(child: Text('Product not found'));
+            return Center(child: Text(tr('Product not found')));
           }
           return _buildBody(product);
         },
@@ -154,16 +172,18 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   }
 
   Widget _buildBody(Product product) {
-    final description =
-        product.description.isEmpty ? 'No description available' : product.description;
-    final shortDescription =
-        description.length > 90 && !_expanded ? '${description.substring(0, 90)}...' : description;
+    final description = product.description.isEmpty
+        ? tr('No description available')
+        : product.description;
+    final shortDescription = description.length > 90 && !_expanded
+        ? '${description.substring(0, 90)}...'
+        : description;
 
     final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
     final saved = uid == null
         ? false
-        : ref.watch(wishlistProvider(uid)
-            .select((state) => state.value?.any((e) => e.productId == product.id) ?? false));
+        : ref.watch(wishlistProvider(uid).select((state) =>
+            state.value?.any((e) => e.productId == product.id) ?? false));
     final inStock = product.stock > 0;
 
     return SingleChildScrollView(
@@ -179,16 +199,20 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                 Expanded(
                   child: Text(product.name,
                       style: TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.text)),
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.text)),
                 ),
                 IconButton(
                     icon: Icon(saved ? Icons.favorite : Icons.favorite_border,
                         color: saved ? AppColors.accent : null),
-                    tooltip: saved ? 'Remove from wishlist' : 'Add to wishlist',
+                    tooltip: saved
+                        ? tr('Remove from wishlist')
+                        : tr('Add to wishlist'),
                     onPressed: () => _toggleWishlist(product.id)),
                 IconButton(
                     icon: const Icon(Icons.share_outlined),
-                    tooltip: 'Share product',
+                    tooltip: tr('Share product'),
                     onPressed: () => _shareProduct(product)),
               ],
             ),
@@ -199,42 +223,73 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                   ...List.generate(
                     5,
                     (i) => Icon(
-                      i < product.ratingAverage.round() ? Icons.star : Icons.star_border,
+                      i < product.ratingAverage.round()
+                          ? Icons.star
+                          : Icons.star_border,
                       size: 16,
                       color: AppColors.accent,
                     ),
                   ),
                   const SizedBox(width: 6),
                   Text(
-                      '${product.ratingAverage.toStringAsFixed(1)} (${product.ratingCount} reviews)',
+                      tr('{0} ({1} reviews)', [
+                        product.ratingAverage.toStringAsFixed(1),
+                        product.ratingCount
+                      ]),
                       style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ],
               ),
             if (product.sellerName.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text('Sold by ${product.sellerName}',
-                  style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              InkWell(
+                onTap: product.sellerId.isEmpty
+                    ? null
+                    : () => context.push(RouteNames.shopPath(product.sellerId)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.storefront_outlined,
+                          size: 14, color: AppColors.accent),
+                      const SizedBox(width: 4),
+                      Text(S.of(context).soldBy(product.sellerName),
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.accent,
+                              fontWeight: FontWeight.w600)),
+                      Icon(Icons.chevron_right,
+                          size: 14, color: AppColors.accent),
+                    ],
+                  ),
+                ),
+              ),
             ],
             const SizedBox(height: 8),
             if (product.category.isNotEmpty)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.card,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(product.category,
                     style: TextStyle(
-                        color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w600)),
+                        color: AppColors.primary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600)),
               ),
             const SizedBox(height: 12),
             Row(
               children: [
-                Text('Rs.${product.price.toStringAsFixed(0)}',
+                Text(tr('Rs.{0}', [product.price.toStringAsFixed(0)]),
                     style: TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.primary)),
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary)),
                 const Spacer(),
-                Text(inStock ? 'In Stock' : 'Out of Stock',
+                Text(inStock ? S.of(context).inStock : S.of(context).outOfStock,
                     style: TextStyle(
                         color: inStock ? AppColors.success : AppColors.error,
                         fontWeight: FontWeight.w600,
@@ -245,15 +300,16 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
             if (inStock)
               Row(
                 children: [
-                  Text('Quantity', style: TextStyle(color: AppColors.muted)),
+                  Text(S.of(context).quantity,
+                      style: TextStyle(color: AppColors.muted)),
                   const SizedBox(width: 12),
                   Row(
                     children: [
                       IconButton(
-                          onPressed: () =>
-                              setState(() => quantity = quantity > 1 ? quantity - 1 : 1),
+                          onPressed: () => setState(
+                              () => quantity = quantity > 1 ? quantity - 1 : 1),
                           icon: const Icon(Icons.remove, size: 18),
-                          tooltip: 'Decrease quantity',
+                          tooltip: tr('Decrease quantity'),
                           style: IconButton.styleFrom(
                               backgroundColor: AppColors.card,
                               minimumSize: const Size(44, 44),
@@ -261,14 +317,15 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         child: Text('$quantity',
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold)),
                       ),
                       IconButton(
                           onPressed: quantity >= product.stock
                               ? null
                               : () => setState(() => quantity += 1),
                           icon: const Icon(Icons.add, size: 18),
-                          tooltip: 'Increase quantity',
+                          tooltip: tr('Increase quantity'),
                           style: IconButton.styleFrom(
                               backgroundColor: AppColors.card,
                               minimumSize: const Size(44, 44),
@@ -278,42 +335,54 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                 ],
               ),
             const SizedBox(height: 20),
-            Text('Product Details',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.text)),
+            Text(S.of(context).productDetails,
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.text)),
             const SizedBox(height: 8),
             Text(shortDescription,
-                style: TextStyle(fontSize: 14, color: AppColors.muted, height: 1.5)),
+                style: TextStyle(
+                    fontSize: 14, color: AppColors.muted, height: 1.5)),
             if (description.length > 90)
               GestureDetector(
                 onTap: () => setState(() => _expanded = !_expanded),
                 child: Padding(
                   padding: const EdgeInsets.only(top: 4.0),
-                  child: Text(_expanded ? 'Show less' : 'Read More',
+                  child: Text(_expanded ? tr('Show less') : tr('Read More'),
                       style: TextStyle(
-                          color: AppColors.accent, fontWeight: FontWeight.w600, fontSize: 13)),
+                          color: AppColors.accent,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13)),
                 ),
               ),
             const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: inStock ? () => addToCart(product) : null,
-                    child: const Text('Add to Cart'),
+            if (inStock)
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => addToCart(product),
+                      child: Text(S.of(context).addToCart),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: inStock ? () => buyNow(product) : null,
-                    child: const Text('Buy Now'),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => buyNow(product),
+                      child: Text(S.of(context).buyNow),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              )
+            else
+              NotifyMeButton(productId: product.id),
             const SizedBox(height: 28),
-            Text('Ratings & Reviews',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.text)),
+            Text(S.of(context).ratingsReviews,
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.text)),
             const SizedBox(height: 10),
             ReviewList(productId: product.id),
             const SizedBox(height: 20),

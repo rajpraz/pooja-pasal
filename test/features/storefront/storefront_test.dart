@@ -39,7 +39,8 @@ void main() {
   });
 
   test('HomeBanner and SupportInfo round-trip', () {
-    const banner = HomeBanner(imageUrl: 'https://x/b.jpg', link: '/festivals/Tihar');
+    const banner =
+        HomeBanner(imageUrl: 'https://x/b.jpg', link: '/festivals/Tihar');
     expect(HomeBanner.fromJson(banner.toJson()).link, '/festivals/Tihar');
 
     final info = SupportInfo.fromJson({
@@ -55,12 +56,16 @@ void main() {
     expect(SupportInfo.fromJson(info.toJson()).email, 'help@shop.test');
   });
 
-  testWidgets('Help & Support shows the admin content and hides blank fields', (tester) async {
+  testWidgets('Help & Support shows the admin content and hides blank fields',
+      (tester) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        supportInfoProvider.overrideWith((ref) => Stream.value(const SupportInfo(
+        supportInfoProvider.overrideWith((ref) =>
+            Stream.value(const SupportInfo(
               email: 'help@shop.test',
-              faqs: [Faq(question: 'How do returns work?', answer: 'Within 3 days.')],
+              faqs: [
+                Faq(question: 'How do returns work?', answer: 'Within 3 days.')
+              ],
             ))),
       ],
       child: const MaterialApp(home: HelpSupportPage()),
@@ -76,11 +81,13 @@ void main() {
     expect(find.text('Within 3 days.'), findsOneWidget);
   });
 
-  testWidgets('Help & Support with nothing published shows a friendly empty state',
+  testWidgets(
+      'Help & Support with nothing published shows a friendly empty state',
       (tester) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        supportInfoProvider.overrideWith((ref) => Stream.value(const SupportInfo())),
+        supportInfoProvider
+            .overrideWith((ref) => Stream.value(const SupportInfo())),
       ],
       child: const MaterialApp(home: HelpSupportPage()),
     ));

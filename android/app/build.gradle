@@ -16,15 +16,16 @@ if (localPropertiesFile.exists()) {
     }
 }
 
-// Release signing: android/key.properties (git-ignored) points at the upload
-// keystore. See README "Android release signing".
-def keystoreProperties = new Properties()
-def keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
-    keystorePropertiesFile.withReader("UTF-8") { reader ->
-        keystoreProperties.load(reader)
+// Release signing details; the file is not in git (see android/.gitignore).
+def keyProperties = new Properties()
+def keyPropertiesFile = rootProject.file("key.properties")
+if (keyPropertiesFile.exists()) {
+    keyPropertiesFile.withReader("UTF-8") { reader ->
+        keyProperties.load(reader)
     }
 }
+def hasUploadKey = keyProperties.getProperty("storeFile") != null &&
+        file(keyProperties.getProperty("storeFile")).exists()
 
 def flutterVersionCode = localProperties.getProperty("flutter.versionCode")
 if (flutterVersionCode == null) {
@@ -44,7 +45,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        // Required by flutter_local_notifications.
+        // flutter_local_notifications needs newer Java APIs on older phones.
         coreLibraryDesugaringEnabled = true
     }
 
@@ -64,22 +65,21 @@ android {
     }
 
     signingConfigs {
-        release {
-            if (keystorePropertiesFile.exists()) {
-                keyAlias = keystoreProperties["keyAlias"]
-                keyPassword = keystoreProperties["keyPassword"]
-                storeFile = file(keystoreProperties["storeFile"])
-                storePassword = keystoreProperties["storePassword"]
+        if (hasUploadKey) {
+            release {
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
             }
         }
     }
 
     buildTypes {
         release {
-            // Without key.properties, fall back to the debug key so
-            // `flutter run --release` still works locally. Such a build can't
-            // be uploaded to Play.
-            signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
+            // Without the upload key (CI, another computer) the build still
+            // works with debug keys, but the Play Store rejects it.
+            signingConfig = hasUploadKey ? signingConfigs.release : signingConfigs.debug
         }
     }
 }

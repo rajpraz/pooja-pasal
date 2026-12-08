@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/admin/users/presentation/providers/admin_user_providers.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/app_user.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
@@ -42,16 +43,16 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Users'),
+        title: Text(tr('Users')),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: TextField(
               onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Search by name or email',
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: tr('Search by name or email'),
                 isDense: true,
               ),
             ),
@@ -61,7 +62,7 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
       body: usersAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
-            title: 'Could not load users',
+            title: tr('Could not load users'),
             error: err,
             onRetry: () => ref.invalidate(allUsersProvider)),
         data: (users) {
@@ -74,10 +75,10 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
                   .toList();
 
           if (filtered.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.people_outline,
-              title: 'No users found',
-              subtitle: 'Try a different search.',
+              title: tr('No users found'),
+              subtitle: tr('Try a different search.'),
             );
           }
 
@@ -91,26 +92,32 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: AppColors.card,
-                    backgroundImage: user.photoUrl.isNotEmpty ? NetworkImage(user.photoUrl) : null,
-                    child:
-                        user.photoUrl.isEmpty ? Icon(Icons.person, color: AppColors.primary) : null,
+                    backgroundImage: user.photoUrl.isNotEmpty
+                        ? NetworkImage(user.photoUrl)
+                        : null,
+                    child: user.photoUrl.isEmpty
+                        ? Icon(Icons.person, color: AppColors.primary)
+                        : null,
                   ),
-                  title: Text(user.name.isEmpty ? '(no name)' : user.name,
+                  title: Text(user.name.isEmpty ? tr('(no name)') : user.name,
                       style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(user.email, style: TextStyle(color: AppColors.muted)),
+                  subtitle: Text(user.email,
+                      style: TextStyle(color: AppColors.muted)),
                   trailing: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: _roleColor(user.role).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(user.role.toUpperCase(),
+                    child: Text(trCode(user.role).toUpperCase(),
                         style: TextStyle(
                             color: _roleColor(user.role),
                             fontWeight: FontWeight.w600,
                             fontSize: 11)),
                   ),
-                  onTap: () => context.push(RouteNames.adminUserDetailPath(user.uid)),
+                  onTap: () =>
+                      context.push(RouteNames.adminUserDetailPath(user.uid)),
                 ),
               );
             },

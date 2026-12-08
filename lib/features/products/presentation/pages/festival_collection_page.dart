@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/festival.dart';
@@ -21,8 +22,10 @@ class FestivalCollectionPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // The route only carries the name; details come from the festival list.
-    final details = ref.watch(festivalByNameProvider(festival)) ?? Festival(id: '', name: festival);
-    final ProductQuery query = (category: null, festival: festival, exclude: null, max: null);
+    final details = ref.watch(festivalByNameProvider(festival)) ??
+        Festival(id: '', name: festival);
+    final ProductQuery query =
+        (category: null, festival: festival, exclude: null, max: null);
     final productsAsync = ref.watch(productsWhereProvider(query));
 
     return Scaffold(
@@ -43,19 +46,21 @@ class FestivalCollectionPage extends ConsumerWidget {
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: ErrorView(
-                      title: 'Could not load products',
+                      title: tr('Could not load products'),
                       error: err,
-                      onRetry: () => ref.invalidate(productsWhereProvider(query))),
+                      onRetry: () =>
+                          ref.invalidate(productsWhereProvider(query))),
                 ),
               ],
               data: (items) => items.isEmpty
                   ? [
-                      const SliverFillRemaining(
+                      SliverFillRemaining(
                         hasScrollBody: false,
                         child: EmptyView(
                           icon: Icons.temple_hindu,
-                          title: 'Nothing here yet',
-                          subtitle: 'More items are coming soon for this collection.',
+                          title: tr('Nothing here yet'),
+                          subtitle:
+                              'More items are coming soon for this collection.',
                         ),
                       ),
                     ]
@@ -123,13 +128,16 @@ class _FestivalHero extends StatelessWidget {
               children: [
                 Text(festival.name,
                     style: const TextStyle(
-                        color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold)),
                 if (festival.tagline.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(festival.tagline,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                      style:
+                          const TextStyle(color: Colors.white70, fontSize: 13)),
                 ],
               ],
             ),
@@ -149,18 +157,18 @@ class AllFestivalCollectionsPage extends ConsumerWidget {
     final festivalsAsync = ref.watch(festivalsProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Festival Collections')),
+      appBar: AppBar(title: Text(tr('Festival Collections'))),
       body: festivalsAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
-            title: 'Could not load festivals',
+            title: tr('Could not load festivals'),
             error: err,
             onRetry: () => ref.invalidate(festivalsProvider)),
         data: (festivals) => festivals.isEmpty
-            ? const EmptyView(
+            ? EmptyView(
                 icon: Icons.temple_hindu,
-                title: 'No festival collections yet',
-                subtitle: 'Check back closer to the next festival.',
+                title: tr('No festival collections yet'),
+                subtitle: tr('Check back closer to the next festival.'),
               )
             : RefreshIndicator(
                 onRefresh: () async => ref.invalidate(festivalsProvider),
@@ -174,7 +182,8 @@ class AllFestivalCollectionsPage extends ConsumerWidget {
                     crossAxisSpacing: 14,
                     childAspectRatio: 1.1,
                   ),
-                  itemBuilder: (context, i) => FestivalTile(festival: festivals[i], large: true),
+                  itemBuilder: (context, i) =>
+                      FestivalTile(festival: festivals[i], large: true),
                 ),
               ),
       ),

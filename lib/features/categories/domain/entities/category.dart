@@ -27,7 +27,9 @@ class Category {
       imageUrl: map.str('imageUrl'),
       isActive: map.flag('isActive', true),
       sortOrder: map.integer('sortOrder'),
-      productCount: map['productCount'] is num ? (map['productCount'] as num).toInt() : null,
+      productCount: map['productCount'] is num
+          ? (map['productCount'] as num).toInt()
+          : null,
     );
   }
 }

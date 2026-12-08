@@ -16,6 +16,17 @@ if (localPropertiesFile.exists()) {
     }
 }
 
+// Release signing details; the file is not in git (see android/.gitignore).
+def keyProperties = new Properties()
+def keyPropertiesFile = rootProject.file("key.properties")
+if (keyPropertiesFile.exists()) {
+    keyPropertiesFile.withReader("UTF-8") { reader ->
+        keyProperties.load(reader)
+    }
+}
+def hasUploadKey = keyProperties.getProperty("storeFile") != null &&
+        file(keyProperties.getProperty("storeFile")).exists()
+
 def flutterVersionCode = localProperties.getProperty("flutter.versionCode")
 if (flutterVersionCode == null) {
     flutterVersionCode = "1"
@@ -34,6 +45,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications needs newer Java APIs on older phones.
+        coreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
@@ -51,15 +64,30 @@ android {
         versionName = flutterVersionName
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            release {
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.debug
+            // Without the upload key (CI, another computer) the build still
+            // works with debug keys, but the Play Store rejects it.
+            signingConfig = hasUploadKey ? signingConfigs.release : signingConfigs.debug
         }
     }
 }
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"
 }

@@ -12,6 +12,8 @@ import 'package:pooja_pasal/features/admin/products/presentation/pages/admin_pro
 import 'package:pooja_pasal/features/admin/reviews/presentation/pages/admin_reviews_page.dart';
 import 'package:pooja_pasal/features/admin/sellers/presentation/pages/admin_seller_detail_page.dart';
 import 'package:pooja_pasal/features/admin/sellers/presentation/pages/admin_sellers_page.dart';
+import 'package:pooja_pasal/features/admin/storefront/presentation/pages/admin_festivals_page.dart';
+import 'package:pooja_pasal/features/admin/storefront/presentation/pages/admin_storefront_page.dart';
 import 'package:pooja_pasal/features/admin/users/presentation/pages/admin_user_detail_page.dart';
 import 'package:pooja_pasal/features/admin/users/presentation/pages/admin_users_page.dart';
 import 'package:pooja_pasal/features/auth/presentation/pages/forgot_password_page.dart';
@@ -143,6 +145,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => AdminUserDetailPage(uid: state.pathParameters['uid']!),
       ),
       GoRoute(path: RouteNames.adminReviews, builder: (context, state) => const AdminReviewsPage()),
+      GoRoute(
+          path: RouteNames.adminFestivals, builder: (context, state) => const AdminFestivalsPage()),
+      GoRoute(
+          path: RouteNames.adminStorefront,
+          builder: (context, state) => const AdminStorefrontPage()),
     ],
   );
 });

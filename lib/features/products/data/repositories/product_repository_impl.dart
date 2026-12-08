@@ -10,7 +10,10 @@ class ProductRepositoryImpl implements ProductRepository {
   ProductRepositoryImpl(this._dataSource);
 
   @override
-  Stream<List<Product>> streamActiveProducts() => _dataSource.streamActiveProducts();
+  Stream<List<Product>> streamActiveProducts(
+          {String? category, String? festival, String? exclude, int? max}) =>
+      _dataSource.streamActiveProducts(
+          category: category, festival: festival, exclude: exclude, max: max);
 
   @override
   Future<ProductPage> fetchActiveProductsPage({

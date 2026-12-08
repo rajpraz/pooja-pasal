@@ -15,6 +15,7 @@ import 'package:pooja_pasal/features/profile/presentation/widgets/delete_account
 import 'package:pooja_pasal/features/seller/dashboard/domain/entities/seller_dashboard_stats.dart';
 import 'package:pooja_pasal/features/seller/dashboard/presentation/providers/seller_dashboard_stats_provider.dart';
 import 'package:pooja_pasal/features/seller/orders/presentation/pages/seller_orders_page.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
 class SellerDashboardPage extends ConsumerStatefulWidget {
   const SellerDashboardPage({super.key});
@@ -177,7 +178,10 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                   Expanded(
                     child: productsAsync.when(
                       loading: () => const Center(child: CircularProgressIndicator()),
-                      error: (err, st) => Center(child: Text('Could not load products: $err')),
+                      error: (err, st) => ErrorView(
+                          title: 'Could not load products',
+                          error: err,
+                          onRetry: () => ref.invalidate(sellerProductsProvider(uid))),
                       data: (products) {
                         if (products.isEmpty) {
                           return Column(

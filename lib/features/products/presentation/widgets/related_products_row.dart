@@ -5,10 +5,8 @@ import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
 
-/// Same-category products, excluding the one being viewed. Reuses whatever
-/// `activeProductsProvider` already has loaded elsewhere in the app rather
-/// than issuing a new query — this is a small, already-cached list, not
-/// worth a dedicated fetch.
+/// Up to 10 same-category products, excluding the one being viewed,
+/// fetched with the API's category filter.
 class RelatedProductsRow extends ConsumerWidget {
   final Product current;
 
@@ -16,16 +14,14 @@ class RelatedProductsRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final productsAsync = ref.watch(activeProductsProvider);
+    if (current.category.isEmpty) return const SizedBox.shrink();
+    final productsAsync = ref.watch(productsWhereProvider(
+        (category: current.category, festival: null, exclude: current.id, max: 10)));
 
     return productsAsync.when(
       loading: () => const SizedBox.shrink(),
       error: (err, st) => const SizedBox.shrink(),
-      data: (products) {
-        final related = products
-            .where((p) => p.category == current.category && p.id != current.id)
-            .take(10)
-            .toList();
+      data: (related) {
         if (related.isEmpty) return const SizedBox.shrink();
 
         return Column(

@@ -40,7 +40,7 @@ class ProductListState {
 
 /// Paginated active-product listing (Home's "View All", search/category
 /// browsing surfaces that want infinite scroll instead of the unbounded
-/// `activeProductsProvider` stream).
+/// full-catalog download).
 class ProductListController extends AsyncNotifier<ProductListState> {
   @override
   FutureOr<ProductListState> build() async {

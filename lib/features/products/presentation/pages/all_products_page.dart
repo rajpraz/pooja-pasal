@@ -6,10 +6,11 @@ import 'package:pooja_pasal/features/products/presentation/providers/product_fil
 import 'package:pooja_pasal/features/products/presentation/providers/product_list_controller.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_filter_sheet.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
 /// Full, paginated product browse — reached from Home's "View All". Backed
 /// by `productListControllerProvider` (server-paginated, 20/page) rather
-/// than the unbounded `activeProductsProvider` stream; category/price/
+/// than downloading the whole catalog; category/price/
 /// rating/stock filters are applied client-side on top of loaded pages
 /// (see `ProductFilter.matches`), sort is a server-side `orderBy`.
 class AllProductsPage extends ConsumerStatefulWidget {
@@ -63,7 +64,10 @@ class _AllProductsPageState extends ConsumerState<AllProductsPage> {
       ),
       body: listAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, st) => Center(child: Text('Could not load products: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load products',
+            error: err,
+            onRetry: () => ref.invalidate(productListControllerProvider)),
         data: (list) {
           final visible = list.rawItems.where(filter.matches).toList();
 

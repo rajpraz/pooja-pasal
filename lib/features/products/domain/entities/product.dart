@@ -49,7 +49,7 @@ class Product {
       name: map.str('name'),
       description: map.str('description'),
       price: map.dbl('price'),
-      category: map.str('category', 'Pooja Kits'),
+      category: map.str('category'),
       images: map.strings('images'),
       stock: map.integer('stock'),
       sellerId: map.str('sellerId'),

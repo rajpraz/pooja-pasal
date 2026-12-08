@@ -6,6 +6,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/notifications/domain/entities/app_notification.dart';
 import 'package:pooja_pasal/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
 class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
@@ -103,7 +104,10 @@ class NotificationsPage extends ConsumerWidget {
           ? const Center(child: Text('Please log in to view notifications'))
           : ref.watch(notificationsProvider(uid)).when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (err, st) => Center(child: Text('Could not load notifications: $err')),
+                error: (err, st) => ErrorView(
+                    title: 'Could not load notifications',
+                    error: err,
+                    onRetry: () => ref.invalidate(notificationsProvider(uid))),
                 data: (notifications) {
                   if (notifications.isEmpty) {
                     return Center(

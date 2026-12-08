@@ -7,6 +7,7 @@ import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/features/payments/presentation/providers/payment_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// Local UI-only filter over the already-loaded `sellerOrdersProvider`
@@ -163,7 +164,10 @@ class SellerOrdersPage extends ConsumerWidget {
 
     return ordersAsync.when(
       loading: () => const LoadingView(),
-      error: (err, st) => Center(child: Text('Could not load orders: $err')),
+      error: (err, st) => ErrorView(
+          title: 'Could not load orders',
+          error: err,
+          onRetry: () => ref.invalidate(sellerOrdersProvider(uid))),
       data: (allOrders) {
         if (allOrders.isEmpty) {
           return const EmptyView(

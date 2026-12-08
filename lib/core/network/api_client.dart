@@ -17,6 +17,8 @@ abstract final class ApiTopics {
   static const String wishlist = 'wishlist';
   static const String notifications = 'notifications';
   static const String categories = 'categories';
+  static const String festivals = 'festivals';
+  static const String storefront = 'storefront';
   static const String products = 'products';
   static const String reviews = 'reviews';
   static const String orders = 'orders';
@@ -42,11 +44,21 @@ class ApiClient {
     required TokenStore tokenStore,
     http.Client? httpClient,
     this.timeout = const Duration(seconds: 20),
+    this.getRetries = 2,
+    this.retryDelay = const Duration(milliseconds: 400),
   })  : _tokenStore = tokenStore,
         _http = httpClient ?? http.Client();
 
   final String baseUrl;
   final Duration timeout;
+
+  /// Extra attempts for a GET that fails transiently (no connection, a
+  /// timeout, or a 502/503/504 from the proxy). Only GETs are retried:
+  /// they're safe to repeat, whereas re-sending a POST could act twice.
+  final int getRetries;
+
+  /// Wait before the first retry; each later one waits three times longer.
+  final Duration retryDelay;
   final TokenStore _tokenStore;
   final http.Client _http;
   final _changes = StreamController<String>.broadcast();
@@ -92,9 +104,20 @@ class ApiClient {
 
   Future<dynamic> _send(String method, String path,
       {Map<String, dynamic>? query, Object? body}) async {
-    final request = http.Request(method, _uri(path, query))..headers.addAll(await _headers());
-    if (body != null) request.body = jsonEncode(body);
-    return _run(() => _http.send(request).timeout(timeout));
+    final retries = method == 'GET' ? getRetries : 0;
+    var delay = retryDelay;
+    for (var attempt = 0;; attempt++) {
+      // A sent request can't be re-sent, so build a fresh one per attempt.
+      final request = http.Request(method, _uri(path, query))..headers.addAll(await _headers());
+      if (body != null) request.body = jsonEncode(body);
+      try {
+        return await _run(() => _http.send(request).timeout(timeout));
+      } on AppFunctionException catch (e) {
+        if (attempt >= retries || !e.isTimeout) rethrow;
+        await Future<void>.delayed(delay);
+        delay *= 3;
+      }
+    }
   }
 
   /// Multipart upload of a single [file] under the `file` field.
@@ -136,6 +159,13 @@ class ApiClient {
     if (response.statusCode >= 200 && response.statusCode < 300) return payload;
 
     if (response.statusCode == 401) onUnauthorized?.call();
+    // A gateway error means the API couldn't be reached (deploy, restart,
+    // overload), not that it rejected the request: report it as
+    // `unavailable` so it reads as a connection problem and GETs retry.
+    if (const {502, 503, 504}.contains(response.statusCode)) {
+      throw const AppFunctionException(
+          'unavailable', 'The shop is briefly unavailable. Please try again in a moment.');
+    }
     throw apiErrorFrom(response.statusCode, payload);
   }
 

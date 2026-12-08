@@ -8,6 +8,7 @@ import 'package:pooja_pasal/features/orders/presentation/providers/order_provide
 import 'package:pooja_pasal/features/orders/presentation/widgets/reorder_action.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/retry_payment_action.dart';
 import 'package:pooja_pasal/features/reviews/presentation/widgets/review_dialog.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
 class TrackOrderStep {
   final String title;
@@ -86,7 +87,10 @@ class TrackOrderPage extends ConsumerWidget {
       appBar: AppBar(title: const Text('Order Tracking')),
       body: orderAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, st) => Center(child: Text('Could not load order: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load order',
+            error: err,
+            onRetry: () => ref.invalidate(orderProvider(orderId))),
         data: (order) {
           if (order == null) {
             return const Center(child: Text('Order not found'));

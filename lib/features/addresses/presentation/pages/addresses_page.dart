@@ -8,6 +8,7 @@ import 'package:pooja_pasal/features/addresses/domain/entities/address.dart';
 import 'package:pooja_pasal/features/addresses/presentation/providers/address_providers.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 class AddressesPage extends ConsumerWidget {
@@ -187,7 +188,10 @@ class AddressesPage extends ConsumerWidget {
       ),
       body: addressesAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load addresses: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load addresses',
+            error: err,
+            onRetry: () => ref.invalidate(addressesProvider(uid))),
         data: (addresses) {
           if (addresses.isEmpty) {
             return const EmptyView(

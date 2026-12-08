@@ -6,6 +6,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/features/admin/users/presentation/providers/admin_user_providers.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/app_user.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// Read-only user directory. Role changes are never made from this list —
@@ -59,7 +60,10 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
       ),
       body: usersAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load users: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load users',
+            error: err,
+            onRetry: () => ref.invalidate(allUsersProvider)),
         data: (users) {
           final filtered = _query.isEmpty
               ? users

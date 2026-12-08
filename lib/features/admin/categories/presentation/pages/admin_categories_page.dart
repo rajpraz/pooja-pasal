@@ -9,6 +9,7 @@ import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/categories/domain/entities/category.dart';
 import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// Admin category management — reuses the existing `CategoryRepository`
@@ -54,7 +55,10 @@ class AdminCategoriesPage extends ConsumerWidget {
       ),
       body: categoriesAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load categories: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load categories',
+            error: err,
+            onRetry: () => ref.invalidate(allCategoriesProvider)),
         data: (categories) {
           if (categories.isEmpty) {
             return const EmptyView(

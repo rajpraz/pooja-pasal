@@ -8,6 +8,7 @@ import 'package:pooja_pasal/features/admin/sellers/domain/entities/seller_applic
 import 'package:pooja_pasal/features/admin/sellers/presentation/providers/admin_seller_providers.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/app_user.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// Two tabs: pending seller-application review (approve/reject via the
@@ -43,7 +44,10 @@ class _AllSellersTab extends ConsumerWidget {
     final sellersAsync = ref.watch(allSellersProvider);
     return sellersAsync.when(
       loading: () => const LoadingView(),
-      error: (err, st) => Center(child: Text('Could not load sellers: $err')),
+      error: (err, st) => ErrorView(
+          title: 'Could not load sellers',
+          error: err,
+          onRetry: () => ref.invalidate(allSellersProvider)),
       data: (sellers) {
         if (sellers.isEmpty) {
           return const EmptyView(
@@ -157,7 +161,10 @@ class _PendingApplicationsTab extends ConsumerWidget {
 
     return applicationsAsync.when(
       loading: () => const LoadingView(),
-      error: (err, st) => Center(child: Text('Could not load applications: $err')),
+      error: (err, st) => ErrorView(
+          title: 'Could not load applications',
+          error: err,
+          onRetry: () => ref.invalidate(pendingSellerApplicationsProvider)),
       data: (applications) {
         if (applications.isEmpty) {
           return const EmptyView(

@@ -14,6 +14,7 @@ import 'package:pooja_pasal/features/products/presentation/providers/product_pro
 import 'package:pooja_pasal/features/products/presentation/widgets/related_products_row.dart';
 import 'package:pooja_pasal/features/reviews/presentation/widgets/review_list.dart';
 import 'package:pooja_pasal/features/wishlist/presentation/providers/wishlist_providers.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
 class ProductDetailPage extends ConsumerStatefulWidget {
   final String productId;
@@ -138,7 +139,10 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       appBar: AppBar(title: const Text('Product Details')),
       body: productAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, st) => Center(child: Text('Could not load product: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load product',
+            error: err,
+            onRetry: () => ref.invalidate(productProvider(widget.productId))),
         data: (product) {
           if (product == null) {
             return const Center(child: Text('Product not found'));

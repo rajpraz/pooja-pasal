@@ -11,8 +11,16 @@ final productRepositoryProvider = Provider<ProductRepository>((ref) {
   return ProductRepositoryImpl(ProductRemoteDataSource(ref.watch(apiClientProvider)));
 });
 
-final activeProductsProvider = StreamProvider<List<Product>>((ref) {
-  return ref.watch(productRepositoryProvider).streamActiveProducts();
+/// Which products a [productsWhereProvider] list shows. Records compare by
+/// value, so the same filters share one live list.
+typedef ProductQuery = ({String? category, String? festival, String? exclude, int? max});
+
+/// Products on sale filtered by the API (category page, festival
+/// collection, related products) — only the matching rows are downloaded.
+final productsWhereProvider =
+    StreamProvider.autoDispose.family<List<Product>, ProductQuery>((ref, q) {
+  return ref.watch(productRepositoryProvider).streamActiveProducts(
+      category: q.category, festival: q.festival, exclude: q.exclude, max: q.max);
 });
 
 final sellerProductsProvider = StreamProvider.family<List<Product>, String>((ref, sellerId) {
@@ -29,8 +37,8 @@ final productProvider = FutureProvider.autoDispose.family<Product?, String>((ref
 /// A single bounded first page — Home's "featured" teaser section, which
 /// only ever shows a handful of products and links out to `/products`
 /// (backed by `productListControllerProvider`) for the real paginated
-/// browse. Avoids Home paying for the full unbounded `activeProductsProvider`
-/// stream just to show 8-12 cards.
+/// browse. Avoids Home paying for a full catalog download
+/// just to show 8-12 cards.
 final homeFeaturedProductsProvider = FutureProvider.autoDispose<ProductPage>((ref) {
   return ref.watch(productRepositoryProvider).fetchActiveProductsPage(limit: 10);
 });

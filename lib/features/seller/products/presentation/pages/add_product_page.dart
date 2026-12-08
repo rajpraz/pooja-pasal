@@ -8,8 +8,13 @@ import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/categories/domain/entities/category.dart';
+import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
+import 'package:pooja_pasal/features/storefront/domain/entities/festival.dart';
+import 'package:pooja_pasal/features/storefront/presentation/providers/storefront_providers.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
 /// Reached either as `/seller/products/new` (no ID — [productId] is null)
 /// or `/seller/products/:productId/edit`. When editing, the existing
@@ -35,7 +40,10 @@ class AddProductPage extends ConsumerWidget {
       error: (err, st) => Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(title: const Text('Edit Product')),
-        body: Center(child: Text('Could not load product: $err')),
+        body: ErrorView(
+            title: 'Could not load product',
+            error: err,
+            onRetry: () => ref.invalidate(productProvider(productId!))),
       ),
       data: (product) {
         if (product == null) {
@@ -65,31 +73,21 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
   final _priceController = TextEditingController();
   final _stockController = TextEditingController();
   final _descriptionController = TextEditingController();
-  String _category = 'Pooja Kits';
+  String? _category;
   String _festivalTag = '';
   bool _isSaving = false;
 
   final List<File> _newImages = [];
   List<String> _existingImageUrls = [];
 
-  static const List<String> _categories = [
-    'Pooja Kits',
-    'Flowers',
-    'Incense',
-    'Brass Items',
-    'Idols',
-    'Prasad',
-    'Diyas',
-  ];
-
-  static const List<String> _festivals = [
-    'Dashain',
-    'Tihar',
-    'Shivaratri',
-    'Teej',
-  ];
-
   bool get _isEditing => widget.existing != null;
+
+  /// [options] plus [current] when it's set but no longer listed (e.g. its
+  /// category was deactivated), so editing doesn't silently change it.
+  static List<String> _withCurrent(List<String> options, String? current) =>
+      current == null || current.isEmpty || options.contains(current)
+          ? options
+          : [current, ...options];
 
   @override
   void initState() {
@@ -100,7 +98,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
       _priceController.text = existing.price.toString();
       _stockController.text = existing.stock.toString();
       _descriptionController.text = existing.description;
-      _category = existing.category;
+      _category = existing.category.isEmpty ? null : existing.category;
       _festivalTag = existing.festivalTag;
       _existingImageUrls = List.of(existing.images);
     }
@@ -151,6 +149,11 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
       showMessage(context, 'Stock cannot be negative');
       return;
     }
+    final category = _category;
+    if (category == null) {
+      showMessage(context, 'Please choose a category');
+      return;
+    }
     if (_existingImageUrls.isEmpty && _newImages.isEmpty) {
       showMessage(context, 'Please add at least one product image');
       return;
@@ -177,7 +180,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
           'price': parsedPrice,
           'stock': parsedStock,
           'description': description.isEmpty ? 'No description provided.' : description,
-          'category': _category,
+          'category': category,
           'festivalTag': _festivalTag,
           'images': images,
         });
@@ -187,7 +190,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
           name: name,
           description: description.isEmpty ? 'No description provided.' : description,
           price: parsedPrice,
-          category: _category,
+          category: category,
           festivalTag: _festivalTag,
           images: images,
           stock: parsedStock,
@@ -217,6 +220,15 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
 
   @override
   Widget build(BuildContext context) {
+    final categoriesAsync = ref.watch(categoriesProvider);
+    final categoriesLoading = categoriesAsync.isLoading;
+    final categoryNames = <String>[
+      for (final c in categoriesAsync.value ?? const <Category>[]) c.name
+    ];
+    final festivalNames = <String>[
+      for (final f in ref.watch(festivalsProvider).value ?? const <Festival>[]) f.name
+    ];
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(_isEditing ? 'Edit Product' : 'Add Product')),
@@ -309,8 +321,11 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: _category,
-                    items:
-                        _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+                    hint: Text(categoriesLoading ? 'Loading categories…' : 'Choose a category'),
+                    isExpanded: true,
+                    items: _withCurrent(categoryNames, _category)
+                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                        .toList(),
                     onChanged: (value) => setState(() => _category = value ?? _category),
                   ),
                   const SizedBox(height: 16),
@@ -326,7 +341,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                         child: DropdownButtonFormField<String>(
                           initialValue: _festivalTag.isEmpty ? null : _festivalTag,
                           hint: const Text('None'),
-                          items: _festivals
+                          items: _withCurrent(festivalNames, _festivalTag)
                               .map((f) => DropdownMenuItem(value: f, child: Text(f)))
                               .toList(),
                           onChanged: (value) => setState(() => _festivalTag = value ?? ''),

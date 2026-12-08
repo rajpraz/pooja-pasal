@@ -7,6 +7,7 @@ import 'package:pooja_pasal/features/admin/orders/presentation/providers/admin_o
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 String _filterLabel(String? status) =>
@@ -46,7 +47,10 @@ class AdminOrdersPage extends ConsumerWidget {
       appBar: AppBar(title: const Text('Orders')),
       body: ordersAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load orders: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load orders',
+            error: err,
+            onRetry: () => ref.invalidate(adminAllOrdersProvider)),
         data: (allOrders) {
           if (allOrders.isEmpty) {
             return const EmptyView(

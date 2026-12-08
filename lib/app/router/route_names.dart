@@ -15,7 +15,7 @@ class RouteNames {
   static const home = '/home';
 
   /// Full unfiltered product grid (Home's "View All"). Self-fetches via
-  /// `activeProductsProvider` rather than receiving the list through the
+  /// the API rather than receiving the list through the
   /// constructor.
   static const products = '/products';
 
@@ -97,4 +97,8 @@ class RouteNames {
   static String adminUserDetailPath(String uid) => '/admin/users/$uid';
 
   static const adminReviews = '/admin/reviews';
+
+  static const adminFestivals = '/admin/festivals';
+
+  static const adminStorefront = '/admin/storefront';
 }

@@ -10,6 +10,7 @@ import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.
 import 'package:pooja_pasal/features/cart/domain/entities/cart_line_validation.dart';
 import 'package:pooja_pasal/features/cart/domain/pricing_service.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
 class CartPage extends ConsumerWidget {
   const CartPage({super.key});
@@ -93,7 +94,10 @@ class CartPage extends ConsumerWidget {
       ),
       body: validationAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, st) => Center(child: Text('Could not load cart: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load cart',
+            error: err,
+            onRetry: () => ref.invalidate(cartProvider(uid))),
         data: (lines) {
           final totalPrice = PricingService.subtotalFromValidated(lines);
           final hasBlockingIssue = lines.any((line) => !line.isPurchasable);

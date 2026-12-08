@@ -21,14 +21,24 @@ class ProductRemoteDataSource {
     return meta is Map && meta['hasMore'] == true;
   }
 
-  /// The whole active catalog, for surfaces that filter it on the device
-  /// (category/festival pages, related products, search). Everything else
-  /// should page with [fetchActiveProductsPage].
-  Stream<List<Product>> streamActiveProducts() => _api.watch({ApiTopics.products}, () async {
+  /// Products on sale, filtered by the API ([category] name or id,
+  /// [festival] name, leaving out [exclude]), newest first. Fetches every
+  /// matching page, or stops once [max] products are in hand.
+  Stream<List<Product>> streamActiveProducts(
+          {String? category, String? festival, String? exclude, int? max}) =>
+      _api.watch({ApiTopics.products}, () async {
         final all = <Product>[];
+        final perPage = max != null && max < 50 ? max : 50;
         for (var page = 1;; page++) {
-          final payload = await _api.get('/products', query: {'page': page, 'perPage': 50});
+          final payload = await _api.get('/products', query: {
+            'page': page,
+            'perPage': perPage,
+            'category': category,
+            'festival': festival,
+            'exclude': exclude,
+          });
           all.addAll(_products(payload));
+          if (max != null && all.length >= max) return all.take(max).toList();
           if (!_hasMore(payload)) return all;
         }
       });

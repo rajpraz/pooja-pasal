@@ -3,7 +3,9 @@ import 'package:pooja_pasal/features/products/domain/entities/product_page.dart'
 import 'package:pooja_pasal/features/products/domain/entities/product_sort.dart';
 
 abstract class ProductRepository {
-  Stream<List<Product>> streamActiveProducts();
+  /// Products on sale matching the filters (all when none), newest first.
+  Stream<List<Product>> streamActiveProducts(
+      {String? category, String? festival, String? exclude, int? max});
 
   Future<ProductPage> fetchActiveProductsPage({
     Object? startAfter,

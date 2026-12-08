@@ -12,6 +12,7 @@ import 'package:pooja_pasal/features/products/presentation/providers/product_pro
 import 'package:pooja_pasal/features/wishlist/domain/entities/wishlist_item.dart';
 import 'package:pooja_pasal/features/wishlist/presentation/providers/wishlist_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 class WishlistPage extends ConsumerWidget {
@@ -64,7 +65,10 @@ class WishlistPage extends ConsumerWidget {
       ),
       body: wishlistAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load wishlist: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load wishlist',
+            error: err,
+            onRetry: () => ref.invalidate(wishlistProvider(uid))),
         data: (items) {
           if (items.isEmpty) {
             return const EmptyView(

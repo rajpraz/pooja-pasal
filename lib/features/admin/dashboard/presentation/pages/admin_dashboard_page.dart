@@ -7,6 +7,7 @@ import 'package:pooja_pasal/app/theme/appearance_sheet.dart';
 import 'package:pooja_pasal/core/widgets/stat_card.dart';
 import 'package:pooja_pasal/features/admin/dashboard/presentation/providers/admin_dashboard_providers.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
 class AdminDashboardPage extends ConsumerWidget {
   const AdminDashboardPage({super.key});
@@ -41,7 +42,10 @@ class AdminDashboardPage extends ConsumerWidget {
           error: (err, st) => ListView(
             children: [
               const SizedBox(height: 80),
-              Center(child: Text('Could not load dashboard: $err')),
+              ErrorView(
+                  title: 'Could not load dashboard',
+                  error: err,
+                  onRetry: () => ref.invalidate(adminDashboardStatsProvider)),
             ],
           ),
           data: (stats) => ListView(
@@ -141,6 +145,20 @@ class AdminDashboardPage extends ConsumerWidget {
                 title: 'Categories',
                 subtitle: 'Create, edit, activate or deactivate categories',
                 onTap: () => context.push(RouteNames.adminCategories),
+              ),
+              _menuTile(
+                context,
+                icon: Icons.temple_hindu_outlined,
+                title: 'Festivals',
+                subtitle: 'Festival collections shown on the home screen',
+                onTap: () => context.push(RouteNames.adminFestivals),
+              ),
+              _menuTile(
+                context,
+                icon: Icons.web_outlined,
+                title: 'Home & Support',
+                subtitle: 'Home banners, support contact and FAQs',
+                onTap: () => context.push(RouteNames.adminStorefront),
               ),
               _menuTile(
                 context,

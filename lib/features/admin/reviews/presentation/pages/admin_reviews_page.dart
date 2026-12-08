@@ -6,6 +6,7 @@ import 'package:pooja_pasal/features/products/presentation/providers/product_pro
 import 'package:pooja_pasal/features/reviews/domain/entities/review.dart';
 import 'package:pooja_pasal/features/reviews/presentation/providers/review_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// Admin review moderation — a bounded (most-recent-100) list, not the
@@ -55,7 +56,10 @@ class AdminReviewsPage extends ConsumerWidget {
       appBar: AppBar(title: const Text('Review Moderation')),
       body: reviewsAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load reviews: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load reviews',
+            error: err,
+            onRetry: () => ref.invalidate(adminRecentReviewsProvider)),
         data: (reviews) {
           if (reviews.isEmpty) {
             return const EmptyView(

@@ -26,6 +26,7 @@ ApiClient _client(MockClientHandler handler, {String? token}) => ApiClient(
       baseUrl: 'https://api.test/api',
       tokenStore: _MemoryTokenStore(token),
       httpClient: MockClient(handler),
+      retryDelay: Duration.zero,
     );
 
 http.Response _json(Object body, [int status = 200]) =>
@@ -97,6 +98,43 @@ void main() {
     final api = _client((_) async => throw http.ClientException('connection refused'));
     await expectLater(api.get('/products'),
         throwsA(isA<AppFunctionException>().having((e) => e.code, 'code', 'unavailable')));
+  });
+
+  test('a GET is retried after a transient failure and then succeeds', () async {
+    var calls = 0;
+    final api = _client((_) async {
+      calls++;
+      if (calls == 1) throw http.ClientException('connection reset');
+      if (calls == 2) return http.Response('Bad Gateway', 502);
+      return _json({'ok': true});
+    });
+    expect(await api.get('/products'), {'ok': true});
+    expect(calls, 3);
+  });
+
+  test('a GET gives up after its retries', () async {
+    var calls = 0;
+    final api = _client((_) async {
+      calls++;
+      return http.Response('', 503);
+    });
+    await expectLater(api.get('/products'),
+        throwsA(isA<AppFunctionException>().having((e) => e.code, 'code', 'unavailable')));
+    expect(calls, 3); // first try + 2 retries
+  });
+
+  test('writes and client errors are never retried', () async {
+    var calls = 0;
+    final api = _client((request) async {
+      calls++;
+      return request.method == 'POST'
+          ? http.Response('', 503)
+          : _json({'message': 'Not found.', 'code': 'not-found'}, 404);
+    });
+    await expectLater(api.post('/orders', {}), throwsA(isA<AppFunctionException>()));
+    expect(calls, 1);
+    await expectLater(api.get('/products/x'), throwsA(isA<AppFunctionException>()));
+    expect(calls, 2);
   });
 
   test('watch re-fetches when one of its topics changes', () async {

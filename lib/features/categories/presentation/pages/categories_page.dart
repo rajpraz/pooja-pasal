@@ -9,11 +9,11 @@ import 'package:pooja_pasal/features/categories/domain/entities/category.dart';
 import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
-/// Category grid (active categories, admin-managed). Product counts are
-/// derived client-side from `activeProductsProvider` (see
-/// `productCountByCategoryProvider`) rather than a request per category.
+/// Category grid (active categories, admin-managed). Product counts come
+/// with the category list from the API, so no catalog download is needed.
 class CategoriesPage extends ConsumerWidget {
   const CategoriesPage({super.key});
 
@@ -31,7 +31,6 @@ class CategoriesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final categoriesAsync = ref.watch(categoriesProvider);
-    final counts = ref.watch(productCountByCategoryProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -40,7 +39,10 @@ class CategoriesPage extends ConsumerWidget {
       ),
       body: categoriesAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load categories: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load categories',
+            error: err,
+            onRetry: () => ref.invalidate(categoriesProvider)),
         data: (categories) {
           if (categories.isEmpty) {
             return const EmptyView(
@@ -61,7 +63,7 @@ class CategoriesPage extends ConsumerWidget {
               ),
               itemBuilder: (context, index) {
                 final Category category = categories[index];
-                final count = counts[category.name] ?? 0;
+                final count = category.productCount ?? 0;
                 return GestureDetector(
                   onTap: () => context.push(RouteNames.categoryProductsPath(category.name)),
                   child: Container(
@@ -120,7 +122,8 @@ class CategoryProductsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final productsAsync = ref.watch(activeProductsProvider);
+    final ProductQuery query = (category: category, festival: null, exclude: null, max: null);
+    final productsAsync = ref.watch(productsWhereProvider(query));
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -129,9 +132,12 @@ class CategoryProductsPage extends ConsumerWidget {
       ),
       body: productsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, st) => Center(child: Text('Could not load products: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load products',
+            error: err,
+            onRetry: () => ref.invalidate(productsWhereProvider(query))),
         data: (products) {
-          final items = products.where((p) => p.category == category).toList();
+          final items = products;
 
           if (items.isEmpty) {
             return Center(

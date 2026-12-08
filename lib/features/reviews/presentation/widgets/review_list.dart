@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/features/reviews/presentation/providers/review_providers.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
 /// Review list for a product's detail page — average rating + count comes
 /// from `Product.ratingAverage`/`ratingCount` (maintained by the API), this
@@ -31,7 +32,11 @@ class ReviewList extends ConsumerWidget {
       ),
       error: (err, st) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Text('Could not load reviews: $err', style: TextStyle(color: AppColors.muted)),
+        child: ErrorView(
+            compact: true,
+            title: 'Could not load reviews',
+            error: err,
+            onRetry: () => ref.invalidate(reviewsForProductProvider(productId))),
       ),
       data: (reviews) {
         if (reviews.isEmpty) {

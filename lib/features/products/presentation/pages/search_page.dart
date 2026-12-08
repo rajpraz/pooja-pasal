@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/search_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
 class SearchPage extends ConsumerStatefulWidget {
   const SearchPage({super.key});
@@ -120,7 +121,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final resultsAsync = ref.watch(searchResultsProvider);
     return resultsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (err, st) => Center(child: Text('Could not search: $err')),
+      error: (err, st) => ErrorView(
+          title: 'Could not search',
+          error: err,
+          onRetry: () => ref.invalidate(searchResultsProvider)),
       data: (results) {
         if (results.isEmpty) {
           return Center(

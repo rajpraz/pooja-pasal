@@ -9,6 +9,8 @@ import 'package:pooja_pasal/core/network/api_client.dart';
 abstract final class UploadFolders {
   static const String productImages = 'product_images';
   static const String categoryImages = 'category_images';
+  static const String festivalImages = 'festival_images';
+  static const String bannerImages = 'settings_banners';
   static const String profileImages = 'profile_images';
   static const String reviewImages = 'review_images';
 }

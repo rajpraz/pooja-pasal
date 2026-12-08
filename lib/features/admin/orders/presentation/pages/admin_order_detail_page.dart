@@ -7,6 +7,7 @@ import 'package:pooja_pasal/features/admin/orders/presentation/pages/admin_order
     show statusColor;
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// Mirrors the API's `Order::TRANSITIONS` exactly — this is a UI hint for
@@ -103,7 +104,10 @@ class AdminOrderDetailPage extends ConsumerWidget {
       appBar: AppBar(title: const Text('Order Detail')),
       body: orderAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load order: $err')),
+        error: (err, st) => ErrorView(
+            title: 'Could not load order',
+            error: err,
+            onRetry: () => ref.invalidate(orderProvider(orderId))),
         data: (order) {
           if (order == null) return const Center(child: Text('Order not found'));
           final nextOptions = _adminNextStatuses[order.status] ?? const [];

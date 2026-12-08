@@ -19,8 +19,8 @@ class AppPalette {
   final Color error;
   final Color khaltiPurple;
   final Color fonepayBlue;
-  final Color festivalShivaratri;
-  final Color festivalTeej;
+  final Color festivalSlate;
+  final Color festivalRose;
   final Color shadow;
 
   const AppPalette({
@@ -39,8 +39,8 @@ class AppPalette {
     required this.error,
     required this.khaltiPurple,
     required this.fonepayBlue,
-    required this.festivalShivaratri,
-    required this.festivalTeej,
+    required this.festivalSlate,
+    required this.festivalRose,
     required this.shadow,
   });
 
@@ -60,8 +60,8 @@ class AppPalette {
     error: Color(0xFFC0392B),
     khaltiPurple: Color(0xFF5C2D91),
     fonepayBlue: Color(0xFF1565C0),
-    festivalShivaratri: Color(0xFF3B3B58),
-    festivalTeej: Color(0xFFB23A6B),
+    festivalSlate: Color(0xFF3B3B58),
+    festivalRose: Color(0xFFB23A6B),
     shadow: Color(0x14000000),
   );
 
@@ -81,8 +81,8 @@ class AppPalette {
     error: Color(0xFFF0705F),
     khaltiPurple: Color(0xFFB794E6),
     fonepayBlue: Color(0xFF6FA8F0),
-    festivalShivaratri: Color(0xFF4A4A6E),
-    festivalTeej: Color(0xFFC94F80),
+    festivalSlate: Color(0xFF4A4A6E),
+    festivalRose: Color(0xFFC94F80),
     shadow: Color(0x66000000),
   );
 }
@@ -121,7 +121,7 @@ class AppColors {
   static Color get error => _palette.error;
   static Color get khaltiPurple => _palette.khaltiPurple;
   static Color get fonepayBlue => _palette.fonepayBlue;
-  static Color get festivalShivaratri => _palette.festivalShivaratri;
-  static Color get festivalTeej => _palette.festivalTeej;
+  static Color get festivalSlate => _palette.festivalSlate;
+  static Color get festivalRose => _palette.festivalRose;
   static Color get shadow => _palette.shadow;
 }

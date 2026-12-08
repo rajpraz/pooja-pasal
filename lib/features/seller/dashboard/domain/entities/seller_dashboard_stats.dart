@@ -10,6 +10,13 @@ class SellerDashboardStats {
   final double todaySales;
   final double totalSales;
 
+  /// Open orders whose puja date is within [PujaUrgency.dueSoonDays] days,
+  /// today, or already past.
+  final int dueSoonOrders;
+
+  /// Buyers waiting for one of this seller's sold-out products.
+  final int restockRequests;
+
   const SellerDashboardStats({
     this.totalProducts = 0,
     this.lowStockProducts = 0,
@@ -19,5 +26,7 @@ class SellerDashboardStats {
     this.deliveredOrders = 0,
     this.todaySales = 0,
     this.totalSales = 0,
+    this.dueSoonOrders = 0,
+    this.restockRequests = 0,
   });
 }

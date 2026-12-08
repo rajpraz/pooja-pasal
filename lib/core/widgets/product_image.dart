@@ -46,15 +46,20 @@ class CategoryVisual {
     if (text.isEmpty) return _other;
     bool has(List<String> words) => words.any(text.contains);
     // Order matters: "agarbatti" must hit incense before "batti" hits diyas.
-    if (has(['incense', 'agarbatti', 'dhoop', 'sandal', 'camphor', 'kapur']))
+    if (has(['incense', 'agarbatti', 'dhoop', 'sandal', 'camphor', 'kapur'])) {
       return _incense;
-    if (has(['pooja kit', ' kit', 'kit ', 'thali', 'samagri set']))
+    }
+    if (has(['pooja kit', ' kit', 'kit ', 'thali', 'samagri set'])) {
       return _kits;
+    }
     if (has(['diya', 'diyo', 'lamp', 'batti', 'candle'])) return _diyas;
-    if (has(['flower', 'garland', 'lotus', 'marigold', 'sayapatri']))
+    if (has(['flower', 'garland', 'lotus', 'marigold', 'sayapatri'])) {
       return _flowers;
-    if (has(['idol', 'murti', 'ganesh', 'shiva', 'lingam', 'laxmi', 'statue']))
+    }
+    if (has(
+        ['idol', 'murti', 'ganesh', 'shiva', 'lingam', 'laxmi', 'statue'])) {
       return _idols;
+    }
     if (has(['brass', 'kalash', 'copper', 'bell', 'ghanti'])) return _brass;
     if (has(['prasad', 'sweet', 'roti', 'laddu', 'fruit'])) return _prasad;
     return _other;

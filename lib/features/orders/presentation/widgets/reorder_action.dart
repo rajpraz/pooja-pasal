@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
@@ -38,13 +39,14 @@ Future<void> reorder(
 
   if (!context.mounted) return;
   if (addedCount == 0) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content:
-            Text('None of these items are available to reorder right now.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(
+            tr('None of these items are available to reorder right now.'))));
     return;
   }
   final message = unavailable.isEmpty
-      ? 'Added $addedCount item(s) to your cart.'
-      : 'Added $addedCount item(s) to your cart. Not available: ${unavailable.join(', ')}.';
+      ? tr('Added {0} item(s) to your cart.', [addedCount])
+      : tr('Added {0} item(s) to your cart. Not available: {1}.',
+          [addedCount, unavailable.join(', ')]);
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 }

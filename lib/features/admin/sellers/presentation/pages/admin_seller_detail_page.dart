@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/admin/sellers/presentation/providers/admin_seller_providers.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/app_user.dart';
@@ -22,19 +23,17 @@ class AdminSellerDetailPage extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Demote to buyer?'),
-        content: Text(
-            '"${seller.name.isEmpty ? seller.email : seller.name}" will lose seller access immediately '
-            '(their role changes to "buyer"). Their existing products stay in the catalog but they '
-            'will no longer be able to manage them until restored to seller. This does not cancel or '
-            'affect any of their existing orders.'),
+        title: Text(tr('Demote to buyer?')),
+        content: Text(tr(
+            '"{0}" will lose seller access immediately (their role changes to "buyer"). Their existing products stay in the catalog but they will no longer be able to manage them until restored to seller. This does not cancel or affect any of their existing orders.',
+            [seller.name.isEmpty ? seller.email : seller.name])),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel')),
+              child: Text(tr('Cancel'))),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Demote to Buyer',
+            child: Text(tr('Demote to Buyer'),
                 style: TextStyle(color: AppColors.error)),
           ),
         ],
@@ -47,8 +46,8 @@ class AdminSellerDetailPage extends ConsumerWidget {
           .read(adminSellerControllerProvider.notifier)
           .setRole(uid, 'buyer');
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Seller access removed.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(tr('Seller access removed.'))));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
@@ -63,8 +62,8 @@ class AdminSellerDetailPage extends ConsumerWidget {
           .read(adminSellerControllerProvider.notifier)
           .setRole(uid, 'seller');
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Seller access restored.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(tr('Seller access restored.'))));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
@@ -81,13 +80,13 @@ class AdminSellerDetailPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Seller Details')),
+      appBar: AppBar(title: Text(tr('Seller Details'))),
       body: userAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load seller: $err')),
+        error: (err, st) =>
+            Center(child: Text(tr('Could not load seller: {0}', [err]))),
         data: (user) {
-          if (user == null)
-            return const Center(child: Text('Seller not found'));
+          if (user == null) return Center(child: Text(tr('Seller not found')));
           return Padding(
             padding: const EdgeInsets.all(16),
             child: ListView(
@@ -112,8 +111,9 @@ class AdminSellerDetailPage extends ConsumerWidget {
                   ),
                   child: Text(
                       user.role == 'seller'
-                          ? 'ACTIVE SELLER'
-                          : 'NOT CURRENTLY A SELLER (${user.role.toUpperCase()})',
+                          ? tr('ACTIVE SELLER')
+                          : tr('NOT CURRENTLY A SELLER ({0})',
+                              [trCode(user.role).toUpperCase()]),
                       style: TextStyle(
                           color: user.role == 'seller'
                               ? AppColors.success
@@ -134,7 +134,7 @@ class AdminSellerDetailPage extends ConsumerWidget {
                                   style: const TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold)),
-                              Text('Products',
+                              Text(tr('Products'),
                                   style: TextStyle(
                                       color: AppColors.muted, fontSize: 12)),
                             ],
@@ -153,7 +153,7 @@ class AdminSellerDetailPage extends ConsumerWidget {
                                   style: const TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold)),
-                              Text('Orders',
+                              Text(tr('Orders'),
                                   style: TextStyle(
                                       color: AppColors.muted, fontSize: 12)),
                             ],
@@ -173,8 +173,7 @@ class AdminSellerDetailPage extends ConsumerWidget {
                           : () => _confirmDemote(context, ref, user),
                       style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.error),
-                      child:
-                          const Text('Demote to Buyer (remove seller access)'),
+                      child: Text(tr('Demote to Buyer (remove seller access)')),
                     ),
                   )
                 else if (user.role == 'buyer')
@@ -186,7 +185,7 @@ class AdminSellerDetailPage extends ConsumerWidget {
                           : () => _confirmRestore(context, ref, user),
                       style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.success),
-                      child: const Text('Restore Seller Access'),
+                      child: Text(tr('Restore Seller Access')),
                     ),
                   ),
               ],

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/admin/sellers/domain/entities/seller_application.dart';
 import 'package:pooja_pasal/features/admin/sellers/presentation/providers/admin_seller_providers.dart';
@@ -24,9 +25,11 @@ class AdminSellersPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          title: const Text('Sellers'),
-          bottom: const TabBar(
-              tabs: [Tab(text: 'Applications'), Tab(text: 'All Sellers')]),
+          title: Text(tr('Sellers')),
+          bottom: TabBar(tabs: [
+            Tab(text: tr('Applications')),
+            Tab(text: tr('All Sellers'))
+          ]),
         ),
         body: const TabBarView(
           children: [_PendingApplicationsTab(), _AllSellersTab()],
@@ -44,13 +47,14 @@ class _AllSellersTab extends ConsumerWidget {
     final sellersAsync = ref.watch(allSellersProvider);
     return sellersAsync.when(
       loading: () => const LoadingView(),
-      error: (err, st) => Center(child: Text('Could not load sellers: $err')),
+      error: (err, st) =>
+          Center(child: Text(tr('Could not load sellers: {0}', [err]))),
       data: (sellers) {
         if (sellers.isEmpty) {
-          return const EmptyView(
+          return EmptyView(
             icon: Icons.storefront_outlined,
-            title: 'No sellers yet',
-            subtitle: 'Approved sellers will show up here.',
+            title: tr('No sellers yet'),
+            subtitle: tr('Approved sellers will show up here.'),
           );
         }
         return ListView.builder(
@@ -88,16 +92,17 @@ class _PendingApplicationsTab extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Approve seller?'),
-        content: Text(
-            '"${app.shopName}" will be granted seller access immediately.'),
+        title: Text(tr('Approve seller?')),
+        content: Text(tr('"{0}" will be granted seller access immediately.',
+            [app.shopName])),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel')),
+              child: Text(tr('Cancel'))),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Approve', style: TextStyle(color: AppColors.success)),
+            child:
+                Text(tr('Approve'), style: TextStyle(color: AppColors.success)),
           ),
         ],
       ),
@@ -107,8 +112,8 @@ class _PendingApplicationsTab extends ConsumerWidget {
     try {
       await ref.read(adminSellerControllerProvider.notifier).approve(app.uid);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${app.shopName} approved as seller.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(tr('{0} approved as seller.', [app.shopName]))));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
@@ -122,26 +127,27 @@ class _PendingApplicationsTab extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Reject application?'),
+        title: Text(tr('Reject application?')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('"${app.shopName}" will not be granted seller access.'),
+            Text(
+                tr('"{0}" will not be granted seller access.', [app.shopName])),
             const SizedBox(height: 12),
             TextField(
               controller: reasonController,
-              decoration: const InputDecoration(labelText: 'Reason (optional)'),
+              decoration: InputDecoration(labelText: tr('Reason (optional)')),
             ),
           ],
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel')),
+              child: Text(tr('Cancel'))),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Reject', style: TextStyle(color: AppColors.error)),
+            child: Text(tr('Reject'), style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -153,8 +159,8 @@ class _PendingApplicationsTab extends ConsumerWidget {
           .read(adminSellerControllerProvider.notifier)
           .reject(app.uid, reason: reasonController.text.trim());
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${app.shopName} rejected.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('{0} rejected.', [app.shopName]))));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
@@ -170,13 +176,13 @@ class _PendingApplicationsTab extends ConsumerWidget {
     return applicationsAsync.when(
       loading: () => const LoadingView(),
       error: (err, st) =>
-          Center(child: Text('Could not load applications: $err')),
+          Center(child: Text(tr('Could not load applications: {0}', [err]))),
       data: (applications) {
         if (applications.isEmpty) {
-          return const EmptyView(
+          return EmptyView(
             icon: Icons.storefront_outlined,
-            title: 'No pending applications',
-            subtitle: 'New seller upgrade requests will show up here.',
+            title: tr('No pending applications'),
+            subtitle: tr('New seller upgrade requests will show up here.'),
           );
         }
         return ListView.builder(
@@ -202,7 +208,7 @@ class _PendingApplicationsTab extends ConsumerWidget {
                               .where((part) => part.isNotEmpty)
                               .join(' • '),
                           style: TextStyle(color: AppColors.muted)),
-                    Text('Phone: ${app.phone}',
+                    Text(tr('Phone: {0}', [app.phone]),
                         style: TextStyle(color: AppColors.muted)),
                     if (app.reason.isNotEmpty) ...[
                       const SizedBox(height: 4),
@@ -220,7 +226,7 @@ class _PendingApplicationsTab extends ConsumerWidget {
                                 : () => _reject(context, ref, app),
                             style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.error),
-                            child: const Text('Reject'),
+                            child: Text(tr('Reject')),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -231,7 +237,7 @@ class _PendingApplicationsTab extends ConsumerWidget {
                                 : () => _approve(context, ref, app),
                             style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.success),
-                            child: const Text('Approve'),
+                            child: Text(tr('Approve')),
                           ),
                         ),
                       ],

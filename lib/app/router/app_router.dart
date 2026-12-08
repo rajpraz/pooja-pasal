@@ -21,10 +21,22 @@ import 'package:pooja_pasal/features/auth/presentation/pages/otp_login_page.dart
 import 'package:pooja_pasal/features/auth/presentation/pages/signup_page.dart';
 import 'package:pooja_pasal/features/auth/presentation/pages/splash_page.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/business/presentation/pages/admin_settlement_detail_page.dart';
+import 'package:pooja_pasal/features/business/presentation/pages/admin_settlements_page.dart';
+import 'package:pooja_pasal/features/business/presentation/pages/counter_sales_page.dart';
+import 'package:pooja_pasal/features/business/presentation/pages/sales_report_page.dart';
+import 'package:pooja_pasal/features/business/presentation/pages/seller_coupons_page.dart';
+import 'package:pooja_pasal/features/business/presentation/pages/seller_settlement_page.dart';
+import 'package:pooja_pasal/features/calendar/admin_calendar_page.dart';
+import 'package:pooja_pasal/features/calendar/calendar_page.dart';
 import 'package:pooja_pasal/features/cart/presentation/pages/cart_page.dart';
 import 'package:pooja_pasal/features/categories/presentation/pages/categories_page.dart';
 import 'package:pooja_pasal/features/checkout/presentation/pages/checkout_page.dart';
 import 'package:pooja_pasal/features/home/presentation/pages/home_page.dart';
+import 'package:pooja_pasal/features/kits/presentation/pages/kit_detail_page.dart';
+import 'package:pooja_pasal/features/kits/presentation/pages/kit_editor_page.dart';
+import 'package:pooja_pasal/features/kits/presentation/pages/kits_page.dart';
+import 'package:pooja_pasal/features/kits/presentation/pages/seller_kits_page.dart';
 import 'package:pooja_pasal/features/notifications/presentation/pages/notification_page.dart';
 import 'package:pooja_pasal/features/orders/presentation/pages/order_history_page.dart';
 import 'package:pooja_pasal/features/orders/presentation/pages/track_order_page.dart';
@@ -36,8 +48,12 @@ import 'package:pooja_pasal/features/products/presentation/pages/search_page.dar
 import 'package:pooja_pasal/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:pooja_pasal/features/profile/presentation/pages/help_support_page.dart';
 import 'package:pooja_pasal/features/profile/presentation/pages/profile_page.dart';
+import 'package:pooja_pasal/features/repeat_orders/new_repeat_order_page.dart';
+import 'package:pooja_pasal/features/repeat_orders/repeat_orders_page.dart';
 import 'package:pooja_pasal/features/seller/dashboard/presentation/pages/seller_dashboard_page.dart';
 import 'package:pooja_pasal/features/seller/products/presentation/pages/add_product_page.dart';
+import 'package:pooja_pasal/features/shops/presentation/pages/shop_page.dart';
+import 'package:pooja_pasal/features/shops/presentation/pages/shop_profile_edit_page.dart';
 import 'package:pooja_pasal/features/wishlist/presentation/pages/wishlist_page.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -192,6 +208,65 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: RouteNames.adminReviews,
           builder: (context, state) => const AdminReviewsPage()),
+      GoRoute(
+        path: RouteNames.shop,
+        builder: (context, state) =>
+            ShopPage(sellerId: state.pathParameters['sellerId']!),
+      ),
+      GoRoute(
+          path: RouteNames.kits, builder: (context, state) => const KitsPage()),
+      GoRoute(
+        path: RouteNames.kitDetail,
+        builder: (context, state) =>
+            KitDetailPage(kitId: state.pathParameters['kitId']!),
+      ),
+      GoRoute(
+          path: RouteNames.sellerKits,
+          builder: (context, state) => const SellerKitsPage()),
+      // Before the `:kitId` route so "new" isn't read as an id.
+      GoRoute(
+          path: RouteNames.sellerKitNew,
+          builder: (context, state) => const KitEditorPage()),
+      GoRoute(
+        path: RouteNames.sellerKitEdit,
+        builder: (context, state) =>
+            KitEditorPage(kitId: state.pathParameters['kitId']!),
+      ),
+      GoRoute(
+          path: RouteNames.sellerShopProfile,
+          builder: (context, state) => const ShopProfileEditPage()),
+      GoRoute(
+          path: RouteNames.calendar,
+          builder: (context, state) => const CalendarPage()),
+      GoRoute(
+          path: RouteNames.repeatOrders,
+          builder: (context, state) => const RepeatOrdersPage()),
+      GoRoute(
+          path: RouteNames.newRepeatOrder,
+          builder: (context, state) => const NewRepeatOrderPage()),
+      GoRoute(
+          path: RouteNames.sellerReports,
+          builder: (context, state) => const SalesReportPage()),
+      GoRoute(
+          path: RouteNames.adminCalendar,
+          builder: (context, state) => const AdminCalendarPage()),
+      GoRoute(
+          path: RouteNames.sellerCoupons,
+          builder: (context, state) => const SellerCouponsPage()),
+      GoRoute(
+          path: RouteNames.sellerCounterSales,
+          builder: (context, state) => const CounterSalesPage()),
+      GoRoute(
+          path: RouteNames.sellerSettlement,
+          builder: (context, state) => const SellerSettlementPage()),
+      GoRoute(
+          path: RouteNames.adminSettlements,
+          builder: (context, state) => const AdminSettlementsPage()),
+      GoRoute(
+        path: RouteNames.adminSettlement,
+        builder: (context, state) => AdminSettlementDetailPage(
+            sellerId: state.pathParameters['sellerId']!),
+      ),
     ],
   );
 });

@@ -31,6 +31,10 @@ class OrderRepositoryImpl implements OrderRepository {
     required String paymentMethod,
     required String idempotencyKey,
     String? couponCode,
+    DateTime? neededBy,
+    String? buyerNote,
+    String fulfilment = 'delivery',
+    String? city,
   }) {
     return _dataSource.createOrder(
       items: items,
@@ -38,6 +42,10 @@ class OrderRepositoryImpl implements OrderRepository {
       paymentMethod: paymentMethod,
       idempotencyKey: idempotencyKey,
       couponCode: couponCode,
+      neededBy: neededBy,
+      buyerNote: buyerNote,
+      fulfilment: fulfilment,
+      city: city,
     );
   }
 

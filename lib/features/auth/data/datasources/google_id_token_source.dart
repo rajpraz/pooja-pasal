@@ -9,7 +9,8 @@ class GoogleIdTokenSource {
   static const _serverClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
     // The project's Web OAuth client (a public identifier, not a secret).
-    defaultValue: '64467931721-h9qjlnnaldcpdh084235ogi1k61dt094.apps.googleusercontent.com',
+    defaultValue:
+        '64467931721-h9qjlnnaldcpdh084235ogi1k61dt094.apps.googleusercontent.com',
   );
 
   Future<void>? _initialized;
@@ -17,7 +18,8 @@ class GoogleIdTokenSource {
   /// The signed-in Google account's ID token, or null if the user backed out.
   Future<String?> idToken() async {
     if (_serverClientId.isEmpty) {
-      throw const AuthException('unavailable', 'Google sign-in is not set up yet.');
+      throw const AuthException(
+          'unavailable', 'Google sign-in is not set up yet.');
     }
     final google = GoogleSignIn.instance;
     await (_initialized ??= google.initialize(serverClientId: _serverClientId));
@@ -27,12 +29,14 @@ class GoogleIdTokenSource {
       final account = await google.authenticate();
       final token = account.authentication.idToken;
       if (token == null) {
-        throw const AuthException('invalid-credentials', 'Google sign-in failed. Please try again.');
+        throw const AuthException(
+            'invalid-credentials', 'Google sign-in failed. Please try again.');
       }
       return token;
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) return null;
-      throw const AuthException('unavailable', 'Google sign-in failed. Please try again.');
+      throw const AuthException(
+          'unavailable', 'Google sign-in failed. Please try again.');
     }
   }
 }

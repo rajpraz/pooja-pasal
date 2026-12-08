@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/reviews/presentation/providers/review_providers.dart';
 
 /// Review list for a product's detail page — average rating + count comes
@@ -14,10 +15,10 @@ class ReviewList extends ConsumerWidget {
   String _timeAgo(DateTime? time) {
     if (time == null) return '';
     final diff = DateTime.now().difference(time);
-    if (diff.inDays > 0) return '${diff.inDays}d ago';
-    if (diff.inHours > 0) return '${diff.inHours}h ago';
-    if (diff.inMinutes > 0) return '${diff.inMinutes}m ago';
-    return 'Just now';
+    if (diff.inDays > 0) return tr('{0}d ago', [diff.inDays]);
+    if (diff.inHours > 0) return tr('{0}h ago', [diff.inHours]);
+    if (diff.inMinutes > 0) return tr('{0}m ago', [diff.inMinutes]);
+    return tr('Just now');
   }
 
   @override
@@ -31,14 +32,15 @@ class ReviewList extends ConsumerWidget {
       ),
       error: (err, st) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Text('Could not load reviews: $err',
+        child: Text(tr('Could not load reviews: {0}', [err]),
             style: TextStyle(color: AppColors.muted)),
       ),
       data: (reviews) {
         if (reviews.isEmpty) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('No reviews yet. Be the first to review this product.',
+            child: Text(
+                tr('No reviews yet. Be the first to review this product.'),
                 style: TextStyle(color: AppColors.muted)),
           );
         }
@@ -79,7 +81,7 @@ class ReviewList extends ConsumerWidget {
                                     color: AppColors.success
                                         .withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(6)),
-                                child: Text('Verified Purchase',
+                                child: Text(tr('Verified Purchase'),
                                     style: TextStyle(
                                         fontSize: 10,
                                         color: AppColors.success)),

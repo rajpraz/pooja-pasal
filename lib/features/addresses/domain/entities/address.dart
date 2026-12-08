@@ -9,6 +9,9 @@ class Address {
   final bool isDefault;
   final DateTime? createdAt;
 
+  /// Delivery city, used to check which shops deliver there.
+  final String city;
+
   const Address({
     this.id = '',
     required this.label,
@@ -17,6 +20,7 @@ class Address {
     required this.fullAddress,
     this.isDefault = false,
     this.createdAt,
+    this.city = '',
   });
 
   /// One-line summary used wherever a plain string address is needed (e.g.
@@ -32,6 +36,7 @@ class Address {
       fullAddress: map.str('fullAddress'),
       isDefault: map.flag('isDefault'),
       createdAt: map.date('createdAt'),
+      city: map.str('city'),
     );
   }
 
@@ -42,6 +47,7 @@ class Address {
       'phone': phone,
       'fullAddress': fullAddress,
       'isDefault': isDefault,
+      'city': city.isEmpty ? null : city,
     };
   }
 
@@ -59,6 +65,7 @@ class Address {
       fullAddress: fullAddress ?? this.fullAddress,
       isDefault: isDefault ?? this.isDefault,
       createdAt: createdAt,
+      city: city,
     );
   }
 }

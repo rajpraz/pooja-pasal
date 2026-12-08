@@ -23,6 +23,10 @@ abstract class OrderRepository {
     required String paymentMethod,
     required String idempotencyKey,
     String? couponCode,
+    DateTime? neededBy,
+    String? buyerNote,
+    String fulfilment = 'delivery',
+    String? city,
   });
 
   /// Requests a status change; the backend validates whether the

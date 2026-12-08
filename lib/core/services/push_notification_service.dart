@@ -170,8 +170,10 @@ class PushNotificationService {
     _refreshInAppData();
     final notification = message.notification;
     // iOS shows foreground pushes itself; Android needs a local one.
-    if (notification == null || defaultTargetPlatform != TargetPlatform.android)
+    if (notification == null ||
+        defaultTargetPlatform != TargetPlatform.android) {
       return;
+    }
     _localNotifications.show(
       id: message.messageId.hashCode,
       title: notification.title,

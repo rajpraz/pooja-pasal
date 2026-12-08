@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 
@@ -27,7 +28,7 @@ class FestivalCollectionPage extends ConsumerWidget {
     final productsAsync = ref.watch(activeProductsProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text('$festival Collection')),
+      appBar: AppBar(title: Text(tr('{0} Collection', [tr(festival)]))),
       body: Column(
         children: [
           Container(
@@ -42,15 +43,15 @@ class FestivalCollectionPage extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('$festival Special',
+                      Text(tr('{0} Special', [tr(festival)]),
                           style: const TextStyle(
                               color: Colors.white,
                               fontSize: 20,
                               fontWeight: FontWeight.bold)),
                       const SizedBox(height: 6),
-                      const Text('Handpicked essentials for the festival',
-                          style:
-                              TextStyle(color: Colors.white70, fontSize: 13)),
+                      Text(tr('Handpicked essentials for the festival'),
+                          style: const TextStyle(
+                              color: Colors.white70, fontSize: 13)),
                     ],
                   ),
                 ),
@@ -61,8 +62,8 @@ class FestivalCollectionPage extends ConsumerWidget {
           Expanded(
             child: productsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, st) =>
-                  Center(child: Text('Could not load products: $err')),
+              error: (err, st) => Center(
+                  child: Text(tr('Could not load products: {0}', [err]))),
               data: (products) {
                 final items =
                     products.where((p) => p.festivalTag == festival).toList();
@@ -75,7 +76,7 @@ class FestivalCollectionPage extends ConsumerWidget {
                         Icon(Icons.temple_hindu,
                             size: 56, color: AppColors.muted),
                         const SizedBox(height: 12),
-                        Text('More items coming soon for this collection.',
+                        Text(tr('More items coming soon for this collection.'),
                             style: TextStyle(color: AppColors.muted)),
                       ],
                     ),
@@ -130,7 +131,9 @@ class FestivalCollectionPage extends ConsumerWidget {
                                           fontSize: 12,
                                           color: AppColors.muted)),
                                   const SizedBox(height: 4),
-                                  Text('Rs.${product.price.toStringAsFixed(0)}',
+                                  Text(
+                                      tr('Rs.{0}',
+                                          [product.price.toStringAsFixed(0)]),
                                       style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           color: AppColors.primary)),
@@ -160,7 +163,7 @@ class AllFestivalCollectionsPage extends StatelessWidget {
     final festivals = FestivalCollectionPage.colors.entries.toList();
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Festival Collections')),
+      appBar: AppBar(title: Text(tr('Festival Collections'))),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: GridView.builder(
@@ -192,7 +195,7 @@ class AllFestivalCollectionsPage extends StatelessWidget {
                       bottom: 12,
                       left: 12,
                       right: 12,
-                      child: Text('${fest.key} Collection',
+                      child: Text(tr('{0} Collection', [fest.key]),
                           style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,

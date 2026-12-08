@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/strings.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
@@ -66,23 +68,24 @@ class OrderHistoryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
     if (uid == null) {
-      return const Scaffold(
-          body: Center(child: Text('Please log in to view your orders')));
+      return Scaffold(
+          body: Center(child: Text(tr('Please log in to view your orders'))));
     }
     final ordersAsync = ref.watch(buyerOrdersProvider(uid));
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('My Orders')),
+      appBar: AppBar(title: Text(tr('My Orders'))),
       body: ordersAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load orders: $err')),
+        error: (err, st) =>
+            Center(child: Text(tr('Could not load orders: {0}', [err]))),
         data: (orders) {
           if (orders.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.receipt_long_outlined,
-              title: 'No orders yet',
-              subtitle: 'Orders you place will show up here.',
+              title: tr('No orders yet'),
+              subtitle: tr('Orders you place will show up here.'),
             );
           }
 
@@ -105,7 +108,10 @@ class OrderHistoryPage extends ConsumerWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                  'Order #${order.id.substring(0, order.id.length.clamp(0, 8))}',
+                                  tr('Order #{0}', [
+                                    order.id.substring(
+                                        0, order.id.length.clamp(0, 8))
+                                  ]),
                                   style: const TextStyle(
                                       fontWeight: FontWeight.bold)),
                             ),
@@ -117,7 +123,12 @@ class OrderHistoryPage extends ConsumerWidget {
                                     .withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(20),
                               ),
-                              child: Text(order.status.toUpperCase(),
+                              child: Text(
+                                  S
+                                      .of(context)
+                                      .status(order.status,
+                                          pickup: order.isPickup)
+                                      .toUpperCase(),
                                   style: TextStyle(
                                       color: _statusColor(order.status),
                                       fontWeight: FontWeight.w600,
@@ -126,8 +137,10 @@ class OrderHistoryPage extends ConsumerWidget {
                           ],
                         ),
                         const SizedBox(height: 6),
-                        Text(
-                            '${order.items.length} item(s) • Rs.${order.totalAmount.toStringAsFixed(2)}'),
+                        Text(tr('{0} item(s) • Rs.{1}', [
+                          order.items.length,
+                          order.totalAmount.toStringAsFixed(2)
+                        ])),
                         const SizedBox(height: 6),
                         Row(
                           children: [
@@ -140,7 +153,11 @@ class OrderHistoryPage extends ConsumerWidget {
                                 color: _paymentColor(order.paymentStatus)),
                             const SizedBox(width: 4),
                             Text(
-                                'Payment: ${order.paymentStatus.replaceAll('_', ' ').toUpperCase()}',
+                                tr('Payment: {0}', [
+                                  order.paymentStatus
+                                      .replaceAll('_', ' ')
+                                      .toUpperCase()
+                                ]),
                                 style: TextStyle(
                                     color: _paymentColor(order.paymentStatus),
                                     fontSize: 11,

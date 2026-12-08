@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/payments/domain/entities/esewa_initiation.dart';
 import 'package:pooja_pasal/features/payments/presentation/providers/payment_providers.dart';
@@ -143,7 +144,7 @@ class _EsewaPaymentPageState extends ConsumerState<EsewaPaymentPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Pay with eSewa')),
+      appBar: AppBar(title: Text(tr('Pay with eSewa'))),
       body: _error != null
           ? Center(
               child: Padding(
@@ -157,7 +158,7 @@ class _EsewaPaymentPageState extends ConsumerState<EsewaPaymentPage> {
                     const SizedBox(height: 16),
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(false),
-                      child: const Text('Back to Checkout'),
+                      child: Text(tr('Back to Checkout')),
                     ),
                   ],
                 ),
@@ -178,8 +179,8 @@ class _EsewaPaymentPageState extends ConsumerState<EsewaPaymentPage> {
                           const SizedBox(height: 12),
                           Text(
                             _verifying
-                                ? 'Confirming payment...'
-                                : 'Connecting to eSewa...',
+                                ? tr('Confirming payment...')
+                                : tr('Connecting to eSewa...'),
                             style: const TextStyle(color: Colors.white),
                           ),
                         ],

@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/appearance_sheet.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/core/widgets/stat_card.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/features/seller/dashboard/domain/entities/seller_dashboard_stats.dart';
@@ -33,17 +35,20 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(activating ? 'Reactivate product?' : 'Deactivate product?'),
+        title: Text(
+            activating ? tr('Reactivate product?') : tr('Deactivate product?')),
         content: Text(activating
-            ? '"${product.name}" will be visible to buyers again.'
-            : '"${product.name}" will be hidden from buyers. You can reactivate it any time.'),
+            ? tr('"{0}" will be visible to buyers again.', [product.name])
+            : tr(
+                '"{0}" will be hidden from buyers. You can reactivate it any time.',
+                [product.name])),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel')),
+              child: Text(tr('Cancel'))),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(activating ? 'Reactivate' : 'Deactivate',
+            child: Text(activating ? tr('Reactivate') : tr('Deactivate'),
                 style: TextStyle(
                     color: activating ? AppColors.success : AppColors.error)),
           ),
@@ -59,8 +64,9 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(
-                activating ? 'Product reactivated.' : 'Product deactivated.')),
+            content: Text(activating
+                ? tr('Product reactivated.')
+                : tr('Product deactivated.'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -79,7 +85,7 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
   Widget build(BuildContext context) {
     final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
     if (uid == null) {
-      return const Scaffold(body: Center(child: Text('Not signed in')));
+      return Scaffold(body: Center(child: Text(tr('Not signed in'))));
     }
     final productsAsync = ref.watch(sellerProductsProvider(uid));
     final statsAsync = ref.watch(sellerDashboardStatsProvider(uid));
@@ -88,13 +94,56 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(_tab == 0 ? 'Sell Pooja Items' : 'Incoming Orders'),
+        title: Text(_tab == 0 ? tr('Sell Pooja Items') : tr('Incoming Orders')),
         actions: [
+          PopupMenuButton<String>(
+            tooltip: tr('My shop'),
+            icon: const Icon(Icons.storefront),
+            onSelected: (route) => context.push(route),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                  value: RouteNames.sellerCounterSales,
+                  child: ListTile(
+                      leading: const Icon(Icons.point_of_sale),
+                      title: Text(tr('Counter sales')))),
+              PopupMenuItem(
+                  value: RouteNames.sellerSettlement,
+                  child: ListTile(
+                      leading:
+                          const Icon(Icons.account_balance_wallet_outlined),
+                      title: Text(tr('Payouts')))),
+              PopupMenuItem(
+                  value: RouteNames.sellerReports,
+                  child: ListTile(
+                      leading: const Icon(Icons.bar_chart_outlined),
+                      title: Text(tr('Sales report')))),
+              PopupMenuItem(
+                  value: RouteNames.sellerCoupons,
+                  child: ListTile(
+                      leading: const Icon(Icons.local_offer_outlined),
+                      title: Text(tr('Coupons')))),
+              PopupMenuItem(
+                  value: RouteNames.sellerKits,
+                  child: ListTile(
+                      leading: const Icon(Icons.checklist_outlined),
+                      title: Text(tr('Pooja kits')))),
+              PopupMenuItem(
+                  value: RouteNames.sellerShopProfile,
+                  child: ListTile(
+                      leading: const Icon(Icons.edit_note_outlined),
+                      title: Text(tr('Shop profile')))),
+              PopupMenuItem(
+                  value: RouteNames.shopPath(uid),
+                  child: ListTile(
+                      leading: const Icon(Icons.visibility_outlined),
+                      title: Text(tr('View my shop')))),
+            ],
+          ),
           const AppearanceButton(),
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: logout,
-            tooltip: 'Logout',
+            tooltip: tr('Logout'),
           ),
         ],
       ),
@@ -109,11 +158,13 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
         onTap: (i) => setState(() => _tab = i),
         type: BottomNavigationBarType.fixed,
         selectedItemColor: AppColors.accent,
-        items: const [
+        items: [
           BottomNavigationBarItem(
-              icon: Icon(Icons.storefront_outlined), label: 'My Products'),
+              icon: const Icon(Icons.storefront_outlined),
+              label: tr('My Products')),
           BottomNavigationBarItem(
-              icon: Icon(Icons.receipt_long_outlined), label: 'Orders'),
+              icon: const Icon(Icons.receipt_long_outlined),
+              label: tr('Orders')),
         ],
       ),
       body: _tab == 0
@@ -137,40 +188,60 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                     children: [
                       StatCard(
                           icon: Icons.today_outlined,
-                          label: "Today's Sales",
-                          value: 'Rs.${stats.todaySales.toStringAsFixed(0)}'),
+                          label: tr("Today's Sales"),
+                          value: tr(
+                              'Rs.{0}', [stats.todaySales.toStringAsFixed(0)])),
                       StatCard(
                           icon: Icons.payments_outlined,
-                          label: 'Total Sales',
-                          value: 'Rs.${stats.totalSales.toStringAsFixed(0)}'),
+                          label: tr('Total Sales'),
+                          value: tr(
+                              'Rs.{0}', [stats.totalSales.toStringAsFixed(0)])),
                       StatCard(
                           icon: Icons.storefront_outlined,
-                          label: 'Total Products',
+                          label: tr('Total Products'),
                           value: '${stats.totalProducts}'),
                       StatCard(
                           icon: Icons.pending_actions_outlined,
-                          label: 'Pending Orders',
+                          label: tr('Pending Orders'),
                           value: '${stats.pendingOrders}'),
                       StatCard(
                           icon: Icons.local_shipping_outlined,
-                          label: 'Shipped Orders',
+                          label: tr('Shipped Orders'),
                           value: '${stats.shippedOrders}'),
                       StatCard(
                           icon: Icons.warning_amber_outlined,
-                          label: 'Low Stock',
+                          label: tr('Low Stock'),
                           value: '${stats.lowStockProducts}',
                           color: stats.lowStockProducts > 0
                               ? AppColors.error
                               : null),
                     ],
                   ),
+                  if (stats.dueSoonOrders > 0)
+                    _alert(
+                      icon: Icons.event_outlined,
+                      color: AppColors.error,
+                      text: tr('{0} order(s) have a puja date within {1} days',
+                          [stats.dueSoonOrders, PujaUrgency.dueSoonDays]),
+                      action: tr('View'),
+                      onTap: () => setState(() => _tab = 1),
+                    ),
+                  if (stats.restockRequests > 0)
+                    _alert(
+                      icon: Icons.notifications_active_outlined,
+                      color: AppColors.accent,
+                      text: tr(
+                          '{0} restock request(s) from buyers — restock to notify them',
+                          [stats.restockRequests]),
+                    ),
                   const SizedBox(height: 16),
                   Expanded(
                     child: productsAsync.when(
                       loading: () =>
                           const Center(child: CircularProgressIndicator()),
-                      error: (err, st) =>
-                          Center(child: Text('Could not load products: $err')),
+                      error: (err, st) => Center(
+                          child:
+                              Text(tr('Could not load products: {0}', [err]))),
                       data: (products) {
                         if (products.isEmpty) {
                           return Column(
@@ -179,14 +250,14 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                               Icon(Icons.storefront_outlined,
                                   size: 70, color: AppColors.primary),
                               const SizedBox(height: 16),
-                              const Text('No products yet',
+                              Text(tr('No products yet'),
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold)),
                               const SizedBox(height: 8),
-                              const Text(
-                                'Add your own pooja items and let buyers discover them.',
+                              Text(
+                                tr('Add your own pooja items and let buyers discover them.'),
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 24),
@@ -195,7 +266,7 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                                     context.push(RouteNames.sellerProductNew),
                                 style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.primary),
-                                child: const Text('Add your first item'),
+                                child: Text(tr('Add your first item')),
                               )
                             ],
                           );
@@ -227,22 +298,32 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                                           child: Text(product.name,
                                               overflow: TextOverflow.ellipsis)),
                                       if (!product.isActive)
-                                        _badge('Inactive', AppColors.muted)
+                                        _badge(tr('Inactive'), AppColors.muted)
                                       else if (product.isOutOfStock)
-                                        _badge('Out of stock', AppColors.error)
+                                        _badge(
+                                            tr('Out of stock'), AppColors.error)
                                       else if (product.isLowStock)
-                                        _badge('Low stock', AppColors.accent),
+                                        _badge(
+                                            tr('Low stock'), AppColors.accent),
                                     ],
                                   ),
-                                  subtitle: Text(
-                                      'Rs.${product.price.toStringAsFixed(0)} • Stock: ${product.stock} • ${product.category}'),
+                                  subtitle: Text([
+                                    tr('Rs.{0} • Stock: {1} • {2}', [
+                                      product.price.toStringAsFixed(0),
+                                      product.stock,
+                                      product.category
+                                    ]),
+                                    if (product.restockRequests > 0)
+                                      tr('{0} buyer(s) waiting for restock',
+                                          [product.restockRequests]),
+                                  ].join('\n')),
                                   trailing: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       IconButton(
                                         icon: Icon(Icons.edit_outlined,
                                             color: AppColors.primary),
-                                        tooltip: 'Edit product',
+                                        tooltip: tr('Edit product'),
                                         onPressed: () => context.push(
                                             RouteNames.sellerProductEditPath(
                                                 product.id)),
@@ -256,8 +337,8 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                                                 ? AppColors.error
                                                 : AppColors.success),
                                         tooltip: product.isActive
-                                            ? 'Deactivate'
-                                            : 'Reactivate',
+                                            ? tr('Deactivate')
+                                            : tr('Reactivate'),
                                         onPressed: () =>
                                             _confirmToggleActive(product),
                                       ),
@@ -275,6 +356,36 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
               ),
             )
           : const SellerOrdersPage(),
+    );
+  }
+
+  /// A one-line call to action above the product list; only shown when
+  /// there is something to do, so it costs no space otherwise.
+  Widget _alert(
+      {required IconData icon,
+      required Color color,
+      required String text,
+      String? action,
+      VoidCallback? onTap}) {
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(10)),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+              child: Text(text,
+                  style: TextStyle(
+                      fontSize: 12.5,
+                      color: color,
+                      fontWeight: FontWeight.w600))),
+          if (action != null) TextButton(onPressed: onTap, child: Text(action)),
+        ],
+      ),
     );
   }
 

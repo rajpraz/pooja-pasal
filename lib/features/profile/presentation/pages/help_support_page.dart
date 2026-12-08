@@ -1,39 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/constants/support_contact.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class HelpSupportPage extends StatelessWidget {
   const HelpSupportPage({super.key});
 
-  static const List<Map<String, String>> faqs = [
-    {
-      'q': 'How do I track my order?',
-      'a':
-          'Go to Profile > My Orders to see the live status and timeline of your order.',
-    },
-    {
-      'q': 'What payment methods are supported?',
-      'a': 'We support Khalti, eSewa, and Cash on Delivery.',
-    },
-    {
-      'q': 'Can I return a product?',
-      'a':
-          'Yes, most items can be returned within 3 days of delivery if unused and in original packaging.',
-    },
-    {
-      'q': 'How do I become a seller?',
-      'a':
-          'Log out and choose "Seller" on the login screen, then create a seller account.',
-    },
-  ];
+  static List<Map<String, String>> get faqs => [
+        {
+          'q': tr('How do I track my order?'),
+          'a': tr(
+              'Go to Profile > My Orders to see the live status and timeline of your order.'),
+        },
+        {
+          'q': tr('What payment methods are supported?'),
+          'a': tr('We support Khalti, eSewa, and Cash on Delivery.'),
+        },
+        {
+          'q': tr('Can I return a product?'),
+          'a': tr(
+              'Yes, most items can be returned within 3 days of delivery if unused and in original packaging.'),
+        },
+        {
+          'q': tr('How do I become a seller?'),
+          'a': tr(
+              'Log out and choose "Seller" on the login screen, then create a seller account.'),
+        },
+      ];
 
   /// Opens the dialer / mail app; says so when the device has none.
   Future<void> _open(BuildContext context, Uri uri) async {
     final opened = await launchUrl(uri).catchError((_) => false);
     if (!opened && context.mounted) {
-      showMessage(context, 'No app available to open ${uri.path}.');
+      showMessage(context, tr('No app available to open {0}.', [uri.path]));
     }
   }
 
@@ -41,12 +42,13 @@ class HelpSupportPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Help & Support')),
+      appBar: AppBar(title: Text(tr('Help & Support'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('Frequently Asked Questions',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(tr('Frequently Asked Questions'),
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           ...faqs.map((faq) => Theme(
                 data: Theme.of(context)
@@ -71,8 +73,9 @@ class HelpSupportPage extends StatelessWidget {
                 ),
               )),
           const SizedBox(height: 20),
-          const Text('Contact Us',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(tr('Contact Us'),
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           DecoratedBox(
             decoration: BoxDecoration(
@@ -84,7 +87,7 @@ class HelpSupportPage extends StatelessWidget {
               children: [
                 ListTile(
                   leading: Icon(Icons.phone_outlined, color: AppColors.accent),
-                  title: const Text('Call us'),
+                  title: Text(tr('Call us')),
                   subtitle: const Text(SupportContact.phoneLabel),
                   onTap: () => _open(
                       context, Uri(scheme: 'tel', path: SupportContact.phone)),
@@ -92,7 +95,7 @@ class HelpSupportPage extends StatelessWidget {
                 Divider(height: 1, color: AppColors.border),
                 ListTile(
                   leading: Icon(Icons.email_outlined, color: AppColors.accent),
-                  title: const Text('Email us'),
+                  title: Text(tr('Email us')),
                   subtitle: const Text(SupportContact.email),
                   onTap: () => _open(
                     context,

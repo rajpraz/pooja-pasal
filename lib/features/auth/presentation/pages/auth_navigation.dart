@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/auth/domain/repositories/auth_repository.dart';
 
@@ -10,7 +11,8 @@ Future<void> goAfterSignIn(BuildContext context, AuthRepository auth) async {
   final appUser = user == null ? null : await auth.getUserDoc(user.uid);
   if (!context.mounted) return;
   if (appUser == null) {
-    showMessage(context, 'Account profile not found. Please sign up again.');
+    showMessage(
+        context, tr('Account profile not found. Please sign up again.'));
     return;
   }
   switch (appUser.role) {

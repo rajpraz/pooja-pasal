@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/auth/presentation/widgets/auth_decor.dart';
@@ -23,7 +24,8 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
   final TextEditingController _phoneNumberController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
   bool _obsecure = true;
   bool _obsecure1 = true;
   bool _isSaving = false;
@@ -49,17 +51,17 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
         password.isEmpty ||
         confirmPassword.isEmpty ||
         (isSeller && shopName.isEmpty)) {
-      showMessage(context, 'Please fill all fields');
+      showMessage(context, tr('Please fill all fields'));
       return;
     }
 
     if (password != confirmPassword) {
-      showMessage(context, 'Passwords do not match');
+      showMessage(context, tr('Passwords do not match'));
       return;
     }
 
     if (password.length < 8) {
-      showMessage(context, 'Password must be at least 8 characters');
+      showMessage(context, tr('Password must be at least 8 characters'));
       return;
     }
 
@@ -81,13 +83,14 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
       showMessage(
           context,
           isSeller
-              ? 'Account created. Your seller application is waiting for admin approval.'
-              : 'Account created successfully');
+              ? tr(
+                  'Account created. Your seller application is waiting for admin approval.')
+              : tr('Account created successfully'));
       context.go(RouteNames.home);
     } on AuthException catch (e) {
       showMessage(context, e.message);
     } catch (e) {
-      showMessage(context, 'Something went wrong. Please try again.');
+      showMessage(context, tr('Something went wrong. Please try again.'));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -126,7 +129,9 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                         const DiyaLogo(size: 88),
                         const SizedBox(height: 14),
                         Text(
-                          isSeller ? 'Become a Seller' : 'Join Pooja Pasal',
+                          isSeller
+                              ? tr('Become a Seller')
+                              : tr('Join Pooja Pasal'),
                           style: TextStyle(
                             fontFamily: 'serif',
                             fontSize: 28,
@@ -138,8 +143,10 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                         const SizedBox(height: 6),
                         Text(
                           isSeller
-                              ? 'Apply to sell your pooja items. An admin reviews every new seller.'
-                              : 'Create an account for trusted puja essentials',
+                              ? tr(
+                                  'Apply to sell your pooja items. An admin reviews every new seller.')
+                              : tr(
+                                  'Create an account for trusted puja essentials'),
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 14, color: AppColors.text),
                         ),
@@ -149,13 +156,14 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text('Already have an account? ',
+                            Text(tr('Already have an account? '),
                                 style: TextStyle(color: AppColors.muted)),
                             GestureDetector(
                               onTap: _goToLogin,
-                              child: Text('Login',
+                              child: Text(tr('Login'),
                                   style: TextStyle(
-                                      color: AppColors.accent, fontWeight: FontWeight.w700)),
+                                      color: AppColors.accent,
+                                      fontWeight: FontWeight.w700)),
                             ),
                           ],
                         ),
@@ -183,50 +191,62 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AuthModeSwitch(loginActive: false, onLogin: _goToLogin, onSignUp: () {}),
+        AuthModeSwitch(
+            loginActive: false, onLogin: _goToLogin, onSignUp: () {}),
         const SizedBox(height: 20),
-        const AuthLabel('I WANT TO'),
+        AuthLabel(tr('I WANT TO')),
         const SizedBox(height: 8),
         SizedBox(
           width: double.infinity,
           child: SegmentedButton<String>(
-            segments: const [
+            segments: [
               ButtonSegment(
                   value: 'buyer',
-                  icon: Icon(Icons.shopping_bag_outlined),
-                  label: Text('Shop')),
+                  icon: const Icon(Icons.shopping_bag_outlined),
+                  label: Text(tr('Shop'))),
               ButtonSegment(
                   value: 'seller',
-                  icon: Icon(Icons.storefront_outlined),
-                  label: Text('Sell')),
+                  icon: const Icon(Icons.storefront_outlined),
+                  label: Text(tr('Sell'))),
             ],
             selected: {_role},
             onSelectionChanged: (v) => setState(() => _role = v.first),
           ),
         ),
         const SizedBox(height: 16),
-        _field('FULL NAME', _nameController, Icons.person_outline, 'Enter your full name',
+        _field(tr('FULL NAME'), _nameController, Icons.person_outline,
+            tr('Enter your full name'),
             hints: const [AutofillHints.name]),
         if (isSeller)
-          _field('SHOP NAME', _shopNameController, Icons.storefront_outlined,
-              'Name buyers will see on your products'),
-        _field('PHONE NUMBER', _phoneNumberController, Icons.phone_outlined, '98XXXXXXXX',
-            type: TextInputType.phone, hints: const [AutofillHints.telephoneNumber]),
-        _field('ADDRESS', _addressController, Icons.location_on_outlined, 'Enter your address'),
-        _field('EMAIL ADDRESS', _emailController, Icons.mail_outline, 'yourname@domain.com',
-            type: TextInputType.emailAddress, hints: const [AutofillHints.email]),
-        _field('PASSWORD', _passwordController, Icons.lock, 'At least 8 characters',
+          _field(
+              tr('SHOP NAME'),
+              _shopNameController,
+              Icons.storefront_outlined,
+              tr('Name buyers will see on your products')),
+        _field(tr('PHONE NUMBER'), _phoneNumberController, Icons.phone_outlined,
+            '98XXXXXXXX',
+            type: TextInputType.phone,
+            hints: const [AutofillHints.telephoneNumber]),
+        _field(tr('ADDRESS'), _addressController, Icons.location_on_outlined,
+            tr('Enter your address')),
+        _field(tr('EMAIL ADDRESS'), _emailController, Icons.mail_outline,
+            'yourname@domain.com',
+            type: TextInputType.emailAddress,
+            hints: const [AutofillHints.email]),
+        _field(tr('PASSWORD'), _passwordController, Icons.lock,
+            tr('At least 8 characters'),
             obscure: _obsecure,
             onToggle: () => setState(() => _obsecure = !_obsecure),
             hints: const [AutofillHints.newPassword]),
-        _field('CONFIRM PASSWORD', _confirmPasswordController, Icons.lock, 'Re-enter your password',
+        _field(tr('CONFIRM PASSWORD'), _confirmPasswordController, Icons.lock,
+            tr('Re-enter your password'),
             obscure: _obsecure1,
             onToggle: () => setState(() => _obsecure1 = !_obsecure1),
             hints: const [AutofillHints.newPassword],
             last: true),
         const SizedBox(height: 8),
         AuthButton(
-          label: 'Create Account',
+          label: tr('Create Account'),
           icon: Icons.check_circle_outline,
           loading: _isSaving,
           onTap: _signUp,
@@ -268,10 +288,12 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
               suffixIcon: onToggle == null
                   ? null
                   : IconButton(
-                      tooltip: obscure ? 'Show password' : 'Hide password',
+                      tooltip:
+                          obscure ? tr('Show password') : tr('Hide password'),
                       onPressed: onToggle,
-                      icon: Icon(
-                          obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                      icon: Icon(obscure
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined),
                     ),
             ),
           ),

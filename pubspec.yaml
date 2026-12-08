@@ -53,6 +53,9 @@ dependencies:
   flutter_local_notifications: ^22.3.2
   url_launcher: ^6.3.3
   google_sign_in: ^7.2.0
+  nepali_utils: ^4.0.0
+  flutter_localizations:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:

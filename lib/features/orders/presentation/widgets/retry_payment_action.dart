@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/payments/presentation/khalti_checkout.dart';
@@ -40,7 +41,7 @@ class _RetryPaymentButtonState extends ConsumerState<RetryPaymentButton> {
       final paid = await payWithKhalti(context, ref, widget.order.id);
       if (!mounted || !paid) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Payment confirmed!')));
+          .showSnackBar(SnackBar(content: Text(tr('Payment confirmed!'))));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -58,7 +59,7 @@ class _RetryPaymentButtonState extends ConsumerState<RetryPaymentButton> {
     setState(() => _busy = false);
     if (paid == true) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Payment confirmed!')));
+          .showSnackBar(SnackBar(content: Text(tr('Payment confirmed!'))));
     }
   }
 
@@ -78,7 +79,7 @@ class _RetryPaymentButtonState extends ConsumerState<RetryPaymentButton> {
                 height: 16,
                 child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.payment),
-        label: Text(_busy ? 'Confirming...' : 'Complete Payment'),
+        label: Text(_busy ? tr('Confirming...') : tr('Complete Payment')),
         style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent),
       ),
     );

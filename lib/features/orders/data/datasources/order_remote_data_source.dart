@@ -30,8 +30,9 @@ class OrderRemoteDataSource {
   Stream<List<PoojaOrder>> streamSellerOrders(String sellerId) => _api.watch(
         {ApiTopics.orders},
         () async {
-          if (sellerId == _currentUid())
+          if (sellerId == _currentUid()) {
             return _orders(await _api.get('/seller/orders'));
+          }
           return _orders(
               await _api.get('/admin/orders', query: {'sellerId': sellerId}));
         },
@@ -68,14 +69,23 @@ class OrderRemoteDataSource {
     required String paymentMethod,
     required String idempotencyKey,
     String? couponCode,
+    DateTime? neededBy,
+    String? buyerNote,
+    String fulfilment = 'delivery',
+    String? city,
   }) async {
     final data = await _api.post('/orders', {
       'items':
           items.map((e) => {'productId': e.productId, 'qty': e.qty}).toList(),
-      'shippingAddress': shippingAddress,
+      if (shippingAddress.isNotEmpty) 'shippingAddress': shippingAddress,
       'paymentMethod': paymentMethod,
+      'fulfilment': fulfilment,
+      if (city != null && city.isNotEmpty) 'city': city,
       'idempotencyKey': idempotencyKey,
       if (couponCode != null && couponCode.isNotEmpty) 'couponCode': couponCode,
+      if (neededBy != null) 'neededBy': formatPujaDate(neededBy),
+      if (buyerNote != null && buyerNote.trim().isNotEmpty)
+        'buyerNote': buyerNote.trim(),
     }) as Map<String, dynamic>;
     _api.notifyChanged(const [
       ApiTopics.orders,

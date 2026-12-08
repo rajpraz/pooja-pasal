@@ -100,4 +100,35 @@ class RouteNames {
   static String adminUserDetailPath(String uid) => '/admin/users/$uid';
 
   static const adminReviews = '/admin/reviews';
+
+  /// A shop's public storefront (profile, kits, products) by seller id.
+  static const shop = '/shops/:sellerId';
+  static String shopPath(String sellerId) => '/shops/$sellerId';
+
+  /// Ritual samagri checklists; detail lets the buyer untick what they
+  /// already have before adding the rest to the cart.
+  static const kits = '/kits';
+  static const kitDetail = '/kits/:kitId';
+  static String kitDetailPath(String kitId) => '/kits/$kitId';
+
+  static const sellerKits = '/seller/kits';
+  static const sellerKitNew = '/seller/kits/new';
+  static const sellerKitEdit = '/seller/kits/:kitId/edit';
+  static String sellerKitEditPath(String kitId) => '/seller/kits/$kitId/edit';
+  static const sellerShopProfile = '/seller/shop';
+
+  /// The shop's business tools and the admin's side of payouts.
+  static const calendar = '/calendar';
+  static const repeatOrders = '/repeat-orders';
+  static const newRepeatOrder = '/repeat-orders/new';
+  static const sellerReports = '/seller/reports';
+  static const adminCalendar = '/admin/calendar';
+
+  static const sellerCoupons = '/seller/coupons';
+  static const sellerCounterSales = '/seller/counter-sales';
+  static const sellerSettlement = '/seller/payouts';
+  static const adminSettlements = '/admin/settlements';
+  static const adminSettlement = '/admin/settlements/:sellerId';
+  static String adminSettlementPath(String sellerId) =>
+      '/admin/settlements/$sellerId';
 }

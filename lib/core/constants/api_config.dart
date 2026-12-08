@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Where the Laravel API (../pooja_pasal_backend) lives.
+/// Where the Laravel API (../pooja-pasal_backend) lives.
 ///
 /// Override at build time with
 /// `flutter run --dart-define=API_BASE_URL=https://shop.example.com/api`.

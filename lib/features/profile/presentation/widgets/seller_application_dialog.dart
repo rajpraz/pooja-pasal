@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/app_user.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -15,38 +16,38 @@ Future<void> showSellerApplicationDialog(
   var submitting = false;
 
   String? required(String? value) =>
-      (value ?? '').trim().isEmpty ? 'Required' : null;
+      (value ?? '').trim().isEmpty ? tr('Required') : null;
 
   await showDialog<void>(
     context: context,
     builder: (dialogContext) => StatefulBuilder(
       builder: (dialogContext, setState) => AlertDialog(
-        title: const Text('Become a seller'),
+        title: Text(tr('Become a seller')),
         content: Form(
           key: formKey,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                    'Tell us about your shop. An admin reviews every application.'),
+                Text(tr(
+                    'Tell us about your shop. An admin reviews every application.')),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: shopName,
-                  decoration: const InputDecoration(labelText: 'Shop name'),
+                  decoration: InputDecoration(labelText: tr('Shop name')),
                   validator: required,
                 ),
                 TextFormField(
                   controller: phone,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'Phone'),
+                  decoration: InputDecoration(labelText: tr('Phone')),
                   validator: required,
                 ),
                 TextFormField(
                   controller: reason,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                      labelText: 'What will you sell? (optional)'),
+                  decoration: InputDecoration(
+                      labelText: tr('What will you sell? (optional)')),
                 ),
               ],
             ),
@@ -55,7 +56,7 @@ Future<void> showSellerApplicationDialog(
         actions: [
           TextButton(
             onPressed: submitting ? null : () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           FilledButton(
             onPressed: submitting
@@ -71,9 +72,9 @@ Future<void> showSellerApplicationDialog(
                           );
                       if (!dialogContext.mounted) return;
                       Navigator.pop(dialogContext);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                          content: Text(
-                              "Application sent. We'll notify you once it's reviewed.")));
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(tr(
+                              "Application sent. We'll notify you once it's reviewed."))));
                     } catch (e) {
                       setState(() => submitting = false);
                       if (!context.mounted) return;
@@ -81,7 +82,7 @@ Future<void> showSellerApplicationDialog(
                           SnackBar(content: Text(friendlyErrorMessage(e))));
                     }
                   },
-            child: Text(submitting ? 'Sending…' : 'Apply'),
+            child: Text(submitting ? tr('Sending…') : tr('Apply')),
           ),
         ],
       ),

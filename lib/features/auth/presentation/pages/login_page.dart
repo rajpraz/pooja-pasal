@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/auth/presentation/pages/auth_navigation.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -62,7 +63,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       if (mounted) showMessage(context, e.message);
     } catch (e) {
       if (mounted) {
-        showMessage(context, 'Something went wrong. Please try again.');
+        showMessage(context, tr('Something went wrong. Please try again.'));
       }
     } finally {
       if (mounted) setState(() => _isloading = false);
@@ -84,7 +85,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final password = _passwordController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {
-      showMessage(context, 'Please enter your email and password');
+      showMessage(context, tr('Please enter your email and password'));
       return;
     }
 
@@ -101,14 +102,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       if (!mounted) return;
       if (appUser == null) {
         showMessage(
-            context, 'Account profile not found. Please sign up again.');
+            context, tr('Account profile not found. Please sign up again.'));
         return;
       }
       _routeAfterLogin(appUser.role);
     } on AuthException catch (e) {
       showMessage(context, e.message);
     } catch (e) {
-      showMessage(context, 'Something went wrong. Please try again.');
+      showMessage(context, tr('Something went wrong. Please try again.'));
     } finally {
       if (mounted) setState(() => _isloading = false);
     }
@@ -137,7 +138,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               const DiyaLogo(),
                               const SizedBox(height: 18),
                               Text(
-                                'Pooja Pasal',
+                                tr('Pooja Pasal'),
                                 style: TextStyle(
                                   fontFamily: 'serif',
                                   fontSize: 30,
@@ -151,7 +152,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Pure Puja Essentials Delivered to Your Doorstep',
+                                tr('Pure Puja Essentials Delivered to Your Doorstep'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                     fontSize: 14, color: AppColors.text),
@@ -183,7 +184,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             onSignUp: _signUp,
           ),
           const SizedBox(height: 20),
-          const AuthLabel('EMAIL ADDRESS'),
+          AuthLabel(tr('EMAIL ADDRESS')),
           const SizedBox(height: 8),
           TextFormField(
             controller: _emailController,
@@ -199,11 +200,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const AuthLabel('PASSWORD'),
+              AuthLabel(tr('PASSWORD')),
               GestureDetector(
                 onTap: _forgetPassword,
                 child: Text(
-                  'Forgot?',
+                  tr('Forgot?'),
                   style: TextStyle(
                       color: AppColors.accent,
                       fontSize: 12.5,
@@ -222,13 +223,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             decoration: InputDecoration(
               prefixIcon: Icon(Icons.lock, color: AppColors.accent),
               suffixIcon: IconButton(
-                tooltip: _obsecure ? 'Show password' : 'Hide password',
+                tooltip: _obsecure ? tr('Show password') : tr('Hide password'),
                 onPressed: () => setState(() => _obsecure = !_obsecure),
                 icon: Icon(_obsecure
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined),
               ),
-              hintText: 'Enter your password',
+              hintText: tr('Enter your password'),
             ),
           ),
           const SizedBox(height: 8),
@@ -251,14 +252,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text('Remember me',
+                  Text(tr('Remember me'),
                       style: TextStyle(fontSize: 13.5, color: AppColors.text)),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 12),
-          AuthButton(label: 'Enter Divine Store', onTap: _login),
+          AuthButton(label: tr('Enter Divine Store'), onTap: _login),
           const SizedBox(height: 20),
           Row(
             children: [
@@ -266,7 +267,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
-                  'OR CONTINUE WITH',
+                  tr('OR CONTINUE WITH'),
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
@@ -297,7 +298,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 child: _altButton(
                   icon: Icon(Icons.phone_android,
                       size: 18, color: AppColors.accent),
-                  label: 'OTP Login',
+                  label: tr('OTP Login'),
                   onTap: _otpLogin,
                 ),
               ),
@@ -352,12 +353,14 @@ class _TrustRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _tile(Icons.volunteer_activism_outlined, '100% Authentic',
-              'Puja Samagri'),
+          _tile(Icons.volunteer_activism_outlined, tr('100% Authentic'),
+              tr('Puja Samagri')),
           const SizedBox(width: 10),
-          _tile(Icons.local_shipping_outlined, 'Express', 'Temple Delivery'),
+          _tile(Icons.local_shipping_outlined, tr('Express'),
+              tr('Temple Delivery')),
           const SizedBox(width: 10),
-          _tile(Icons.shield_outlined, 'Sacred Quality', 'Purity Guaranteed'),
+          _tile(Icons.shield_outlined, tr('Sacred Quality'),
+              tr('Purity Guaranteed')),
         ],
       ),
     );

@@ -66,6 +66,10 @@ class OrderController extends AsyncNotifier<void> {
     required String paymentMethod,
     required String idempotencyKey,
     String? couponCode,
+    DateTime? neededBy,
+    String? buyerNote,
+    String fulfilment = 'delivery',
+    String? city,
   }) async {
     state = const AsyncLoading();
     try {
@@ -75,6 +79,10 @@ class OrderController extends AsyncNotifier<void> {
         paymentMethod: paymentMethod,
         idempotencyKey: idempotencyKey,
         couponCode: couponCode,
+        neededBy: neededBy,
+        buyerNote: buyerNote,
+        fulfilment: fulfilment,
+        city: city,
       );
       state = const AsyncData(null);
       return result;

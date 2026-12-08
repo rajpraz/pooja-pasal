@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
@@ -25,7 +26,7 @@ class WishlistPage extends ConsumerWidget {
           .remove(uid, productId);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Removed from wishlist')));
+          .showSnackBar(SnackBar(content: Text(tr('Removed from wishlist'))));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
@@ -39,15 +40,15 @@ class WishlistPage extends ConsumerWidget {
     if (uid == null) {
       return Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(title: const Text('Wishlist')),
+        appBar: AppBar(title: Text(tr('Wishlist'))),
         body: EmptyView(
           icon: Icons.favorite_border,
-          title: 'Sign in to save items',
+          title: tr('Sign in to save items'),
           subtitle:
-              'Your wishlist syncs across devices once you\'re signed in.',
+              tr('Your wishlist syncs across devices once you\'re signed in.'),
           action: ElevatedButton(
             onPressed: () => context.go('${RouteNames.login}?role=buyer'),
-            child: const Text('Sign In'),
+            child: Text(tr('Sign In')),
           ),
         ),
         bottomNavigationBar: const AppBottomNav(currentIndex: 3),
@@ -59,7 +60,7 @@ class WishlistPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Wishlist'),
+        title: Text(tr('Wishlist')),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16.0),
@@ -70,13 +71,13 @@ class WishlistPage extends ConsumerWidget {
       body: wishlistAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) =>
-            Center(child: Text('Could not load wishlist: $err')),
+            Center(child: Text(tr('Could not load wishlist: {0}', [err]))),
         data: (items) {
           if (items.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.favorite_border,
-              title: 'No favorites yet',
-              subtitle: 'Tap the heart icon on any item to save it here.',
+              title: tr('No favorites yet'),
+              subtitle: tr('Tap the heart icon on any item to save it here.'),
             );
           }
           return Padding(
@@ -84,7 +85,7 @@ class WishlistPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Favorites',
+                Text(tr('Favorites'),
                     style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -146,9 +147,11 @@ class _WishlistTile extends ConsumerWidget {
       ),
       child: productAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, st) => _unavailableTile('Could not load this item'),
+        error: (err, st) => _unavailableTile(tr('Could not load this item')),
         data: (product) {
-          if (product == null) return _unavailableTile('No longer available');
+          if (product == null) {
+            return _unavailableTile(tr('No longer available'));
+          }
           return _productTile(context, product);
         },
       ),
@@ -177,8 +180,7 @@ class _WishlistTile extends ConsumerWidget {
         const SizedBox(height: 6),
         SizedBox(
           width: double.infinity,
-          child:
-              OutlinedButton(onPressed: onRemove, child: const Text('Remove')),
+          child: OutlinedButton(onPressed: onRemove, child: Text(tr('Remove'))),
         ),
       ],
     );
@@ -214,8 +216,8 @@ class _WishlistTile extends ConsumerWidget {
                       decoration: BoxDecoration(
                           color: AppColors.error,
                           borderRadius: BorderRadius.circular(6)),
-                      child: const Text('Out of stock',
-                          style: TextStyle(
+                      child: Text(tr('Out of stock'),
+                          style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10,
                               fontWeight: FontWeight.w600)),
@@ -229,7 +231,7 @@ class _WishlistTile extends ConsumerWidget {
                     height: 44,
                     child: IconButton(
                       onPressed: onRemove,
-                      tooltip: 'Remove from wishlist',
+                      tooltip: tr('Remove from wishlist'),
                       padding: EdgeInsets.zero,
                       style: IconButton.styleFrom(
                           backgroundColor: AppColors.surface,
@@ -248,7 +250,7 @@ class _WishlistTile extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
-          Text('Rs.${product.price.toStringAsFixed(0)}',
+          Text(tr('Rs.{0}', [product.price.toStringAsFixed(0)]),
               style: TextStyle(
                   color: AppColors.primary, fontWeight: FontWeight.w600)),
         ],

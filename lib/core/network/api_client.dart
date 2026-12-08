@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:pooja_pasal/core/constants/api_config.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/token_store.dart';
 
 /// Resource topics used to tell live [ApiClient.watch] streams their data
@@ -22,6 +23,14 @@ abstract final class ApiTopics {
   static const String orders = 'orders';
   static const String users = 'users';
   static const String sellerApplications = 'sellerApplications';
+  static const String kits = 'kits';
+  static const String stockAlerts = 'stockAlerts';
+  static const String shops = 'shops';
+  static const String sellerCoupons = 'sellerCoupons';
+  static const String counterSales = 'counterSales';
+  static const String settlements = 'settlements';
+  static const String calendar = 'calendar';
+  static const String repeatOrders = 'repeatOrders';
 }
 
 /// The one place the app talks HTTP to the Laravel API. Feature data
@@ -75,6 +84,8 @@ class ApiClient {
     final token = await _tokenStore.read();
     return {
       'Accept': 'application/json',
+      // Error messages come back in the app's language.
+      'Accept-Language': L10n.nepali ? 'ne' : 'en',
       if (json) 'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Bearer $token',
     };
@@ -118,14 +129,14 @@ class ApiClient {
     try {
       response = await http.Response.fromStream(await send());
     } on TimeoutException {
-      throw const AppFunctionException('deadline-exceeded',
-          'The request timed out. Please check your connection and try again.');
+      throw AppFunctionException('deadline-exceeded',
+          tr('The request timed out. Please check your connection and try again.'));
     } on SocketException {
-      throw const AppFunctionException('unavailable',
-          'Could not connect. Please check your internet connection and try again.');
+      throw AppFunctionException('unavailable',
+          tr('Could not connect. Please check your internet connection and try again.'));
     } on http.ClientException {
-      throw const AppFunctionException('unavailable',
-          'Could not connect. Please check your internet connection and try again.');
+      throw AppFunctionException('unavailable',
+          tr('Could not connect. Please check your internet connection and try again.'));
     }
     return _decode(response);
   }
@@ -170,11 +181,13 @@ class ApiClient {
       final requestId = ++latestRequest;
       try {
         final value = await fetch();
-        if (!controller.isClosed && requestId == latestRequest)
+        if (!controller.isClosed && requestId == latestRequest) {
           controller.add(value);
+        }
       } catch (e, st) {
-        if (!controller.isClosed && requestId == latestRequest)
+        if (!controller.isClosed && requestId == latestRequest) {
           controller.addError(e, st);
+        }
       }
     }
 
@@ -184,8 +197,9 @@ class ApiClient {
         changeSub = _changes.stream
             .where(topics.contains)
             .listen((_) => unawaited(load()));
-        if (pollEvery != null)
+        if (pollEvery != null) {
           timer = Timer.periodic(pollEvery, (_) => unawaited(load()));
+        }
       },
       // The listener is gone for good (single-subscription stream): stop
       // polling and release the controller.
@@ -228,8 +242,8 @@ AppFunctionException apiErrorFrom(int statusCode, dynamic payload) {
       };
   if (message == null || message.isEmpty || statusCode >= 500) {
     message = statusCode >= 500
-        ? 'Something went wrong. Please try again.'
-        : 'This request could not be completed.';
+        ? tr('Something went wrong. Please try again.')
+        : tr('This request could not be completed.');
   }
   return AppFunctionException(code, message);
 }

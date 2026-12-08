@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/categories/domain/entities/category.dart';
@@ -26,8 +27,8 @@ class AdminCategoriesPage extends ConsumerWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(category.isActive
-              ? '${category.name} deactivated.'
-              : '${category.name} activated.')));
+              ? tr('{0} deactivated.', [category.name])
+              : tr('{0} activated.', [category.name]))));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
@@ -49,7 +50,7 @@ class AdminCategoriesPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Categories')),
+      appBar: AppBar(title: Text(tr('Categories'))),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openForm(context, ref),
         child: const Icon(Icons.add),
@@ -57,13 +58,13 @@ class AdminCategoriesPage extends ConsumerWidget {
       body: categoriesAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) =>
-            Center(child: Text('Could not load categories: $err')),
+            Center(child: Text(tr('Could not load categories: {0}', [err]))),
         data: (categories) {
           if (categories.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.category_outlined,
-              title: 'No categories yet',
-              subtitle: 'Tap + to create the first one.',
+              title: tr('No categories yet'),
+              subtitle: tr('Tap + to create the first one.'),
             );
           }
           return ListView.builder(
@@ -102,15 +103,15 @@ class AdminCategoriesPage extends ConsumerWidget {
                     title: Text(category.name,
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(category.isActive
-                        ? 'Active • sort ${category.sortOrder}'
-                        : 'Inactive • sort ${category.sortOrder}'),
+                        ? tr('Active • sort {0}', [category.sortOrder])
+                        : tr('Inactive • sort {0}', [category.sortOrder])),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
                           icon: Icon(Icons.edit_outlined,
                               color: AppColors.primary),
-                          tooltip: 'Edit',
+                          tooltip: tr('Edit'),
                           onPressed: () =>
                               _openForm(context, ref, existing: category),
                         ),
@@ -122,8 +123,9 @@ class AdminCategoriesPage extends ConsumerWidget {
                               color: category.isActive
                                   ? AppColors.error
                                   : AppColors.success),
-                          tooltip:
-                              category.isActive ? 'Deactivate' : 'Activate',
+                          tooltip: category.isActive
+                              ? tr('Deactivate')
+                              : tr('Activate'),
                           onPressed: () =>
                               _toggleActive(context, ref, category),
                         ),
@@ -188,7 +190,7 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Category name is required.')));
+          SnackBar(content: Text(tr('Category name is required.'))));
       return;
     }
     final sortOrder = int.tryParse(_sortOrderController.text.trim()) ?? 0;
@@ -245,7 +247,7 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_isEditing ? 'Edit Category' : 'New Category',
+            Text(_isEditing ? tr('Edit Category') : tr('New Category'),
                 style:
                     const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
@@ -278,18 +280,18 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
             const SizedBox(height: 16),
             TextField(
               controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Category name'),
+              decoration: InputDecoration(labelText: tr('Category name')),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _sortOrderController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Sort order'),
+              decoration: InputDecoration(labelText: tr('Sort order')),
             ),
             const SizedBox(height: 4),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Active'),
+              title: Text(tr('Active')),
               value: _isActive,
               onChanged: (value) => setState(() => _isActive = value),
             ),
@@ -303,7 +305,9 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(_isEditing ? 'Save Changes' : 'Create Category'),
+                    : Text(_isEditing
+                        ? tr('Save Changes')
+                        : tr('Create Category')),
               ),
             ),
             const SizedBox(height: 16),

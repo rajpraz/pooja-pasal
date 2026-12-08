@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 
@@ -20,7 +21,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   Future<void> _sendResetLink() async {
     final email = _emailController.text.trim();
     if (email.isEmpty) {
-      showMessage(context, 'Please enter your email');
+      showMessage(context, tr('Please enter your email'));
       return;
     }
 
@@ -46,7 +47,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Reset Password')),
+      appBar: AppBar(title: Text(tr('Reset Password'))),
       body: Padding(
         padding: const EdgeInsets.all(24.0),
         child: _sent
@@ -56,13 +57,13 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                   Icon(Icons.mark_email_read_outlined,
                       size: 64, color: AppColors.success),
                   const SizedBox(height: 16),
-                  const Text('Check your email',
-                      style:
-                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  Text(tr('Check your email'),
+                      style: const TextStyle(
+                          fontSize: 20, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   Text(
-                      'If an account exists for ${_emailController.text.trim()}, '
-                      'we\'ve sent password reset instructions.',
+                      tr('If an account exists for {0}, we\'ve sent password reset instructions.',
+                          [_emailController.text.trim()]),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AppColors.muted)),
                   const SizedBox(height: 24),
@@ -70,7 +71,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                     width: double.infinity,
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Back to Login'),
+                      child: Text(tr('Back to Login')),
                     ),
                   ),
                 ],
@@ -79,22 +80,22 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('Forgot your password?',
+                  Text(tr('Forgot your password?'),
                       style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                           color: AppColors.primary)),
                   const SizedBox(height: 8),
                   Text(
-                      'Enter your email and we\'ll send you instructions to reset it.',
+                      tr('Enter your email and we\'ll send you instructions to reset it.'),
                       style: TextStyle(color: AppColors.muted)),
                   const SizedBox(height: 28),
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.email_outlined),
-                      labelText: 'Email',
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.email_outlined),
+                      labelText: tr('Email'),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -110,7 +111,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                               child: CircularProgressIndicator(
                                   color: Colors.white, strokeWidth: 2),
                             )
-                          : const Text('Send Reset Link'),
+                          : Text(tr('Send Reset Link')),
                     ),
                   ),
                 ],

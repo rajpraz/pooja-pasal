@@ -56,7 +56,8 @@ class _FakeAuthRepository implements AuthRepository {
   Future<void> sendOtp(String phone) async {}
 
   @override
-  Future<void> verifyOtp(String phone, String code, {bool rememberMe = true}) async {}
+  Future<void> verifyOtp(String phone, String code,
+      {bool rememberMe = true}) async {}
 
   @override
   Future<void> sendPasswordResetEmail(String email) async {}

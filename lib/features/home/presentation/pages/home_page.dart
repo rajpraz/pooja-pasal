@@ -3,10 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/strings.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/calendar/calendar_page.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
+import 'package:pooja_pasal/features/kits/presentation/kit_providers.dart';
+import 'package:pooja_pasal/features/kits/presentation/widgets/kit_card.dart';
 import 'package:pooja_pasal/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/pages/festival_collection_page.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
@@ -33,7 +38,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     'Prasad',
     'Brass Items',
   ];
-  static const _moreLabel = 'More';
+  static String get _moreLabel => tr('More');
 
   /// Festival collections and their colours, in display order.
   static final _festivals = FestivalCollectionPage.colors.entries.toList();
@@ -70,7 +75,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      user?.email ?? 'Welcome',
+                      user?.email ?? tr('Welcome'),
                       style: const TextStyle(
                           color: Colors.white, fontWeight: FontWeight.w600),
                       overflow: TextOverflow.ellipsis,
@@ -80,21 +85,21 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
             ),
             const SizedBox(height: 8),
-            tile(Icons.person_outline, 'Profile',
+            tile(Icons.person_outline, tr('Profile'),
                 () => context.push(RouteNames.profile)),
-            tile(Icons.grid_view_outlined, 'Categories',
+            tile(Icons.grid_view_outlined, tr('Categories'),
                 () => context.push(RouteNames.categories)),
-            tile(Icons.favorite_border, 'Wishlist',
+            tile(Icons.favorite_border, tr('Wishlist'),
                 () => context.push(RouteNames.wishlist)),
-            tile(Icons.receipt_long_outlined, 'Order History',
+            tile(Icons.receipt_long_outlined, tr('Order History'),
                 () => context.push(RouteNames.orders)),
-            tile(Icons.location_on_outlined, 'Addresses',
+            tile(Icons.location_on_outlined, tr('Addresses'),
                 () => context.push(RouteNames.addresses)),
-            tile(Icons.help_outline, 'Help & Support',
+            tile(Icons.help_outline, tr('Help & Support'),
                 () => context.push(RouteNames.helpSupport)),
             const Spacer(),
             const Divider(height: 1),
-            tile(Icons.logout, 'Log out', () async {
+            tile(Icons.logout, tr('Log out'), () async {
               await ref.read(signOutActionProvider)();
               if (!context.mounted) return;
               context.go(RouteNames.login);
@@ -109,6 +114,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
     final featuredAsync = ref.watch(homeFeaturedProductsProvider);
+    final kits = ref.watch(kitsProvider).value ?? const [];
     final cartAsync = uid == null ? null : ref.watch(cartProvider(uid));
     final cartCount = cartAsync?.value?.length ?? 0;
     final notificationsAsync =
@@ -132,20 +138,20 @@ class _HomePageState extends ConsumerState<HomePage> {
                     Builder(
                       builder: (context) => _RoundIconButton(
                         icon: Icons.menu,
-                        tooltip: 'Menu',
+                        tooltip: tr('Menu'),
                         onTap: () => Scaffold.of(context).openDrawer(),
                       ),
                     ),
                     const Spacer(),
                     Column(
                       children: [
-                        Text('Namaste \u{1F64F}',
+                        Text(tr('Namaste \u{1F64F}'),
                             style: TextStyle(
                                 fontSize: 11,
                                 letterSpacing: 1,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.accent)),
-                        Text('Pooja Pasal',
+                        Text(tr('Pooja Pasal'),
                             style: TextStyle(
                                 fontFamily: 'serif',
                                 fontSize: 22,
@@ -156,7 +162,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     const Spacer(),
                     _RoundIconButton(
                       icon: Icons.notifications_none,
-                      tooltip: 'Notifications',
+                      tooltip: tr('Notifications'),
                       badge: unreadCount,
                       onTap: () => context.push(RouteNames.notifications),
                     ),
@@ -174,12 +180,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                         Icon(Icons.location_on_outlined,
                             size: 18, color: AppColors.accent),
                         const SizedBox(width: 4),
-                        Text('Deliver to',
+                        Text(tr('Deliver to'),
                             style: TextStyle(
                                 fontSize: 12, color: AppColors.muted)),
                         const SizedBox(width: 6),
-                        const Text('Kathmandu, Nepal',
-                            style: TextStyle(
+                        Text(tr('Kathmandu, Nepal'),
+                            style: const TextStyle(
                                 fontSize: 13, fontWeight: FontWeight.w600)),
                         const Icon(Icons.keyboard_arrow_down, size: 18),
                       ],
@@ -211,7 +217,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         Icon(Icons.search, color: AppColors.accent),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text('Search for pooja items, brands...',
+                          child: Text(tr('Search for pooja items, brands...'),
                               style: TextStyle(color: AppColors.muted)),
                         ),
                         Container(
@@ -240,7 +246,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                       padding: const EdgeInsets.all(20),
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [AppColors.brandDeep, AppColors.brand, AppColors.saffron],
+                          colors: [
+                            AppColors.brandDeep,
+                            AppColors.brand,
+                            AppColors.saffron
+                          ],
                           stops: [0, 0.55, 1],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -271,23 +281,23 @@ class _HomePageState extends ConsumerState<HomePage> {
                                         color: Colors.white24,
                                         borderRadius: BorderRadius.circular(20),
                                       ),
-                                      child: const Text('LIMITED TIME',
-                                          style: TextStyle(
+                                      child: Text(tr('LIMITED TIME'),
+                                          style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 10,
                                               letterSpacing: 1,
                                               fontWeight: FontWeight.w700)),
                                     ),
                                     const SizedBox(height: 10),
-                                    const Text('Dashain\nSpecial Offer',
-                                        style: TextStyle(
+                                    Text(tr('Dashain\nSpecial Offer'),
+                                        style: const TextStyle(
                                             color: Colors.white,
                                             fontSize: 22,
                                             height: 1.15,
                                             fontWeight: FontWeight.w800)),
                                     const SizedBox(height: 6),
-                                    const Text('Up to 20% OFF',
-                                        style: TextStyle(
+                                    Text(tr('Up to 20% OFF'),
+                                        style: const TextStyle(
                                             color: Colors.white70,
                                             fontSize: 13)),
                                     const SizedBox(height: 14),
@@ -298,16 +308,16 @@ class _HomePageState extends ConsumerState<HomePage> {
                                           color: Colors.white,
                                           borderRadius:
                                               BorderRadius.circular(20)),
-                                      child: const Row(
+                                      child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Text('Shop Now',
-                                              style: TextStyle(
+                                          Text(tr('Shop Now'),
+                                              style: const TextStyle(
                                                   color: AppColors.brand,
                                                   fontWeight: FontWeight.w700,
                                                   fontSize: 12.5)),
-                                          SizedBox(width: 4),
-                                          Icon(Icons.arrow_forward,
+                                          const SizedBox(width: 4),
+                                          const Icon(Icons.arrow_forward,
                                               size: 14, color: AppColors.brand),
                                         ],
                                       ),
@@ -328,7 +338,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
                 // Categories grid
                 _SectionHeader(
-                  title: 'Categories',
+                  title: tr('Categories'),
                   onViewAll: () => context.push(RouteNames.categories),
                 ),
                 const SizedBox(height: 12),
@@ -357,7 +367,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                               category: name,
                               icon: isMore ? Icons.grid_view_outlined : null),
                           const SizedBox(height: 6),
-                          Text(name,
+                          Text(tr(name),
                               textAlign: TextAlign.center,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -372,9 +382,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
                 const SizedBox(height: 22),
 
+                const FestivalBanner(),
+
                 // Festival collections
                 _SectionHeader(
-                  title: 'Festival Collections',
+                  title: S.of(context).festivalCollections,
                   onViewAll: () => context.push(RouteNames.festivals),
                 ),
                 const SizedBox(height: 12),
@@ -424,7 +436,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                 left: 8,
                                 right: 8,
                                 child: Text(
-                                  '$festival\nCollection',
+                                  tr('{0}\nCollection', [tr(festival)]),
                                   style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 11,
@@ -440,10 +452,25 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
                 const SizedBox(height: 22),
 
+                // Ritual checklists; hidden until some shop has a kit.
+                if (kits.isNotEmpty) ...[
+                  _SectionHeader(
+                    title: S.of(context).poojaKits,
+                    onViewAll: () => context.push(RouteNames.kits),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2, bottom: 12),
+                    child: Text(S.of(context).poojaKitsSubtitle,
+                        style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  ),
+                  KitRow(kits: kits),
+                  const SizedBox(height: 22),
+                ],
+
                 // Featured products (bounded first page; full paginated
                 // browse lives at /products via "View All").
                 _SectionHeader(
-                  title: 'Featured Products',
+                  title: S.of(context).featuredProducts,
                   onViewAll: () => context.push(RouteNames.products),
                 ),
                 const SizedBox(height: 12),
@@ -455,7 +482,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   error: (err, st) => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Center(
-                        child: Text('Could not load products: $err',
+                        child: Text(tr('Could not load products: {0}', [err]),
                             style: TextStyle(color: AppColors.muted))),
                   ),
                   data: (page) {
@@ -463,7 +490,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Center(
-                            child: Text('No products yet. Check back soon!',
+                            child: Text(tr('No products yet. Check back soon!'),
                                 style: TextStyle(color: AppColors.muted))),
                       );
                     }
@@ -529,7 +556,7 @@ class _SectionHeader extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
             child: Row(
               children: [
-                Text('View All',
+                Text(S.of(context).viewAll,
                     style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -596,7 +623,8 @@ class _Ring extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 1.5),
+        border:
+            Border.all(color: Colors.white.withValues(alpha: 0.18), width: 1.5),
       ),
     );
   }

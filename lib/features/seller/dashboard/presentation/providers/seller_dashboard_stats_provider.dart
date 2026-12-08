@@ -36,9 +36,10 @@ final sellerDashboardStatsProvider =
 
   var todaySales = 0.0;
   var totalSales = 0.0;
-  var pending = 0, confirmed = 0, shipped = 0, delivered = 0;
+  var pending = 0, confirmed = 0, shipped = 0, delivered = 0, dueSoon = 0;
 
   for (final order in orders) {
+    if (order.urgencyOn(today).needsAttention) dueSoon++;
     switch (order.status) {
       case 'pending':
         pending++;
@@ -60,7 +61,9 @@ final sellerDashboardStatsProvider =
       continue;
     }
     if (order.paymentStatus == 'refunded' ||
-        order.paymentStatus == 'partially_refunded') continue;
+        order.paymentStatus == 'partially_refunded') {
+      continue;
+    }
     final isOnlinePayment =
         order.paymentMethod == 'khalti' || order.paymentMethod == 'esewa';
     if (isOnlinePayment && order.paymentStatus != 'paid') continue;
@@ -88,5 +91,7 @@ final sellerDashboardStatsProvider =
     deliveredOrders: delivered,
     todaySales: todaySales,
     totalSales: totalSales,
+    dueSoonOrders: dueSoon,
+    restockRequests: products.fold(0, (sum, p) => sum + p.restockRequests),
   ));
 });

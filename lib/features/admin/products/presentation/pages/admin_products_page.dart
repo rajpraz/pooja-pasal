@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/admin/products/presentation/providers/admin_product_filter_provider.dart';
@@ -31,10 +32,10 @@ class AdminProductsPage extends ConsumerWidget {
   }
 
   String _label(AdminProductFilter f) => switch (f) {
-        AdminProductFilter.all => 'All',
-        AdminProductFilter.active => 'Active',
-        AdminProductFilter.inactive => 'Inactive',
-        AdminProductFilter.lowStock => 'Low stock',
+        AdminProductFilter.all => tr('All'),
+        AdminProductFilter.active => tr('Active'),
+        AdminProductFilter.inactive => tr('Inactive'),
+        AdminProductFilter.lowStock => tr('Low stock'),
       };
 
   Future<void> _toggleActive(
@@ -43,17 +44,19 @@ class AdminProductsPage extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(activating ? 'Reactivate product?' : 'Deactivate product?'),
+        title: Text(
+            activating ? tr('Reactivate product?') : tr('Deactivate product?')),
         content: Text(activating
-            ? '"${product.name}" will be visible to buyers again.'
-            : '"${product.name}" will be hidden from buyers immediately.'),
+            ? tr('"{0}" will be visible to buyers again.', [product.name])
+            : tr('"{0}" will be hidden from buyers immediately.',
+                [product.name])),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel')),
+              child: Text(tr('Cancel'))),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(activating ? 'Reactivate' : 'Deactivate',
+            child: Text(activating ? tr('Reactivate') : tr('Deactivate'),
                 style: TextStyle(
                     color: activating ? AppColors.success : AppColors.error)),
           ),
@@ -69,8 +72,9 @@ class AdminProductsPage extends ConsumerWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(
-                activating ? 'Product reactivated.' : 'Product deactivated.')),
+            content: Text(activating
+                ? tr('Product reactivated.')
+                : tr('Product deactivated.'))),
       );
     } catch (e) {
       if (!context.mounted) return;
@@ -94,16 +98,20 @@ class AdminProductsPage extends ConsumerWidget {
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
             Text(
-                'Rs.${product.price.toStringAsFixed(0)} • Stock: ${product.stock} • ${product.category}',
+                tr('Rs.{0} • Stock: {1} • {2}', [
+                  product.price.toStringAsFixed(0),
+                  product.stock,
+                  product.category
+                ]),
                 style: TextStyle(color: AppColors.muted)),
             if (product.sellerName.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text('Sold by ${product.sellerName}',
+              Text(tr('Sold by {0}', [product.sellerName]),
                   style: TextStyle(color: AppColors.muted)),
             ],
             const SizedBox(height: 10),
             Text(product.description.isEmpty
-                ? 'No description.'
+                ? tr('No description.')
                 : product.description),
             const SizedBox(height: 16),
             SizedBox(
@@ -116,7 +124,8 @@ class AdminProductsPage extends ConsumerWidget {
                 style: OutlinedButton.styleFrom(
                     foregroundColor:
                         product.isActive ? AppColors.error : AppColors.success),
-                child: Text(product.isActive ? 'Deactivate' : 'Reactivate'),
+                child: Text(
+                    product.isActive ? tr('Deactivate') : tr('Reactivate')),
               ),
             ),
           ],
@@ -132,11 +141,11 @@ class AdminProductsPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Products')),
+      appBar: AppBar(title: Text(tr('Products'))),
       body: productsAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) =>
-            Center(child: Text('Could not load products: $err')),
+            Center(child: Text(tr('Could not load products: {0}', [err]))),
         data: (allProducts) {
           final filtered =
               allProducts.where((p) => _matches(p, filter)).toList();
@@ -174,8 +183,9 @@ class AdminProductsPage extends ConsumerWidget {
                 child: filtered.isEmpty
                     ? EmptyView(
                         icon: Icons.inventory_2_outlined,
-                        title: 'No ${_label(filter).toLowerCase()} products',
-                        subtitle: 'Try a different filter.',
+                        title: tr(
+                            'No {0} products', [_label(filter).toLowerCase()]),
+                        subtitle: tr('Try a different filter.'),
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.all(16),
@@ -199,8 +209,15 @@ class AdminProductsPage extends ConsumerWidget {
                               title: Text(product.name,
                                   style: const TextStyle(
                                       fontWeight: FontWeight.w600)),
-                              subtitle: Text(
-                                  'Rs.${product.price.toStringAsFixed(0)} • Stock: ${product.stock}${product.isOutOfStock ? " (out)" : product.isLowStock ? " (low)" : ""}'),
+                              subtitle: Text(tr('Rs.{0} • Stock: {1}{2}', [
+                                product.price.toStringAsFixed(0),
+                                product.stock,
+                                product.isOutOfStock
+                                    ? ' (out)'
+                                    : product.isLowStock
+                                        ? ' (low)'
+                                        : ''
+                              ])),
                               trailing: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 3),
@@ -212,7 +229,9 @@ class AdminProductsPage extends ConsumerWidget {
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
-                                    product.isActive ? 'ACTIVE' : 'INACTIVE',
+                                    product.isActive
+                                        ? tr('ACTIVE')
+                                        : tr('INACTIVE'),
                                     style: TextStyle(
                                         color: product.isActive
                                             ? AppColors.success

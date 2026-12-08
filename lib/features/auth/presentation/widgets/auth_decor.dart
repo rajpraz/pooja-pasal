@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 
 /// Shared look of the login and sign-up screens: mandala backdrop, diya
 /// medallion, floating white card, Login / Create Account switch.
@@ -13,7 +14,8 @@ class AuthBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Positioned.fill(
-      child: IgnorePointer(child: CustomPaint(painter: _BackdropPainter(AppColors.accent))),
+      child: IgnorePointer(
+          child: CustomPaint(painter: _BackdropPainter(AppColors.accent))),
     );
   }
 }
@@ -32,7 +34,8 @@ class AuthEntrance extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (context, t, child) => Opacity(
         opacity: t,
-        child: Transform.translate(offset: Offset(0, 24 * (1 - t)), child: child),
+        child:
+            Transform.translate(offset: Offset(0, 24 * (1 - t)), child: child),
       ),
       child: child,
     );
@@ -52,7 +55,8 @@ class DiyaLogo extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const RadialGradient(colors: [Color(0xFF6B2E12), Color(0xFF2A0E06)]),
+        gradient: const RadialGradient(
+            colors: [Color(0xFF6B2E12), Color(0xFF2A0E06)]),
         border: Border.all(color: const Color(0xFFFFB300), width: 3),
         boxShadow: [
           BoxShadow(
@@ -139,7 +143,8 @@ class AuthButton extends StatelessWidget {
       height: 56,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(colors: [AppColors.accent, const Color(0xFFFFA000)]),
+        gradient:
+            LinearGradient(colors: [AppColors.accent, const Color(0xFFFFA000)]),
         boxShadow: [
           BoxShadow(
             color: AppColors.accent.withValues(alpha: 0.35),
@@ -158,14 +163,17 @@ class AuthButton extends StatelessWidget {
                 ? const SizedBox(
                     width: 22,
                     height: 22,
-                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.4),
+                    child: CircularProgressIndicator(
+                        color: Colors.white, strokeWidth: 2.4),
                   )
                 : Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(label,
                           style: const TextStyle(
-                              fontSize: 16.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white)),
                       const SizedBox(width: 8),
                       Icon(icon, size: 19, color: Colors.white),
                     ],
@@ -203,11 +211,12 @@ class AuthModeSwitch extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: _tab(Icons.login, 'Login', loginActive, loginActive ? null : onLogin),
+            child: _tab(Icons.login, tr('Login'), loginActive,
+                loginActive ? null : onLogin),
           ),
           Expanded(
-            child: _tab(Icons.person_add_alt_1, 'Create Account', !loginActive,
-                loginActive ? onSignUp : null),
+            child: _tab(Icons.person_add_alt_1, tr('Create Account'),
+                !loginActive, loginActive ? onSignUp : null),
           ),
         ],
       ),
@@ -226,7 +235,8 @@ class AuthModeSwitch extends StatelessWidget {
           decoration: active
               ? BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  gradient: LinearGradient(colors: [AppColors.accentDark, AppColors.accent]),
+                  gradient: LinearGradient(
+                      colors: [AppColors.accentDark, AppColors.accent]),
                   boxShadow: [
                     BoxShadow(
                       color: AppColors.accent.withValues(alpha: 0.35),
@@ -244,7 +254,8 @@ class AuthModeSwitch extends StatelessWidget {
               Flexible(
                 child: Text(label,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontWeight: FontWeight.w700, color: color)),
+                    style:
+                        TextStyle(fontWeight: FontWeight.w700, color: color)),
               ),
             ],
           ),
@@ -270,10 +281,11 @@ class _BackdropPainter extends CustomPainter {
     const segments = 72;
     for (var i = 0; i < segments; i++) {
       final a = i * 2 * math.pi / segments;
-      canvas.drawArc(
-          Rect.fromCircle(center: center, radius: radius), a, math.pi / segments * 0.8, false, dash);
+      canvas.drawArc(Rect.fromCircle(center: center, radius: radius), a,
+          math.pi / segments * 0.8, false, dash);
     }
-    canvas.drawCircle(center, radius * 0.72, dash..color = color.withValues(alpha: 0.08));
+    canvas.drawCircle(
+        center, radius * 0.72, dash..color = color.withValues(alpha: 0.08));
 
     // Four-point stars.
     final fill = Paint()..color = color.withValues(alpha: 0.07);

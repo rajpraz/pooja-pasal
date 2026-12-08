@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/notifications/domain/entities/app_notification.dart';
 import 'package:pooja_pasal/features/notifications/presentation/providers/notification_providers.dart';
@@ -77,10 +78,10 @@ class NotificationsPage extends ConsumerWidget {
   String _timeAgo(DateTime? time) {
     if (time == null) return '';
     final diff = DateTime.now().difference(time);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return tr('Just now');
+    if (diff.inMinutes < 60) return tr('{0}m ago', [diff.inMinutes]);
+    if (diff.inHours < 24) return tr('{0}h ago', [diff.inHours]);
+    return tr('{0}d ago', [diff.inDays]);
   }
 
   void _onTap(
@@ -99,13 +100,14 @@ class NotificationsPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Notifications')),
+      appBar: AppBar(title: Text(tr('Notifications'))),
       body: uid == null
-          ? const Center(child: Text('Please log in to view notifications'))
+          ? Center(child: Text(tr('Please log in to view notifications')))
           : ref.watch(notificationsProvider(uid)).when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (err, st) =>
-                    Center(child: Text('Could not load notifications: $err')),
+                error: (err, st) => Center(
+                    child:
+                        Text(tr('Could not load notifications: {0}', [err]))),
                 data: (notifications) {
                   if (notifications.isEmpty) {
                     return Center(
@@ -115,11 +117,12 @@ class NotificationsPage extends ConsumerWidget {
                           Icon(Icons.notifications_none,
                               size: 56, color: AppColors.muted),
                           const SizedBox(height: 12),
-                          const Text('No notifications yet',
-                              style: TextStyle(
+                          Text(tr('No notifications yet'),
+                              style: const TextStyle(
                                   fontSize: 16, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 4),
-                          Text('Order updates and offers will show up here.',
+                          Text(
+                              tr('Order updates and offers will show up here.'),
                               style: TextStyle(color: AppColors.muted)),
                         ],
                       ),

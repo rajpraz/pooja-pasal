@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/strings.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
@@ -10,6 +12,7 @@ import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.
 import 'package:pooja_pasal/features/cart/domain/entities/cart_line_validation.dart';
 import 'package:pooja_pasal/features/cart/domain/pricing_service.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
+import 'package:pooja_pasal/features/checkout/presentation/checkout_providers.dart';
 
 class CartPage extends ConsumerWidget {
   const CartPage({super.key});
@@ -23,7 +26,8 @@ class CartPage extends ConsumerWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Could not update cart: ${friendlyErrorMessage(e)}')));
+          content: Text(
+              tr('Could not update cart: {0}', [friendlyErrorMessage(e)]))));
     }
   }
 
@@ -34,12 +38,13 @@ class CartPage extends ConsumerWidget {
           .read(cartControllerProvider.notifier)
           .removeItem(uid, productId);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Item removed from cart')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(tr('Item removed from cart'))));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Could not remove item: ${friendlyErrorMessage(e)}')));
+          content: Text(
+              tr('Could not remove item: {0}', [friendlyErrorMessage(e)]))));
     }
   }
 
@@ -47,21 +52,21 @@ class CartPage extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Clear cart?'),
-        content: const Text('This will remove all items from your cart.'),
+        title: Text(tr('Clear cart?')),
+        content: Text(tr('This will remove all items from your cart.')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+              child: Text(tr('Cancel'))),
           TextButton(
             onPressed: () async {
               Navigator.pop(context);
               await ref.read(cartControllerProvider.notifier).clearCart(uid);
               if (!context.mounted) return;
               ScaffoldMessenger.of(context)
-                  .showSnackBar(const SnackBar(content: Text('Cart cleared')));
+                  .showSnackBar(SnackBar(content: Text(tr('Cart cleared'))));
             },
-            child: Text('Clear', style: TextStyle(color: AppColors.error)),
+            child: Text(tr('Clear'), style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -78,8 +83,8 @@ class CartPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
     if (uid == null) {
-      return const Scaffold(
-          body: Center(child: Text('Please log in to view your cart')));
+      return Scaffold(
+          body: Center(child: Text(tr('Please log in to view your cart'))));
     }
 
     final validationAsync = ref.watch(cartValidationProvider(uid));
@@ -87,20 +92,30 @@ class CartPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Cart'),
+        title: Text(S.of(context).navCart),
         actions: [
           if (validationAsync.hasValue && validationAsync.value!.isNotEmpty)
             IconButton(
                 icon: const Icon(Icons.delete_outline),
-                tooltip: 'Clear cart',
+                tooltip: tr('Clear cart'),
                 onPressed: () => _confirmClearCart(context, ref, uid))
         ],
       ),
       body: validationAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, st) => Center(child: Text('Could not load cart: $err')),
+        error: (err, st) =>
+            Center(child: Text(tr('Could not load cart: {0}', [err]))),
         data: (lines) {
           final totalPrice = PricingService.subtotalFromValidated(lines);
+          // The server's price (each shop's delivery fee, kit discounts);
+          // the local estimate shows until it arrives.
+          final summary = ref.watch(cartSummaryProvider).value;
+          final kitDiscount = summary?.bundleDiscount ?? 0;
+          final deliveryFee =
+              summary?.deliveryFee ?? PricingService.deliveryFee;
+          final grandTotal = summary != null && summary.subtotal > 0
+              ? summary.total
+              : PricingService.totalFromValidated(lines);
           final hasBlockingIssue = lines.any((line) => !line.isPurchasable);
 
           return Column(
@@ -114,16 +129,16 @@ class CartPage extends ConsumerWidget {
                             Icon(Icons.shopping_cart_outlined,
                                 size: 60, color: AppColors.accent),
                             const SizedBox(height: 10),
-                            const Text('Your cart is empty',
-                                style: TextStyle(
+                            Text(tr('Your cart is empty'),
+                                style: const TextStyle(
                                     fontSize: 18, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 4),
-                            Text('Add puja essentials to start your order.',
+                            Text(tr('Add puja essentials to start your order.'),
                                 style: TextStyle(color: AppColors.muted)),
                             const SizedBox(height: 16),
                             ElevatedButton(
                               onPressed: () => context.go(RouteNames.home),
-                              child: const Text('Browse Products'),
+                              child: Text(tr('Browse Products')),
                             ),
                           ],
                         ),
@@ -175,7 +190,8 @@ class CartPage extends ConsumerWidget {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                    'Some items are unavailable or low on stock. Remove or adjust them to continue.',
+                                    tr(
+                                        'Some items are unavailable or low on stock. Remove or adjust them to continue.'),
                                     style: TextStyle(
                                         color: AppColors.error, fontSize: 12)),
                               ),
@@ -187,7 +203,7 @@ class CartPage extends ConsumerWidget {
                           Icon(Icons.local_shipping_outlined,
                               size: 16, color: AppColors.muted),
                           const SizedBox(width: 6),
-                          Text('Estimated delivery: 2-4 days',
+                          Text(tr('Estimated delivery: 2-4 days'),
                               style: TextStyle(
                                   fontSize: 12, color: AppColors.muted)),
                         ],
@@ -196,23 +212,24 @@ class CartPage extends ConsumerWidget {
                       Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Subtotal',
-                                style: TextStyle(fontSize: 16)),
-                            Text('Rs.${totalPrice.toStringAsFixed(2)}',
+                            Text(S.of(context).subtotal,
+                                style: const TextStyle(fontSize: 16)),
+                            Text(tr('Rs.{0}', [totalPrice.toStringAsFixed(2)]),
                                 style: const TextStyle(
                                     fontSize: 16, fontWeight: FontWeight.w600))
                           ]),
-                      // Coupons are applied at checkout; only show a row here
-                      // when there is something to take off.
-                      if (PricingService.discount > 0) ...[
+                      // Coupons are applied at checkout; kit bundle discounts
+                      // already show here.
+                      if (kitDiscount > 0) ...[
                         const SizedBox(height: 6),
                         Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Discount',
-                                  style: TextStyle(fontSize: 16)),
+                              Text(S.of(context).kitDiscount,
+                                  style: const TextStyle(fontSize: 16)),
                               Text(
-                                  '- Rs.${PricingService.discount.toStringAsFixed(0)}',
+                                  tr('- Rs.{0}',
+                                      [kitDiscount.toStringAsFixed(2)]),
                                   style: const TextStyle(fontSize: 16))
                             ]),
                       ],
@@ -220,21 +237,23 @@ class CartPage extends ConsumerWidget {
                       Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Delivery Charge',
-                                style: TextStyle(fontSize: 16)),
+                            Text(S.of(context).delivery,
+                                style: const TextStyle(fontSize: 16)),
                             Text(
-                                'Rs.${PricingService.deliveryFee.toStringAsFixed(0)}',
+                                deliveryFee == 0
+                                    ? S.of(context).deliveryFree
+                                    : tr('Rs.{0}',
+                                        [deliveryFee.toStringAsFixed(0)]),
                                 style: const TextStyle(fontSize: 16))
                           ]),
                       const Divider(height: 16),
                       Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Total',
-                                style: TextStyle(
+                            Text(S.of(context).total,
+                                style: const TextStyle(
                                     fontSize: 18, fontWeight: FontWeight.bold)),
-                            Text(
-                                'Rs.${PricingService.totalFromValidated(lines).toStringAsFixed(2)}',
+                            Text(tr('Rs.{0}', [grandTotal.toStringAsFixed(2)]),
                                 style: const TextStyle(
                                     fontSize: 18, fontWeight: FontWeight.bold))
                           ]),
@@ -245,7 +264,14 @@ class CartPage extends ConsumerWidget {
                               onPressed: hasBlockingIssue
                                   ? null
                                   : () => _checkout(context, totalPrice),
-                              child: const Text('Proceed to Checkout'))),
+                              child: Text(S.of(context).proceedToCheckout))),
+                      TextButton.icon(
+                        onPressed: hasBlockingIssue
+                            ? null
+                            : () => context.push(RouteNames.newRepeatOrder),
+                        icon: const Icon(Icons.event_repeat_outlined, size: 18),
+                        label: Text(tr('Order these regularly')),
+                      ),
                     ],
                   ),
                 ),
@@ -275,11 +301,11 @@ class _CartLineTile extends StatelessWidget {
   });
 
   String? get _issue {
-    if (!line.exists) return 'No longer available';
-    if (!line.isActive) return 'No longer available';
+    if (!line.exists) return tr('No longer available');
+    if (!line.isActive) return tr('No longer available');
     final stock = line.product?.stock ?? 0;
-    if (stock == 0) return 'Out of stock';
-    if (stock < line.item.qty) return 'Only $stock left';
+    if (stock == 0) return tr('Out of stock');
+    if (stock < line.item.qty) return tr('Only {0} left', [stock]);
     return null;
   }
 
@@ -317,13 +343,15 @@ class _CartLineTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Text('Rs.${line.effectivePrice.toStringAsFixed(0)}',
+                    Text(tr('Rs.{0}', [line.effectivePrice.toStringAsFixed(0)]),
                         style: TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w600)),
                     if (line.priceChanged) ...[
                       const SizedBox(width: 6),
-                      Text('(was Rs.${line.item.price.toStringAsFixed(0)})',
+                      Text(
+                          tr('(was Rs.{0})',
+                              [line.item.price.toStringAsFixed(0)]),
                           style: TextStyle(
                               color: AppColors.muted,
                               fontSize: 11,
@@ -346,7 +374,7 @@ class _CartLineTile extends StatelessWidget {
                     IconButton(
                       onPressed: onDecrease,
                       icon: const Icon(Icons.remove, size: 16),
-                      tooltip: 'Decrease quantity',
+                      tooltip: tr('Decrease quantity'),
                       style: IconButton.styleFrom(
                           backgroundColor: AppColors.card,
                           minimumSize: const Size(44, 44),
@@ -361,7 +389,7 @@ class _CartLineTile extends StatelessWidget {
                           ? null
                           : onIncrease,
                       icon: const Icon(Icons.add, size: 16),
-                      tooltip: 'Increase quantity',
+                      tooltip: tr('Increase quantity'),
                       style: IconButton.styleFrom(
                           backgroundColor: AppColors.card,
                           minimumSize: const Size(44, 44),
@@ -374,7 +402,7 @@ class _CartLineTile extends StatelessWidget {
           ),
           IconButton(
               icon: Icon(Icons.delete_outline, color: AppColors.primary),
-              tooltip: 'Remove item',
+              tooltip: tr('Remove item'),
               onPressed: onRemove),
         ],
       ),

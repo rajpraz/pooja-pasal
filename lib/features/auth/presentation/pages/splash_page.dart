@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -93,14 +94,14 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                     size: 84, color: Colors.white),
               ),
               const SizedBox(height: 28),
-              const Text('Pooja Pasal',
-                  style: TextStyle(
+              Text(tr('Pooja Pasal'),
+                  style: const TextStyle(
                       fontSize: 34,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.5,
                       color: Colors.white)),
               const SizedBox(height: 8),
-              Text('Everything for your puja, delivered with devotion',
+              Text(tr('Everything for your puja, delivered with devotion'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 14,

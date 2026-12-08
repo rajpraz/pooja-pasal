@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/admin/sellers/presentation/providers/admin_seller_providers.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/app_user.dart';
@@ -23,19 +24,17 @@ class AdminUserDetailPage extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Grant admin access?'),
-        content: Text(
-            '"${user.name.isEmpty ? user.email : user.name}" will get full admin access to this app — '
-            'user management, order oversight, product/category moderation, and the ability to '
-            'promote/demote any other account, including this one. This cannot be undone from this '
-            'screen once granted (only another admin, or the manual bootstrap script, can reverse it).'),
+        title: Text(tr('Grant admin access?')),
+        content: Text(tr(
+            '"{0}" will get full admin access to this app — user management, order oversight, product/category moderation, and the ability to promote/demote any other account, including this one. This cannot be undone from this screen once granted (only another admin, or the manual bootstrap script, can reverse it).',
+            [user.name.isEmpty ? user.email : user.name])),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel')),
+              child: Text(tr('Cancel'))),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Grant Admin Access',
+            child: Text(tr('Grant Admin Access'),
                 style: TextStyle(color: AppColors.error)),
           ),
         ],
@@ -49,7 +48,7 @@ class AdminUserDetailPage extends ConsumerWidget {
           .setRole(uid, 'admin');
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Admin access granted.')));
+          .showSnackBar(SnackBar(content: Text(tr('Admin access granted.'))));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
@@ -80,12 +79,13 @@ class AdminUserDetailPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('User Details')),
+      appBar: AppBar(title: Text(tr('User Details'))),
       body: userDocAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load user: $err')),
+        error: (err, st) =>
+            Center(child: Text(tr('Could not load user: {0}', [err]))),
         data: (user) {
-          if (user == null) return const Center(child: Text('User not found'));
+          if (user == null) return Center(child: Text(tr('User not found')));
           return Padding(
             padding: const EdgeInsets.all(16),
             child: ListView(
@@ -109,13 +109,13 @@ class AdminUserDetailPage extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _row('Name', user.name),
-                        _row('Email', user.email),
-                        _row('Phone', user.phone),
-                        _row('Address', user.address),
-                        _row('Role', user.role.toUpperCase()),
+                        _row(tr('Name'), user.name),
+                        _row(tr('Email'), user.email),
+                        _row(tr('Phone'), user.phone),
+                        _row(tr('Address'), user.address),
+                        _row(tr('Role'), trCode(user.role).toUpperCase()),
                         _row(
-                            'Joined',
+                            tr('Joined'),
                             user.createdAt == null
                                 ? ''
                                 : user.createdAt!.toString().substring(0, 10)),
@@ -133,7 +133,7 @@ class AdminUserDetailPage extends ConsumerWidget {
                           : () => _confirmPromoteToAdmin(context, ref, user),
                       icon: Icon(Icons.admin_panel_settings_outlined,
                           color: AppColors.error),
-                      label: Text('Grant Admin Access',
+                      label: Text(tr('Grant Admin Access'),
                           style: TextStyle(color: AppColors.error)),
                       style: OutlinedButton.styleFrom(
                           side: BorderSide(color: AppColors.error)),
@@ -141,7 +141,7 @@ class AdminUserDetailPage extends ConsumerWidget {
                   )
                 else
                   Center(
-                    child: Text('This user already has admin access.',
+                    child: Text(tr('This user already has admin access.'),
                         style: TextStyle(color: AppColors.muted)),
                   ),
               ],

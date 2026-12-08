@@ -55,7 +55,8 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> sendOtp(String phone) async {}
 
   @override
-  Future<void> verifyOtp(String phone, String code, {bool rememberMe = true}) async {}
+  Future<void> verifyOtp(String phone, String code,
+      {bool rememberMe = true}) async {}
 
   @override
   Future<void> sendPasswordResetEmail(String email) async {}
@@ -141,6 +142,10 @@ class FakeOrderRepository implements OrderRepository {
     required String paymentMethod,
     required String idempotencyKey,
     String? couponCode,
+    DateTime? neededBy,
+    String? buyerNote,
+    String fulfilment = 'delivery',
+    String? city,
   }) async {
     if (error != null) throw error!;
     placed.add({
@@ -148,6 +153,10 @@ class FakeOrderRepository implements OrderRepository {
       'shippingAddress': shippingAddress,
       'paymentMethod': paymentMethod,
       'couponCode': couponCode,
+      'neededBy': neededBy,
+      'buyerNote': buyerNote,
+      if (fulfilment != 'delivery') 'fulfilment': fulfilment,
+      if (city != null) 'city': city,
     });
     return result;
   }

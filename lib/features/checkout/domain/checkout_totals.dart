@@ -1,4 +1,5 @@
 import 'package:pooja_pasal/features/cart/domain/entities/cart_item.dart';
+import 'package:pooja_pasal/features/checkout/domain/checkout_quote.dart';
 
 /// What checkout shows the buyer will pay. Only a preview: the API prices
 /// the order again from live products when it is placed, and that total is
@@ -8,10 +9,25 @@ class CheckoutTotals {
   final double discount;
   final double deliveryFee;
 
+  /// Kit bundle discounts.
+  final double bundleDiscount;
+  final double tax;
+
   const CheckoutTotals(
       {required this.subtotal,
       required this.discount,
-      required this.deliveryFee});
+      required this.deliveryFee,
+      this.bundleDiscount = 0,
+      this.tax = 0});
+
+  /// The server's quote: what will actually be charged.
+  factory CheckoutTotals.fromQuote(CheckoutQuote quote) => CheckoutTotals(
+        subtotal: quote.subtotal,
+        discount: quote.couponDiscount,
+        bundleDiscount: quote.bundleDiscount,
+        deliveryFee: quote.deliveryFee,
+        tax: quote.tax,
+      );
 
   /// [items] priced as the server reported them; [fallbackSubtotal] is used
   /// until they have loaded. A coupon never takes off more than the items
@@ -32,5 +48,5 @@ class CheckoutTotals {
     );
   }
 
-  double get total => subtotal - discount + deliveryFee;
+  double get total => subtotal - discount - bundleDiscount + deliveryFee + tax;
 }

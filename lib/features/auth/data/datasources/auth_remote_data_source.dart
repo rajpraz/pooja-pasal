@@ -142,9 +142,11 @@ class AuthRemoteDataSource {
   }
 
   /// Signs in (or creates the account) with the code texted to [phone].
-  Future<void> verifyOtp(String phone, String code, {bool rememberMe = true}) async {
+  Future<void> verifyOtp(String phone, String code,
+      {bool rememberMe = true}) async {
     try {
-      await _startSession(await _api.post('/auth/otp/verify', {'phone': phone, 'code': code}),
+      await _startSession(
+          await _api.post('/auth/otp/verify', {'phone': phone, 'code': code}),
           persist: rememberMe);
     } on AppFunctionException catch (e) {
       throw AuthException(e.code, e.message);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/addresses/domain/entities/address.dart';
 import 'package:pooja_pasal/features/addresses/presentation/providers/address_providers.dart';
 
@@ -36,8 +37,9 @@ Future<AddressChoice?> showAddressPicker(BuildContext context,
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Choose delivery address',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(tr('Choose delivery address'),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             if (uid != null)
               Consumer(
@@ -58,8 +60,8 @@ Future<AddressChoice?> showAddressPicker(BuildContext context,
                                   color: AppColors.accent),
                               title: Text(
                                   address.label.isEmpty
-                                      ? 'Address'
-                                      : address.label,
+                                      ? tr('Address')
+                                      : tr(address.label),
                                   style: const TextStyle(
                                       fontWeight: FontWeight.w600)),
                               subtitle: Text(
@@ -76,7 +78,7 @@ Future<AddressChoice?> showAddressPicker(BuildContext context,
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.my_location, color: AppColors.accent),
-              title: const Text('Use my current location'),
+              title: Text(tr('Use my current location')),
               onTap: () =>
                   Navigator.pop(sheetContext, const CurrentLocationChoice()),
             ),
@@ -84,7 +86,7 @@ Future<AddressChoice?> showAddressPicker(BuildContext context,
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.edit_location_alt_outlined,
                   color: AppColors.accent),
-              title: const Text('Enter address manually'),
+              title: Text(tr('Enter address manually')),
               onTap: () =>
                   Navigator.pop(sheetContext, const ManualAddressChoice()),
             ),
@@ -106,7 +108,7 @@ Future<String?> showContactDetailsSheet(
 }) {
   final formKey = GlobalKey<FormState>();
   String? required(String? value) =>
-      (value ?? '').trim().isEmpty ? 'Required' : null;
+      (value ?? '').trim().isEmpty ? tr('Required') : null;
 
   return showModalBottomSheet<String>(
     context: context,
@@ -120,26 +122,27 @@ Future<String?> showContactDetailsSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Contact & delivery details',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(tr('Contact & delivery details'),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             TextFormField(
               controller: name,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: InputDecoration(labelText: tr('Name')),
               validator: required,
             ),
             const SizedBox(height: 10),
             TextFormField(
               controller: phone,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Phone number'),
+              decoration: InputDecoration(labelText: tr('Phone number')),
               validator: required,
             ),
             const SizedBox(height: 10),
             TextFormField(
               controller: address,
-              decoration: const InputDecoration(labelText: 'Delivery address'),
+              decoration: InputDecoration(labelText: tr('Delivery address')),
               validator: required,
             ),
             const SizedBox(height: 16),
@@ -154,7 +157,7 @@ Future<String?> showContactDetailsSheet(
                         .join(', '),
                   );
                 },
-                child: const Text('Use this address'),
+                child: Text(tr('Use this address')),
               ),
             ),
           ],

@@ -24,7 +24,8 @@ class _MemoryTokenStore extends TokenStore {
   Future<String?> read() async => token;
 
   @override
-  Future<void> write(String value, {bool persist = true}) async => token = value;
+  Future<void> write(String value, {bool persist = true}) async =>
+      token = value;
 
   @override
   Future<String?> readRememberedEmail() async => null;
@@ -52,8 +53,9 @@ class _FakeApi {
       final key =
           '${request.method} ${request.url.path.replaceFirst('/api', '')}';
       final handler = routes[key];
-      if (handler == null)
+      if (handler == null) {
         return http.Response(jsonEncode({'message': 'Not found.'}), 404);
+      }
       final body = handler(request);
       if (body is http.Response) return body;
       return http.Response(jsonEncode(body), 200);
@@ -154,7 +156,8 @@ void main() {
       expect(auth.currentUser!.uid, 'u1');
     });
 
-    test('OTP verification posts phone and code, then starts a session', () async {
+    test('OTP verification posts phone and code, then starts a session',
+        () async {
       Map<String, dynamic>? body;
       final fake = _FakeApi({
         'POST /auth/otp/verify': (req) {

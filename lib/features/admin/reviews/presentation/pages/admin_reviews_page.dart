@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/features/reviews/domain/entities/review.dart';
@@ -20,17 +21,16 @@ class AdminReviewsPage extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete this review?'),
-        content: const Text(
-            'The review will be permanently removed and the product\'s average rating will be '
-            'recalculated. This cannot be undone.'),
+        title: Text(tr('Delete this review?')),
+        content: Text(tr(
+            'The review will be permanently removed and the product\'s average rating will be recalculated. This cannot be undone.')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel')),
+              child: Text(tr('Cancel'))),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Delete', style: TextStyle(color: AppColors.error)),
+            child: Text(tr('Delete'), style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -41,7 +41,7 @@ class AdminReviewsPage extends ConsumerWidget {
       await ref.read(reviewControllerProvider.notifier).deleteReview(review.id);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Review deleted.')));
+          .showSnackBar(SnackBar(content: Text(tr('Review deleted.'))));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
@@ -56,16 +56,17 @@ class AdminReviewsPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Review Moderation')),
+      appBar: AppBar(title: Text(tr('Review Moderation'))),
       body: reviewsAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load reviews: $err')),
+        error: (err, st) =>
+            Center(child: Text(tr('Could not load reviews: {0}', [err]))),
         data: (reviews) {
           if (reviews.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.rate_review_outlined,
-              title: 'No reviews yet',
-              subtitle: 'Buyer reviews will show up here for moderation.',
+              title: tr('No reviews yet'),
+              subtitle: tr('Buyer reviews will show up here for moderation.'),
             );
           }
           return RefreshIndicator(
@@ -98,7 +99,7 @@ class AdminReviewsPage extends ConsumerWidget {
                             IconButton(
                               icon: Icon(Icons.delete_outline,
                                   color: AppColors.error),
-                              tooltip: 'Delete review',
+                              tooltip: tr('Delete review'),
                               onPressed: isBusy
                                   ? null
                                   : () => _confirmDelete(context, ref, review),
@@ -126,7 +127,7 @@ class AdminReviewsPage extends ConsumerWidget {
                                     color: AppColors.success
                                         .withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(6)),
-                                child: Text('Verified Purchase',
+                                child: Text(tr('Verified Purchase'),
                                     style: TextStyle(
                                         fontSize: 10,
                                         color: AppColors.success)),

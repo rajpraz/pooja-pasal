@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_filter_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_list_controller.dart';
@@ -50,10 +51,10 @@ class _AllProductsPageState extends ConsumerState<AllProductsPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('All Products'),
+        title: Text(tr('All Products')),
         actions: [
           IconButton(
-            tooltip: 'Filter & sort',
+            tooltip: tr('Filter & sort'),
             onPressed: () => showProductFilterSheet(context),
             icon: Badge(
               isLabelVisible: !filter.isDefault,
@@ -65,7 +66,7 @@ class _AllProductsPageState extends ConsumerState<AllProductsPage> {
       body: listAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, st) =>
-            Center(child: Text('Could not load products: $err')),
+            Center(child: Text(tr('Could not load products: {0}', [err]))),
         data: (list) {
           final visible = list.rawItems.where(filter.matches).toList();
 
@@ -77,7 +78,7 @@ class _AllProductsPageState extends ConsumerState<AllProductsPage> {
                   Icon(Icons.inventory_2_outlined,
                       size: 56, color: AppColors.muted),
                   const SizedBox(height: 12),
-                  Text('No products match your filters.',
+                  Text(tr('No products match your filters.'),
                       style: TextStyle(color: AppColors.muted)),
                 ],
               ),

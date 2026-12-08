@@ -1,7 +1,7 @@
 # Pooja Pasal — Flutter app
 
 Multi-vendor pooja samagri marketplace for buyers, sellers and admins,
-backed by the Laravel REST API in [`../pooja_pasal_backend`](../pooja_pasal_backend).
+backed by the Laravel REST API in [`../pooja-pasal_backend`](../pooja-pasal_backend).
 
 ## Tech stack
 
@@ -19,8 +19,20 @@ backed by the Laravel REST API in [`../pooja_pasal_backend`](../pooja_pasal_back
 | Cart, wishlist, saved addresses | Activate/deactivate products | Approve/reject seller applications |
 | Checkout with coupons; Khalti, eSewa, COD | Fulfil orders, cancel, confirm cash | Manage users and roles |
 | Track orders, retry payment, reorder | Sales dashboard, low-stock alerts | Categories, products, orders, reviews |
-| Review delivered products | | |
-| Apply to become a seller | | |
+| Review delivered products | Pooja kits: ritual checklists built from own products | |
+| Apply to become a seller | Shop profile and public storefront | |
+| Pooja kits: untick what you have, add the rest | Orders sorted by puja date, "due soon" alerts | |
+| Puja date and note to the shop at checkout | See how many buyers wait for a restock | |
+| Shop storefronts; back-in-stock alerts | Own delivery fee, free-delivery limit, store pickup | Seller payouts: balances and payment records |
+| Store pickup; kit bundle discounts | Own coupons and kit discounts | |
+| Nepali or English; Bikram Sambat dates | Counter (walk-in) sales that update stock | |
+| Festival calendar and repeat orders | Payout statement, monthly report & bills | Festival calendar management |
+
+The language switch is in the appearance sheet and profile settings. It covers
+all buyer, seller and admin screens (`lib/core/l10n/`).
+Write new UI text as `tr('English text', [values])` and add the Nepali to
+`lib/core/l10n/ne_strings.dart`; `translations_test.dart` fails if one is
+missing. Text typed by shops (product names, descriptions) shows as entered.
 
 ## Project structure
 
@@ -44,9 +56,9 @@ change the data (orders, notifications).
 
 ## Getting started
 
-1. Start the API (see `../pooja_pasal_backend/README.md`):
+1. Start the API (see `../pooja-pasal_backend/README.md`):
    ```bash
-   cd ../pooja_pasal_backend
+   cd ../pooja-pasal_backend
    composer install && cp .env.example .env && php artisan key:generate
    touch database/database.sqlite && php artisan migrate --seed && php artisan storage:link
    php artisan serve            # http://127.0.0.1:8000
@@ -75,7 +87,7 @@ Seeded accounts (development only), password `password123`:
 |---|---|
 | API URL | `--dart-define=API_BASE_URL=…` (`lib/core/constants/api_config.dart`) |
 | Khalti public key | `lib/core/constants/khalti_config.dart` — a `test_` key uses the sandbox; the secret key lives only on the server |
-| Delivery fee shown in the cart preview | `lib/features/cart/domain/pricing_service.dart` — keep in sync with the API's `config/shop.php` |
+| Fallback delivery fee | `lib/features/cart/domain/pricing_service.dart` — shown only until the API's quote arrives |
 | Push | `lib/firebase_options.dart`, `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`; server side needs `FCM_CREDENTIALS` |
 
 The Android application ID is still `com.example.untitled3`, because the
@@ -109,4 +121,5 @@ API_E2E_BASE_URL=http://127.0.0.1:8000/api flutter test test/e2e
 - `test/app` — routing rules (including account switching) and the theme
   setting.
 - `test/e2e` — buyer → seller → admin against a running API: browse, cart,
-  coupon, checkout, fulfilment, return, refund, reviews, notifications.
+  coupon, checkout, fulfilment, return, refund, reviews, notifications,
+  pickup, shop coupons, counter sales and payouts.

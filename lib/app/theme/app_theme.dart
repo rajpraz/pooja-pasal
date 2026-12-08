@@ -131,7 +131,8 @@ class AppTheme {
         selectedColor: p.accent.withValues(alpha: 0.16),
         side: BorderSide(color: p.border),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        labelStyle: TextStyle(color: p.text, fontSize: 12.5, fontWeight: FontWeight.w500),
+        labelStyle: TextStyle(
+            color: p.text, fontSize: 12.5, fontWeight: FontWeight.w500),
         secondaryLabelStyle: TextStyle(color: p.accent, fontSize: 12),
         checkmarkColor: p.accent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

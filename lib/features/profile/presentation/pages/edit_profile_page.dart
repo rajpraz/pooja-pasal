@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
@@ -67,11 +68,12 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       await authRepository.updateUserProfile(uid: user.uid, photoUrl: url);
       if (!mounted) return;
       setState(() => _existingPhotoUrl = url);
-      showMessage(context, 'Profile photo updated');
+      showMessage(context, tr('Profile photo updated'));
     } catch (e) {
-      if (mounted)
-        showMessage(
-            context, 'Could not upload photo: ${friendlyErrorMessage(e)}');
+      if (mounted) {
+        showMessage(context,
+            tr('Could not upload photo: {0}', [friendlyErrorMessage(e)]));
+      }
     } finally {
       if (mounted) setState(() => _isUploadingPhoto = false);
     }
@@ -79,7 +81,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
 
   Future<void> _save() async {
     if (_nameController.text.trim().isEmpty) {
-      showMessage(context, 'Please enter your name');
+      showMessage(context, tr('Please enter your name'));
       return;
     }
     final authRepository = ref.read(authRepositoryProvider);
@@ -95,11 +97,11 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         address: _addressController.text.trim(),
       );
       if (!mounted) return;
-      showMessage(context, 'Profile updated');
+      showMessage(context, tr('Profile updated'));
       Navigator.pop(context, true);
     } catch (e) {
-      showMessage(
-          context, 'Could not update profile: ${friendlyErrorMessage(e)}');
+      showMessage(context,
+          tr('Could not update profile: {0}', [friendlyErrorMessage(e)]));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -117,7 +119,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Edit Profile')),
+      appBar: AppBar(title: Text(tr('Edit Profile'))),
       body: _isLoading
           ? Center(child: CircularProgressIndicator(color: AppColors.accent))
           : Padding(
@@ -162,7 +164,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                             height: 32,
                             child: IconButton(
                               onPressed: _isUploadingPhoto ? null : _pickPhoto,
-                              tooltip: 'Change profile photo',
+                              tooltip: tr('Change profile photo'),
                               padding: EdgeInsets.zero,
                               style: IconButton.styleFrom(
                                   backgroundColor: AppColors.accent,
@@ -176,8 +178,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                     ),
                   ),
                   const SizedBox(height: 28),
-                  const Text('Full Name',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(tr('Full Name'),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _nameController,
@@ -185,8 +187,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                         prefixIcon: Icon(Icons.person_outline)),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Phone Number',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(tr('Phone Number'),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _phoneController,
@@ -195,8 +197,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                         prefixIcon: Icon(Icons.phone_outlined)),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Address',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(tr('Address'),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _addressController,
@@ -216,7 +218,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                               child: CircularProgressIndicator(
                                   color: Colors.white, strokeWidth: 2.4),
                             )
-                          : const Text('Save Changes'),
+                          : Text(tr('Save Changes')),
                     ),
                   ),
                 ],

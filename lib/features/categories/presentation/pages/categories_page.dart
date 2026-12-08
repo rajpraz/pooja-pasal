@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/categories/domain/entities/category.dart';
@@ -39,18 +40,18 @@ class CategoriesPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Categories'),
+        title: Text(tr('Categories')),
       ),
       body: categoriesAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) =>
-            Center(child: Text('Could not load categories: $err')),
+            Center(child: Text(tr('Could not load categories: {0}', [err]))),
         data: (categories) {
           if (categories.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.grid_view_outlined,
-              title: 'No categories yet',
-              subtitle: 'Check back soon — we\'re still setting these up.',
+              title: tr('No categories yet'),
+              subtitle: tr('Check back soon — we\'re still setting these up.'),
             );
           }
           return Padding(
@@ -89,7 +90,7 @@ class CategoriesPage extends ConsumerWidget {
                         _buildImage(category),
                         const SizedBox(height: 10),
                         Text(
-                          category.name,
+                          tr(category.name),
                           textAlign: TextAlign.center,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -101,7 +102,8 @@ class CategoriesPage extends ConsumerWidget {
                         ),
                         if (count > 0) ...[
                           const SizedBox(height: 2),
-                          Text('$count item${count == 1 ? '' : 's'}',
+                          Text(
+                              tr('{0} item{1}', [count, count == 1 ? '' : 's']),
                               style: TextStyle(
                                   fontSize: 10, color: AppColors.muted)),
                         ],
@@ -131,12 +133,12 @@ class CategoryProductsPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(category),
+        title: Text(tr(category)),
       ),
       body: productsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, st) =>
-            Center(child: Text('Could not load products: $err')),
+            Center(child: Text(tr('Could not load products: {0}', [err]))),
         data: (products) {
           final items = products.where((p) => p.category == category).toList();
 
@@ -147,7 +149,7 @@ class CategoryProductsPage extends ConsumerWidget {
                 children: [
                   Icon(Icons.search_off, size: 58, color: AppColors.muted),
                   const SizedBox(height: 12),
-                  Text('No items found for this category',
+                  Text(tr('No items found for this category'),
                       style: TextStyle(color: AppColors.muted)),
                 ],
               ),
@@ -222,7 +224,9 @@ class CategoryProductsPage extends ConsumerWidget {
                                   style: TextStyle(
                                       color: AppColors.muted, fontSize: 13)),
                               const SizedBox(height: 8),
-                              Text('Rs.${product.price.toStringAsFixed(2)}',
+                              Text(
+                                  tr('Rs.{0}',
+                                      [product.price.toStringAsFixed(2)]),
                                   style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,

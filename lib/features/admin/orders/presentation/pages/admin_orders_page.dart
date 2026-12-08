@@ -3,14 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/admin/orders/presentation/providers/admin_order_filter_provider.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
-String _filterLabel(String? status) =>
-    status == null ? 'All' : status[0].toUpperCase() + status.substring(1);
+String _filterLabel(String? status) => status == null
+    ? tr('All')
+    : L10n.nepali
+        ? trCode(status)
+        : status[0].toUpperCase() + status.substring(1);
 
 Color statusColor(String status) {
   switch (status) {
@@ -43,16 +47,17 @@ class AdminOrdersPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Orders')),
+      appBar: AppBar(title: Text(tr('Orders'))),
       body: ordersAsync.when(
         loading: () => const LoadingView(),
-        error: (err, st) => Center(child: Text('Could not load orders: $err')),
+        error: (err, st) =>
+            Center(child: Text(tr('Could not load orders: {0}', [err]))),
         data: (allOrders) {
           if (allOrders.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.receipt_long_outlined,
-              title: 'No orders yet',
-              subtitle: 'Orders placed by buyers will show up here.',
+              title: tr('No orders yet'),
+              subtitle: tr('Orders placed by buyers will show up here.'),
             );
           }
           final orders = activeFilter == null
@@ -95,9 +100,9 @@ class AdminOrdersPage extends ConsumerWidget {
                 child: orders.isEmpty
                     ? EmptyView(
                         icon: Icons.filter_list_off,
-                        title:
-                            'No ${_filterLabel(activeFilter).toLowerCase()} orders',
-                        subtitle: 'Try a different filter.',
+                        title: tr('No {0} orders',
+                            [_filterLabel(activeFilter).toLowerCase()]),
+                        subtitle: tr('Try a different filter.'),
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.all(16),
@@ -108,11 +113,17 @@ class AdminOrdersPage extends ConsumerWidget {
                             margin: const EdgeInsets.only(bottom: 10),
                             child: ListTile(
                               title: Text(
-                                  'Order #${order.id.substring(0, order.id.length.clamp(0, 8))}',
+                                  tr('Order #{0}', [
+                                    order.id.substring(
+                                        0, order.id.length.clamp(0, 8))
+                                  ]),
                                   style: const TextStyle(
                                       fontWeight: FontWeight.bold)),
-                              subtitle: Text(
-                                  '${order.items.length} item(s) • Rs.${order.totalAmount.toStringAsFixed(2)} • ${order.paymentStatus.toUpperCase()}'),
+                              subtitle: Text(tr('{0} item(s) • Rs.{1} • {2}', [
+                                order.items.length,
+                                order.totalAmount.toStringAsFixed(2),
+                                trCode(order.paymentStatus).toUpperCase()
+                              ])),
                               trailing: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 4),
@@ -121,7 +132,7 @@ class AdminOrdersPage extends ConsumerWidget {
                                       .withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
-                                child: Text(order.status.toUpperCase(),
+                                child: Text(trCode(order.status).toUpperCase(),
                                     style: TextStyle(
                                         color: statusColor(order.status),
                                         fontWeight: FontWeight.w600,

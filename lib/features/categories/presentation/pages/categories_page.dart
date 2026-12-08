@@ -5,6 +5,7 @@ import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
+import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/categories/domain/entities/category.dart';
 import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
@@ -38,6 +39,7 @@ class CategoriesPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      extendBody: true,
       appBar: AppBar(
         title: Text(tr('Categories')),
       ),
@@ -56,8 +58,10 @@ class CategoriesPage extends ConsumerWidget {
             );
           }
           return Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: GridView.builder(
+              padding: EdgeInsets.only(
+                  top: 16, bottom: 16 + CurvyNavBar.clearance(context)),
               itemCount: categories.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,

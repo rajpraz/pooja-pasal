@@ -24,7 +24,15 @@ class AdminDashboardDataSource {
       shippedOrders: count('shippedOrders'),
       deliveredOrders: count('deliveredOrders'),
       cancelledOrders: count('cancelledOrders'),
+      outOfStockProducts: count('outOfStockProducts'),
       recentRevenue: (data['recentRevenue'] as num?)?.toDouble() ?? 0,
+      totalRevenue: (data['totalRevenue'] as num?)?.toDouble() ?? 0,
+      revenueByDay: [
+        for (final day in (data['revenueByDay'] as List?) ?? const [])
+          if (day is Map && DateTime.tryParse('${day['date']}') != null)
+            DailyRevenue(DateTime.parse('${day['date']}'),
+                (day['amount'] as num?)?.toDouble() ?? 0),
+      ],
     );
   }
 }

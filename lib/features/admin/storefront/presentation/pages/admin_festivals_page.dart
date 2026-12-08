@@ -8,6 +8,7 @@ import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
+import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/festival.dart';
 import 'package:pooja_pasal/features/storefront/presentation/providers/storefront_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
@@ -54,10 +55,10 @@ class AdminFestivalsPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(tr('Festivals'))),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(context, nextSort: count),
-        tooltip: tr('New festival'),
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: Text(tr('New festival')),
       ),
       body: festivalsAsync.when(
         loading: () => const LoadingView(),
@@ -70,70 +71,101 @@ class AdminFestivalsPage extends ConsumerWidget {
             return EmptyView(
               icon: Icons.temple_hindu_outlined,
               title: tr('No festivals yet'),
-              subtitle: tr('Tap + to add a collection like Dashain or Tihar.'),
+              subtitle: tr(
+                  'Tap "New festival" to add a collection like Dashain or Tihar.'),
             );
           }
           return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-            itemCount: festivals.length,
+            padding: EdgeInsets.fromLTRB(16, 12, 16,
+                fabClearance + MediaQuery.paddingOf(context).bottom),
+            itemCount: festivals.length + 1,
             itemBuilder: (context, i) {
-              final f = festivals[i];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: Opacity(
-                  opacity: f.isActive ? 1 : 0.55,
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(10),
-                    leading: Container(
-                      width: 52,
-                      height: 52,
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                          color: f.displayColor,
-                          borderRadius: BorderRadius.circular(10)),
-                      child: f.imageUrl.isEmpty
-                          ? const Icon(Icons.temple_hindu,
-                              color: Colors.white70)
-                          : Image.network(f.imageUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(
-                                  Icons.temple_hindu,
-                                  color: Colors.white70)),
-                    ),
-                    title: Text(f.name,
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text(
-                      [
-                        f.isActive ? tr('Live') : tr('Hidden'),
-                        tr('{0} on sale', [f.productCount]),
-                        if (f.tagline.isNotEmpty) f.tagline,
-                      ].join(' • '),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: Icon(Icons.edit_outlined,
-                              color: AppColors.primary),
-                          tooltip: tr('Edit'),
-                          onPressed: () => _openForm(context, existing: f),
+              if (i == 0) {
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                  child: Text(
+                      tr('Festival collections on the home screen, in this order. Tap one to edit it.'),
+                      style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                );
+              }
+              final f = festivals[i - 1];
+              return AdminCard(
+                onTap: () => _openForm(context, existing: f),
+                padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+                child: Row(
+                  children: [
+                    Opacity(
+                      opacity: f.isActive ? 1 : 0.45,
+                      child: Container(
+                        width: 52,
+                        height: 52,
+                        clipBehavior: Clip.antiAlias,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              f.displayColor.withValues(alpha: 0.75),
+                              f.displayColor,
+                            ],
+                          ),
                         ),
-                        IconButton(
-                          icon: Icon(
-                              f.isActive
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                              color: f.isActive
-                                  ? AppColors.error
-                                  : AppColors.success),
-                          tooltip: f.isActive ? 'Hide' : 'Show',
-                          onPressed: () => _toggle(context, ref, f),
-                        ),
-                      ],
+                        child: f.imageUrl.isEmpty
+                            ? Text(
+                                f.name.trim().isEmpty
+                                    ? '?'
+                                    : f.name.trim().characters.first,
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w800))
+                            : Image.network(f.imageUrl,
+                                width: 52,
+                                height: 52,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.celebration_outlined,
+                                    color: Colors.white)),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(f.name,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: f.isActive
+                                      ? AppColors.text
+                                      : AppColors.muted)),
+                          const SizedBox(height: 3),
+                          Text(
+                            [
+                              if (f.isActive && f.productCount == 1)
+                                tr('1 product on sale')
+                              else if (f.isActive)
+                                tr('{0} products on sale', [f.productCount])
+                              else
+                                tr('Hidden from buyers'),
+                              if (f.tagline.isNotEmpty) f.tagline,
+                            ].join(' • '),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                TextStyle(color: AppColors.muted, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Switch.adaptive(
+                      value: f.isActive,
+                      activeTrackColor: AppColors.success,
+                      onChanged: (_) => _toggle(context, ref, f),
+                    ),
+                  ],
                 ),
               );
             },

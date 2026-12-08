@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
-import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
+import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 
-/// Shared bottom navigation used across the buyer-facing pages
-/// (Home / Categories / Cart / Wishlist / Profile). Self-contained: it
-/// knows its own tab→route mapping and navigates via GoRouter directly, so
-/// every page that hosts it no longer needs to implement its own `onTap`
-/// switch statement (and the imports that existed only to support it).
+/// The buyer's bottom bar (Home / Categories / Cart / Wishlist / Profile).
+/// Self-contained: it knows its own tab→route mapping and navigates via
+/// GoRouter directly, so the pages that host it need no `onTap` of their own.
 class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   final int cartCount;
@@ -27,36 +25,37 @@ class AppBottomNav extends StatelessWidget {
     RouteNames.profile,
   ];
 
-  void _onTap(BuildContext context, int index) {
-    if (index == currentIndex) return;
-    context.go(_routes[index]);
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    Widget cartIcon = const Icon(Icons.shopping_cart_outlined);
-    if (cartCount > 0) {
-      cartIcon = Badge(
-        label: Text('$cartCount'),
-        backgroundColor: AppColors.accent,
-        child: const Icon(Icons.shopping_cart_outlined),
-      );
-    }
-
-    return BottomNavigationBar(
+    return CurvyNavBar(
+      group: 'buyer',
       currentIndex: currentIndex,
-      onTap: (index) => _onTap(context, index),
+      onTap: (index) {
+        if (index != currentIndex) context.go(_routes[index]);
+      },
       items: [
-        BottomNavigationBarItem(
-            icon: const Icon(Icons.home_outlined), label: s.navHome),
-        BottomNavigationBarItem(
-            icon: const Icon(Icons.grid_view_outlined), label: s.navCategories),
-        BottomNavigationBarItem(icon: cartIcon, label: s.navCart),
-        BottomNavigationBarItem(
-            icon: const Icon(Icons.favorite_border), label: s.navWishlist),
-        BottomNavigationBarItem(
-            icon: const Icon(Icons.person_outline), label: s.navProfile),
+        CurvyNavItem(
+            icon: Icons.home_outlined,
+            selectedIcon: Icons.home_rounded,
+            label: s.navHome),
+        CurvyNavItem(
+            icon: Icons.grid_view_outlined,
+            selectedIcon: Icons.grid_view_rounded,
+            label: s.navCategories),
+        CurvyNavItem(
+            icon: Icons.shopping_cart_outlined,
+            selectedIcon: Icons.shopping_cart_rounded,
+            label: s.navCart,
+            badge: cartCount),
+        CurvyNavItem(
+            icon: Icons.favorite_border_rounded,
+            selectedIcon: Icons.favorite_rounded,
+            label: s.navWishlist),
+        CurvyNavItem(
+            icon: Icons.person_outline_rounded,
+            selectedIcon: Icons.person_rounded,
+            label: s.navProfile),
       ],
     );
   }

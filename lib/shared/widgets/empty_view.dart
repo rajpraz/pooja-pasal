@@ -26,21 +26,49 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 60, color: AppColors.muted),
-            const SizedBox(height: 16),
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.accent.withValues(alpha: 0.16),
+                    AppColors.accent.withValues(alpha: 0.05),
+                  ],
+                ),
+              ),
+              child: Icon(icon, size: 44, color: AppColors.accent),
+            ),
+            const SizedBox(height: 18),
             Text(title,
                 textAlign: TextAlign.center,
                 style:
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             if (subtitle != null) ...[
               const SizedBox(height: 6),
-              Text(subtitle!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.muted)),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
+                child: Text(subtitle!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.muted, height: 1.4)),
+              ),
             ],
             if (action != null) ...[
               const SizedBox(height: 20),
-              action!,
+              FilledButtonTheme(
+                data: FilledButtonThemeData(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 14),
+                  ),
+                ),
+                child: action!,
+              ),
             ],
           ],
         ),

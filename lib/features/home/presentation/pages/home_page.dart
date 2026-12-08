@@ -6,6 +6,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
+import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/addresses/presentation/providers/address_providers.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -175,15 +176,18 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      extendBody: true,
       drawer: _buildDrawer(context),
       body: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
           onRefresh: refresh,
           color: AppColors.primary,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: EdgeInsets.fromLTRB(
+                  16, 16, 16, 16 + CurvyNavBar.clearance(context)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

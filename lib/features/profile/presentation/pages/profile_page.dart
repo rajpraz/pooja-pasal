@@ -8,6 +8,7 @@ import 'package:pooja_pasal/app/theme/theme_mode_provider.dart';
 import 'package:pooja_pasal/core/l10n/app_language.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
+import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/core/widgets/privacy_policy_link.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/profile/presentation/widgets/delete_account_dialog.dart';
@@ -93,9 +94,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      extendBody: true,
       body: SafeArea(
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.all(16.0),
+          padding: EdgeInsets.fromLTRB(
+              16, 16, 16, 16 + CurvyNavBar.clearance(context)),
           children: [
             Container(
               padding: const EdgeInsets.all(18),

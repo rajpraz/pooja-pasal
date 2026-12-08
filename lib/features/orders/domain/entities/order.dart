@@ -148,6 +148,10 @@ class PoojaOrder {
   final DateTime? createdAt;
   final String? couponCode;
 
+  /// Who placed the order and how to reach them (as at checkout).
+  final String customerName;
+  final String customerPhone;
+
   /// The buyer's puja date (a calendar day, no time): the shop must
   /// deliver on or before it. Null when the buyer didn't set one.
   final DateTime? neededBy;
@@ -193,6 +197,8 @@ class PoojaOrder {
     this.statusHistory = const [],
     this.createdAt,
     this.couponCode,
+    this.customerName = '',
+    this.customerPhone = '',
     this.neededBy,
     this.buyerNote = '',
     this.fulfilment = 'delivery',
@@ -229,6 +235,8 @@ class PoojaOrder {
           map.objects('statusHistory').map(StatusHistoryEntry.fromMap).toList(),
       createdAt: map.date('createdAt'),
       couponCode: map.strOrNull('couponCode'),
+      customerName: map.str('customerName'),
+      customerPhone: map.str('customerPhone'),
       neededBy: parsePujaDate(map.strOrNull('neededBy')),
       buyerNote: map.str('buyerNote'),
       fulfilment: map.str('fulfilment', 'delivery'),

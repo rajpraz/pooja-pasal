@@ -4,8 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `adminAllOrdersProvider` list (`null` = all) — no extra request per
 /// filter tab, matching the seller order filter pattern.
 class AdminOrderStatusFilterNotifier extends Notifier<String?> {
+  AdminOrderStatusFilterNotifier([this.initial]);
+
+  /// Where the list starts, e.g. pending when opened from the dashboard.
+  final String? initial;
+
   @override
-  String? build() => null;
+  String? build() => initial;
 
   void set(String? status) => state = status;
 }

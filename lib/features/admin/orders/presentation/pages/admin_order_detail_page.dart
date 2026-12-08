@@ -4,14 +4,14 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
-import 'package:pooja_pasal/features/admin/orders/presentation/pages/admin_orders_page.dart'
-    show statusColor;
+import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/puja_date_info.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/shop_parts_card.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Mirrors the API's `Order::TRANSITIONS` exactly — this is a UI hint for
 /// which buttons to offer, not the authority; every tap still goes through
@@ -49,8 +49,8 @@ class AdminOrderDetailPage extends ConsumerWidget {
               child: Text(tr('Cancel'))),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child:
-                Text(tr('Confirm'), style: TextStyle(color: statusColor(to))),
+            child: Text(tr('Confirm'),
+                style: TextStyle(color: orderStatusColor(to))),
           ),
         ],
       ),
@@ -133,22 +133,42 @@ class AdminOrderDetailPage extends ConsumerWidget {
                           [order.id.substring(0, order.id.length.clamp(0, 8))]),
                       style: const TextStyle(
                           fontSize: 18, fontWeight: FontWeight.bold)),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: statusColor(order.status).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(trCode(order.status).toUpperCase(),
-                        style: TextStyle(
-                            color: statusColor(order.status),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 11)),
-                  ),
+                  StatusPill(
+                      label: trCode(order.status).toUpperCase(),
+                      color: orderStatusColor(order.status)),
                 ],
               ),
               const SizedBox(height: 12),
+              if (order.customerName.trim().isNotEmpty)
+                AdminCard(
+                  child: Row(
+                    children: [
+                      InitialAvatar(name: order.customerName),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(order.customerName,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
+                            if (order.customerPhone.isNotEmpty)
+                              Text(order.customerPhone,
+                                  style: TextStyle(
+                                      color: AppColors.muted, fontSize: 13)),
+                          ],
+                        ),
+                      ),
+                      if (order.customerPhone.isNotEmpty)
+                        IconButton.filledTonal(
+                          tooltip: tr('Call buyer'),
+                          icon: const Icon(Icons.call_outlined),
+                          onPressed: () => launchUrl(
+                              Uri(scheme: 'tel', path: order.customerPhone)),
+                        ),
+                    ],
+                  ),
+                ),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(14),
@@ -216,7 +236,7 @@ class AdminOrderDetailPage extends ConsumerWidget {
                     child: Row(
                       children: [
                         Icon(Icons.circle,
-                            size: 8, color: statusColor(entry.status)),
+                            size: 8, color: orderStatusColor(entry.status)),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(
@@ -275,7 +295,7 @@ class AdminOrderDetailPage extends ConsumerWidget {
                             : () =>
                                 _changeStatus(context, ref, order.id, option),
                         style: OutlinedButton.styleFrom(
-                            foregroundColor: statusColor(option),
+                            foregroundColor: orderStatusColor(option),
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 10)),
                         child: Text(tr('Mark as {0}{1}',

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/features/admin/orders/presentation/providers/admin_order_filter_provider.dart';
+import 'package:pooja_pasal/features/admin/shared/admin_bottom_nav.dart';
+import 'package:pooja_pasal/features/admin/shared/admin_order_row.dart';
+import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
@@ -17,38 +19,38 @@ String _filterLabel(String? status) => status == null
         ? trCode(status)
         : status[0].toUpperCase() + status.substring(1);
 
-Color statusColor(String status) {
-  switch (status) {
-    case 'confirmed':
-    case 'processing':
-      return AppColors.khaltiPurple;
-    case 'shipped':
-      return AppColors.fonepayBlue;
-    case 'delivered':
-      return AppColors.success;
-    case 'cancelled':
-    case 'returned':
-    case 'refunded':
-      return AppColors.error;
-    default:
-      return AppColors.accent;
-  }
-}
-
 /// Every order across every buyer, most recent 200 (bounded — see
-/// `adminAllOrdersProvider`). Tap through to `AdminOrderDetailPage` for
-/// full item/buyer/statusHistory detail and status changes.
-class AdminOrdersPage extends ConsumerWidget {
+/// `adminAllOrdersProvider`), newest first, searchable by buyer, phone or
+/// order number. Tap through to `AdminOrderDetailPage` for full
+/// item/buyer/statusHistory detail and status changes.
+class AdminOrdersPage extends ConsumerStatefulWidget {
   const AdminOrdersPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AdminOrdersPage> createState() => _AdminOrdersPageState();
+}
+
+class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
+  String _query = '';
+
+  bool _search(PoojaOrder o) {
+    final q = _query.trim().toLowerCase().replaceFirst('#', '');
+    if (q.isEmpty) return true;
+    return '${o.id} ${o.customerName} ${o.customerPhone}'
+        .toLowerCase()
+        .contains(q);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final ordersAsync = ref.watch(adminAllOrdersProvider);
     final activeFilter = ref.watch(adminOrderStatusFilterProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(tr('Orders'))),
+      extendBody: true,
+      bottomNavigationBar: const AdminBottomNav(currentIndex: 1),
       body: ordersAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
@@ -63,89 +65,53 @@ class AdminOrdersPage extends ConsumerWidget {
               subtitle: tr('Orders placed by buyers will show up here.'),
             );
           }
+          final searched = allOrders.where(_search).toList()
+            ..sort((a, b) => (b.createdAt ?? DateTime(0))
+                .compareTo(a.createdAt ?? DateTime(0)));
           final orders = activeFilter == null
-              ? allOrders
-              : allOrders.where((o) => o.status == activeFilter).toList();
+              ? searched
+              : searched.where((o) => o.status == activeFilter).toList();
 
           return Column(
             children: [
-              SizedBox(
-                height: 44,
-                child: ListView.separated(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: adminOrderFilterTabs.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final tab = adminOrderFilterTabs[index];
-                    final selected = tab == activeFilter;
-                    final count = tab == null
-                        ? allOrders.length
-                        : allOrders.where((o) => o.status == tab).length;
-                    return ChoiceChip(
-                      label: Text('${_filterLabel(tab)} ($count)'),
-                      selected: selected,
-                      onSelected: (_) => ref
-                          .read(adminOrderStatusFilterProvider.notifier)
-                          .set(tab),
-                      selectedColor: AppColors.accent.withValues(alpha: 0.2),
-                      labelStyle: TextStyle(
-                          color: selected ? AppColors.accent : AppColors.muted,
-                          fontWeight:
-                              selected ? FontWeight.w600 : FontWeight.normal,
-                          fontSize: 12),
-                    );
-                  },
-                ),
+              AdminSearchField(
+                hint: tr('Search by buyer, phone or order #'),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+              AdminFilterChips<String?>(
+                values: adminOrderFilterTabs,
+                selected: activeFilter,
+                label: _filterLabel,
+                count: (tab) => tab == null
+                    ? searched.length
+                    : searched.where((o) => o.status == tab).length,
+                onSelected: (tab) =>
+                    ref.read(adminOrderStatusFilterProvider.notifier).set(tab),
               ),
               Expanded(
                 child: orders.isEmpty
                     ? EmptyView(
-                        icon: Icons.filter_list_off,
-                        title: tr('No {0} orders',
-                            [_filterLabel(activeFilter).toLowerCase()]),
+                        icon: _query.isEmpty
+                            ? Icons.filter_list_off
+                            : Icons.search_off,
+                        title: _query.isEmpty
+                            ? tr('No {0} orders',
+                                [_filterLabel(activeFilter).toLowerCase()])
+                            : tr('No orders match "{0}"', [_query.trim()]),
                         subtitle: tr('Try a different filter.'),
                       )
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: orders.length,
-                        itemBuilder: (context, index) {
-                          final PoojaOrder order = orders[index];
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            child: ListTile(
-                              title: Text(
-                                  tr('Order #{0}', [
-                                    order.id.substring(
-                                        0, order.id.length.clamp(0, 8))
-                                  ]),
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold)),
-                              subtitle: Text(tr('{0} item(s) • Rs.{1} • {2}', [
-                                order.items.length,
-                                order.totalAmount.toStringAsFixed(2),
-                                trCode(order.paymentStatus).toUpperCase()
-                              ])),
-                              trailing: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: statusColor(order.status)
-                                      .withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(trCode(order.status).toUpperCase(),
-                                    style: TextStyle(
-                                        color: statusColor(order.status),
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 11)),
-                              ),
-                              onTap: () => context.push(
-                                  RouteNames.adminOrderDetailPath(order.id)),
-                            ),
-                          );
-                        },
+                    : RefreshIndicator(
+                        onRefresh: () async =>
+                            ref.invalidate(adminAllOrdersProvider),
+                        child: ListView.builder(
+                          padding: EdgeInsets.fromLTRB(
+                              16, 6, 16, 24 + CurvyNavBar.clearance(context)),
+                          itemCount: orders.length,
+                          itemBuilder: (context, index) => AdminCard(
+                            padding: EdgeInsets.zero,
+                            child: AdminOrderRow(order: orders[index]),
+                          ),
+                        ),
                       ),
               ),
             ],

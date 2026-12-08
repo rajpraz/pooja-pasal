@@ -6,9 +6,12 @@ import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/features/addresses/presentation/pages/addresses_page.dart';
 import 'package:pooja_pasal/features/admin/categories/presentation/pages/admin_categories_page.dart';
 import 'package:pooja_pasal/features/admin/dashboard/presentation/pages/admin_dashboard_page.dart';
+import 'package:pooja_pasal/features/admin/more/admin_more_page.dart';
 import 'package:pooja_pasal/features/admin/orders/presentation/pages/admin_order_detail_page.dart';
 import 'package:pooja_pasal/features/admin/orders/presentation/pages/admin_orders_page.dart';
+import 'package:pooja_pasal/features/admin/orders/presentation/providers/admin_order_filter_provider.dart';
 import 'package:pooja_pasal/features/admin/products/presentation/pages/admin_products_page.dart';
+import 'package:pooja_pasal/features/admin/products/presentation/providers/admin_product_filter_provider.dart';
 import 'package:pooja_pasal/features/admin/reviews/presentation/pages/admin_reviews_page.dart';
 import 'package:pooja_pasal/features/admin/sellers/presentation/pages/admin_seller_detail_page.dart';
 import 'package:pooja_pasal/features/admin/sellers/presentation/pages/admin_sellers_page.dart';
@@ -95,7 +98,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           path: RouteNames.forgotPassword,
           builder: (context, state) => const ForgotPasswordPage()),
       GoRoute(
-          path: RouteNames.home, builder: (context, state) => const HomePage()),
+          path: RouteNames.home,
+          pageBuilder: (context, state) =>
+              _buyerTabPage(state, const HomePage())),
       GoRoute(
           path: RouteNames.products,
           builder: (context, state) => const AllProductsPage()),
@@ -117,17 +122,21 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
           path: RouteNames.categories,
-          builder: (context, state) => const CategoriesPage()),
+          pageBuilder: (context, state) =>
+              _buyerTabPage(state, const CategoriesPage())),
       GoRoute(
         path: RouteNames.categoryProducts,
         builder: (context, state) => CategoryProductsPage(
             category: Uri.decodeComponent(state.pathParameters['category']!)),
       ),
       GoRoute(
-          path: RouteNames.cart, builder: (context, state) => const CartPage()),
+          path: RouteNames.cart,
+          pageBuilder: (context, state) =>
+              _buyerTabPage(state, const CartPage())),
       GoRoute(
           path: RouteNames.wishlist,
-          builder: (context, state) => const WishlistPage()),
+          pageBuilder: (context, state) =>
+              _buyerTabPage(state, const WishlistPage())),
       GoRoute(
           path: RouteNames.addresses,
           builder: (context, state) => const AddressesPage()),
@@ -155,7 +164,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           builder: (context, state) => const NotificationsPage()),
       GoRoute(
           path: RouteNames.profile,
-          builder: (context, state) => const ProfilePage()),
+          pageBuilder: (context, state) =>
+              _buyerTabPage(state, const ProfilePage())),
       GoRoute(
           path: RouteNames.editProfile,
           builder: (context, state) => const EditProfilePage()),
@@ -175,11 +185,17 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             AddProductPage(productId: state.pathParameters['productId']!),
       ),
       GoRoute(
+          path: RouteNames.adminMore,
+          pageBuilder: (context, state) =>
+              _tabPage(state, const AdminMorePage())),
+      GoRoute(
           path: RouteNames.adminDashboard,
-          builder: (context, state) => const AdminDashboardPage()),
+          pageBuilder: (context, state) =>
+              _tabPage(state, const AdminDashboardPage())),
       GoRoute(
           path: RouteNames.adminSellers,
-          builder: (context, state) => const AdminSellersPage()),
+          pageBuilder: (context, state) =>
+              _tabPage(state, const AdminSellersPage())),
       GoRoute(
         path: RouteNames.adminSellerDetail,
         builder: (context, state) =>
@@ -190,10 +206,37 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           builder: (context, state) => const AdminCategoriesPage()),
       GoRoute(
           path: RouteNames.adminProducts,
-          builder: (context, state) => const AdminProductsPage()),
+          pageBuilder: (context, state) {
+            final filter = AdminProductFilter.values
+                .asNameMap()[state.uri.queryParameters['filter']];
+            return _tabPage(
+                state,
+                ProviderScope(
+                  overrides: [
+                    adminProductFilterProvider.overrideWith(() =>
+                        AdminProductFilterNotifier(
+                            filter ?? AdminProductFilter.all)),
+                  ],
+                  child: const AdminProductsPage(),
+                ));
+          }),
       GoRoute(
           path: RouteNames.adminOrders,
-          builder: (context, state) => const AdminOrdersPage()),
+          pageBuilder: (context, state) {
+            final status = state.uri.queryParameters['status'];
+            return _tabPage(
+                state,
+                ProviderScope(
+                  overrides: [
+                    adminOrderStatusFilterProvider.overrideWith(() =>
+                        AdminOrderStatusFilterNotifier(
+                            adminOrderFilterTabs.contains(status)
+                                ? status
+                                : null)),
+                  ],
+                  child: const AdminOrdersPage(),
+                ));
+          }),
       GoRoute(
         path: RouteNames.adminOrderDetail,
         builder: (context, state) =>
@@ -278,3 +321,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// The admin's bottom-bar tabs switch in place, without a page slide, so
+/// the bar stays put and its highlight can glide to the new tab.
+Page<void> _tabPage(GoRouterState state, Widget child) =>
+    NoTransitionPage<void>(key: state.pageKey, child: child);
+
+/// The buyer's bottom-bar tabs cross-fade quickly instead of sliding, so
+/// the bar seems to stay put while its highlight glides to the new tab.
+Page<void> _buyerTabPage(GoRouterState state, Widget child) =>
+    CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 220),
+      reverseTransitionDuration: const Duration(milliseconds: 180),
+      transitionsBuilder: (context, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    );

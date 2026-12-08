@@ -81,6 +81,7 @@ class RouteNames {
       '/seller/products/$productId/edit';
 
   static const adminDashboard = '/admin/dashboard';
+  static const adminMore = '/admin/more';
 
   static const adminSellers = '/admin/sellers';
   static const adminSellerDetail = '/admin/sellers/:uid';

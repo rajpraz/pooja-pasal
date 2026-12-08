@@ -6,6 +6,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/appearance_sheet.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/core/widgets/privacy_policy_link.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/core/widgets/stat_card.dart';
@@ -103,6 +104,7 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      extendBody: true,
       appBar: AppBar(
         title: Text(_tab == 0 ? tr('Sell Pooja Items') : tr('Incoming Orders')),
         actions: [
@@ -177,23 +179,24 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
               child: const Icon(Icons.add),
             )
           : null,
-      bottomNavigationBar: BottomNavigationBar(
+      bottomNavigationBar: CurvyNavBar(
+        group: 'seller',
         currentIndex: _tab,
         onTap: (i) => setState(() => _tab = i),
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: AppColors.accent,
         items: [
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.storefront_outlined),
+          CurvyNavItem(
+              icon: Icons.storefront_outlined,
+              selectedIcon: Icons.storefront_rounded,
               label: tr('My Products')),
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.receipt_long_outlined),
+          CurvyNavItem(
+              icon: Icons.receipt_long_outlined,
+              selectedIcon: Icons.receipt_long_rounded,
               label: tr('Orders')),
         ],
       ),
       body: _tab == 0
           ? Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -298,8 +301,9 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                           );
                         }
                         return ListView.builder(
-                          // Room for the "+" button over the last row.
-                          padding: const EdgeInsets.only(bottom: 88),
+                          // Room for the bar and the "+" button above it.
+                          padding: EdgeInsets.only(
+                              bottom: 88 + CurvyNavBar.clearance(context)),
                           itemCount: products.length,
                           itemBuilder: (context, index) {
                             final product = products[index];

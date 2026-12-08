@@ -263,7 +263,9 @@ class SellerOrdersPage extends ConsumerWidget {
                       subtitle: tr('Try a different filter.'),
                     )
                   : ListView.builder(
-                      padding: const EdgeInsets.all(16),
+                      // The host page's bottom bar floats over this list.
+                      padding: EdgeInsets.fromLTRB(16, 16, 16,
+                          16 + MediaQuery.paddingOf(context).bottom),
                       itemCount: orders.length,
                       itemBuilder: (context, index) {
                         final order = orders[index];

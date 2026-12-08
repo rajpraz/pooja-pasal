@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
+import 'package:pooja_pasal/core/widgets/product_image.dart';
+import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/features/reviews/domain/entities/review.dart';
 import 'package:pooja_pasal/features/reviews/presentation/providers/review_providers.dart';
@@ -11,9 +14,8 @@ import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// Admin review moderation — a bounded (most-recent-100) list, not the
-/// whole `reviews` collection. Reviewer identity is never resolved beyond
-/// the "Verified Purchase" badge already used on the buyer-facing product
-/// review list, matching that page's choice not to expose buyer PII.
+/// whole `reviews` collection. Admins see who wrote each review and when
+/// (buyers never see other buyers' names on product pages).
 class AdminReviewsPage extends ConsumerWidget {
   const AdminReviewsPage({super.key});
 
@@ -75,73 +77,106 @@ class AdminReviewsPage extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(adminRecentReviewsProvider),
             child: ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               itemCount: reviews.length,
               itemBuilder: (context, index) {
                 final review = reviews[index];
-                final productAsync =
-                    ref.watch(productProvider(review.productId));
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                productAsync.value?.name ?? review.productId,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                final product =
+                    ref.watch(productProvider(review.productId)).value;
+                final reviewer = review.buyerName.trim().isEmpty
+                    ? tr('Deleted account')
+                    : review.buyerName.trim();
+                return AdminCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: SizedBox(
+                              width: 44,
+                              height: 44,
+                              child: ProductImage(
+                                  url: product?.image ?? '',
+                                  category: product?.category ?? '',
+                                  name: product?.name ?? ''),
                             ),
-                            IconButton(
-                              icon: Icon(Icons.delete_outline,
-                                  color: AppColors.error),
-                              tooltip: tr('Delete review'),
-                              onPressed: isBusy
-                                  ? null
-                                  : () => _confirmDelete(context, ref, review),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  product?.name ?? tr('Product'),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w600),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 3),
+                                Row(
+                                  children: [
+                                    for (var i = 0; i < 5; i++)
+                                      Icon(
+                                        i < review.rating
+                                            ? Icons.star_rounded
+                                            : Icons.star_outline_rounded,
+                                        size: 16,
+                                        color: AppColors.accent,
+                                      ),
+                                  ],
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            ...List.generate(
-                              5,
-                              (i) => Icon(
-                                i < review.rating
-                                    ? Icons.star
-                                    : Icons.star_border,
-                                size: 14,
-                                color: AppColors.accent,
-                              ),
-                            ),
-                            if (review.verifiedPurchase) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                    color: AppColors.success
-                                        .withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(6)),
-                                child: Text(tr('Verified Purchase'),
-                                    style: TextStyle(
-                                        fontSize: 10,
-                                        color: AppColors.success)),
-                              ),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(review.text, style: const TextStyle(fontSize: 13)),
+                          ),
+                          IconButton(
+                            icon: Icon(Icons.delete_outline,
+                                color: AppColors.error),
+                            tooltip: tr('Delete review'),
+                            onPressed: isBusy
+                                ? null
+                                : () => _confirmDelete(context, ref, review),
+                          ),
+                        ],
+                      ),
+                      if (review.text.trim().isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Text(review.text,
+                            style: TextStyle(
+                                fontSize: 13.5,
+                                height: 1.4,
+                                color: AppColors.text)),
                       ],
-                    ),
+                      const SizedBox(height: 10),
+                      Divider(height: 1, color: AppColors.border),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          InitialAvatar(name: reviewer, size: 26),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              [
+                                reviewer,
+                                if (review.createdAt != null)
+                                  timeAgo(review.createdAt)
+                              ].join(' • '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  color: AppColors.muted, fontSize: 12),
+                            ),
+                          ),
+                          if (review.verifiedPurchase)
+                            StatusPill(
+                                label: tr('Verified Purchase'),
+                                color: AppColors.success,
+                                icon: Icons.verified_outlined),
+                        ],
+                      ),
+                    ],
                   ),
                 );
               },

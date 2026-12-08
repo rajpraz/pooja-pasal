@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/admin/users/presentation/providers/admin_user_providers.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/app_user.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
@@ -83,41 +84,45 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             itemCount: filtered.length,
             itemBuilder: (context, index) {
               final AppUser user = filtered[index];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: AppColors.card,
-                    backgroundImage: user.photoUrl.isNotEmpty
-                        ? NetworkImage(user.photoUrl)
-                        : null,
-                    child: user.photoUrl.isEmpty
-                        ? Icon(Icons.person, color: AppColors.primary)
-                        : null,
-                  ),
-                  title: Text(user.name.isEmpty ? tr('(no name)') : user.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(user.email,
-                      style: TextStyle(color: AppColors.muted)),
-                  trailing: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: _roleColor(user.role).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(20),
+              final name = user.name.isEmpty ? tr('(no name)') : user.name;
+              return AdminCard(
+                onTap: () =>
+                    context.push(RouteNames.adminUserDetailPath(user.uid)),
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    InitialAvatar(
+                        name: user.name.isEmpty ? user.email : user.name,
+                        imageUrl: user.photoUrl),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.text)),
+                          const SizedBox(height: 2),
+                          Text(user.email,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  color: AppColors.muted, fontSize: 12.5)),
+                        ],
+                      ),
                     ),
-                    child: Text(trCode(user.role).toUpperCase(),
-                        style: TextStyle(
-                            color: _roleColor(user.role),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 11)),
-                  ),
-                  onTap: () =>
-                      context.push(RouteNames.adminUserDetailPath(user.uid)),
+                    const SizedBox(width: 8),
+                    StatusPill(
+                        label: trCode(user.role).toUpperCase(),
+                        color: _roleColor(user.role)),
+                  ],
                 ),
               );
             },

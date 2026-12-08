@@ -1,20 +1,24 @@
 import 'package:flutter/foundation.dart';
 
-/// Where the Laravel API (../pooja-pasal_backend) lives.
+/// Where the Laravel API (../pooja_pasal_backend) lives.
 ///
-/// Override at build time with
-/// `flutter run --dart-define=API_BASE_URL=https://shop.example.com/api`.
-/// Without an override, builds talk to a local `php artisan serve` (the
-/// Android emulator reaches the host machine via 10.0.2.2).
+/// Builds talk to the hosted API on Render by default. Override at build
+/// time with `--dart-define=API_BASE_URL=<url>`, or pass
+/// `--dart-define=API_BASE_URL=local` to use a local
+/// `php artisan serve --port=8001` (the Android emulator reaches the host
+/// machine via 10.0.2.2).
 abstract final class ApiConfig {
+  static const String hosted = 'https://pooja-pasal-api.onrender.com/api';
+
   static const String _override = String.fromEnvironment('API_BASE_URL');
 
   static String get baseUrl {
-    if (_override.isNotEmpty) return _override;
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8001/api';
+    if (_override == 'local') {
+      return !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+          ? 'http://10.0.2.2:8001/api'
+          : 'http://127.0.0.1:8001/api';
     }
-    return 'http://127.0.0.1:8001/api';
+    return _override.isNotEmpty ? _override : hosted;
   }
 
   /// The public privacy policy page the API serves next to `/api`.

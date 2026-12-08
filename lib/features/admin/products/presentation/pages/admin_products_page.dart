@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
+import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/admin/products/presentation/providers/admin_product_filter_provider.dart';
+import 'package:pooja_pasal/features/admin/shared/admin_bottom_nav.dart';
+import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
@@ -16,8 +20,21 @@ import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 /// `ProductRepository.updateProduct` sellers use on their own products —
 /// the API lets admins manage any product. Deliberately does NOT support
 /// reassigning a product's seller.
-class AdminProductsPage extends ConsumerWidget {
+class AdminProductsPage extends ConsumerStatefulWidget {
   const AdminProductsPage({super.key});
+
+  @override
+  ConsumerState<AdminProductsPage> createState() => _AdminProductsPageState();
+}
+
+class _AdminProductsPageState extends ConsumerState<AdminProductsPage> {
+  String _query = '';
+
+  bool _search(Product p) {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return '${p.name} ${p.sellerName} ${p.category}'.toLowerCase().contains(q);
+  }
 
   bool _matches(Product p, AdminProductFilter filter) {
     switch (filter) {
@@ -136,13 +153,15 @@ class AdminProductsPage extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final productsAsync = ref.watch(adminAllProductsProvider);
     final filter = ref.watch(adminProductFilterProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(tr('Products'))),
+      extendBody: true,
+      bottomNavigationBar: const AdminBottomNav(currentIndex: 2),
       body: productsAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
@@ -150,107 +169,147 @@ class AdminProductsPage extends ConsumerWidget {
             error: err,
             onRetry: () => ref.invalidate(adminAllProductsProvider)),
         data: (allProducts) {
-          final filtered =
-              allProducts.where((p) => _matches(p, filter)).toList();
+          final searched = allProducts.where(_search).toList();
+          final filtered = searched.where((p) => _matches(p, filter)).toList();
           return Column(
             children: [
-              SizedBox(
-                height: 44,
-                child: ListView.separated(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: AdminProductFilter.values.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final f = AdminProductFilter.values[index];
-                    final selected = f == filter;
-                    final count =
-                        allProducts.where((p) => _matches(p, f)).length;
-                    return ChoiceChip(
-                      label: Text('${_label(f)} ($count)'),
-                      selected: selected,
-                      onSelected: (_) =>
-                          ref.read(adminProductFilterProvider.notifier).set(f),
-                      selectedColor: AppColors.accent.withValues(alpha: 0.2),
-                      labelStyle: TextStyle(
-                          color: selected ? AppColors.accent : AppColors.muted,
-                          fontWeight:
-                              selected ? FontWeight.w600 : FontWeight.normal,
-                          fontSize: 12),
-                    );
-                  },
-                ),
+              AdminSearchField(
+                hint: tr('Search products or shops'),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+              AdminFilterChips<AdminProductFilter>(
+                values: AdminProductFilter.values,
+                selected: filter,
+                label: _label,
+                count: (f) => searched.where((p) => _matches(p, f)).length,
+                onSelected: (f) =>
+                    ref.read(adminProductFilterProvider.notifier).set(f),
               ),
               Expanded(
                 child: filtered.isEmpty
                     ? EmptyView(
-                        icon: Icons.inventory_2_outlined,
-                        title: tr(
-                            'No {0} products', [_label(filter).toLowerCase()]),
+                        icon: _query.isEmpty
+                            ? Icons.inventory_2_outlined
+                            : Icons.search_off,
+                        title: _query.isEmpty
+                            ? tr('No {0} products',
+                                [_label(filter).toLowerCase()])
+                            : tr('No products match "{0}"', [_query.trim()]),
                         subtitle: tr('Try a different filter.'),
                       )
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: filtered.length,
-                        itemBuilder: (context, index) {
-                          final product = filtered[index];
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            child: ListTile(
-                              leading: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: SizedBox(
-                                  width: 48,
-                                  height: 48,
-                                  child: ProductImage(
-                                      url: product.image,
-                                      category: product.category,
-                                      name: product.name),
-                                ),
-                              ),
-                              title: Text(product.name,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w600)),
-                              subtitle: Text(tr('Rs.{0} • Stock: {1}{2}', [
-                                product.price.toStringAsFixed(0),
-                                product.stock,
-                                product.isOutOfStock
-                                    ? ' (out)'
-                                    : product.isLowStock
-                                        ? ' (low)'
-                                        : ''
-                              ])),
-                              trailing: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: (product.isActive
-                                          ? AppColors.success
-                                          : AppColors.muted)
-                                      .withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                    product.isActive
-                                        ? tr('ACTIVE')
-                                        : tr('INACTIVE'),
-                                    style: TextStyle(
-                                        color: product.isActive
-                                            ? AppColors.success
-                                            : AppColors.muted,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 10)),
-                              ),
+                    : RefreshIndicator(
+                        onRefresh: () async =>
+                            ref.invalidate(adminAllProductsProvider),
+                        child: ListView.builder(
+                          padding: EdgeInsets.fromLTRB(
+                              16, 6, 16, 24 + CurvyNavBar.clearance(context)),
+                          itemCount: filtered.length,
+                          itemBuilder: (context, index) {
+                            final product = filtered[index];
+                            return _ProductRow(
+                              product: product,
                               onTap: () => _showDetail(context, ref, product),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
               ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _ProductRow extends StatelessWidget {
+  final Product product;
+  final VoidCallback onTap;
+
+  const _ProductRow({required this.product, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final stockColor = product.isOutOfStock
+        ? AppColors.error
+        : product.isLowStock
+            ? AppColors.festivalRose
+            : AppColors.success;
+    final stockText = product.isOutOfStock
+        ? tr('Out of stock')
+        : product.isLowStock
+            ? tr('{0} left', [product.stock])
+            : tr('{0} in stock', [product.stock]);
+    return AdminCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(10),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 60,
+              height: 60,
+              child: ProductImage(
+                  url: product.image,
+                  category: product.category,
+                  name: product.name),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600, color: AppColors.text)),
+                const SizedBox(height: 2),
+                Text(
+                    [
+                      if (product.sellerName.isNotEmpty) product.sellerName,
+                      if (product.category.isNotEmpty) product.category,
+                    ].join(' • '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Text(formatRs(product.price),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.text)),
+                    const SizedBox(width: 10),
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                          color: stockColor, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(stockText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: stockColor,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          StatusPill(
+            label: product.isActive ? tr('LIVE') : tr('HIDDEN'),
+            color: product.isActive ? AppColors.success : AppColors.muted,
+          ),
+        ],
       ),
     );
   }

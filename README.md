@@ -61,19 +61,20 @@ change the data (orders, notifications).
    cd ../pooja-pasal_backend
    composer install && cp .env.example .env && php artisan key:generate
    touch database/database.sqlite && php artisan migrate --seed && php artisan storage:link
-   php artisan serve            # http://127.0.0.1:8000
+   php artisan serve --port=8001   # http://127.0.0.1:8001
    ```
 2. Run the app:
    ```bash
    flutter pub get
    flutter run
    ```
-   Debug builds talk to `http://127.0.0.1:8000/api` (iOS simulator, desktop)
-   or `http://10.0.2.2:8000/api` (Android emulator). For a phone or a
-   deployed API pass the URL:
+   Builds talk to the hosted API, `https://pooja-pasal-api.onrender.com/api`,
+   by default. To use the local backend from step 1 instead, pass `local`
+   (iOS simulator and desktop use `127.0.0.1:8001`, the Android emulator
+   `10.0.2.2:8001`); for anything else pass the full URL:
    ```bash
-   flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api   # serve with --host=0.0.0.0
-   flutter build appbundle --release --dart-define=API_BASE_URL=https://shop.example.com/api
+   flutter run --dart-define=API_BASE_URL=local
+   flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8001/api   # serve with --host=0.0.0.0
    ```
    Release builds need an **https** URL; only debug builds allow plain HTTP.
 

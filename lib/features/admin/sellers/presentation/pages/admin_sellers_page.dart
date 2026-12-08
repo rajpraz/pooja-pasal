@@ -5,8 +5,12 @@ import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
+import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/features/admin/sellers/domain/entities/seller_application.dart';
 import 'package:pooja_pasal/features/admin/sellers/presentation/providers/admin_seller_providers.dart';
+import 'package:pooja_pasal/features/admin/shared/admin_bottom_nav.dart';
+import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/app_user.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
@@ -25,6 +29,8 @@ class AdminSellersPage extends StatelessWidget {
       length: 2,
       child: Scaffold(
         backgroundColor: AppColors.background,
+        extendBody: true,
+        bottomNavigationBar: const AdminBottomNav(currentIndex: 3),
         appBar: AppBar(
           title: Text(tr('Sellers')),
           bottom: TabBar(tabs: [
@@ -61,23 +67,41 @@ class _AllSellersTab extends ConsumerWidget {
           );
         }
         return ListView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(
+              16, 16, 16, 16 + CurvyNavBar.clearance(context)),
           itemCount: sellers.length,
           itemBuilder: (context, index) {
             final AppUser seller = sellers[index];
-            return Card(
-              margin: const EdgeInsets.only(bottom: 10),
-              child: ListTile(
-                leading:
-                    Icon(Icons.storefront_outlined, color: AppColors.primary),
-                title: Text(seller.name.isEmpty ? seller.email : seller.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(seller.email,
-                    style: TextStyle(color: AppColors.muted)),
-                trailing: Icon(Icons.arrow_forward_ios,
-                    size: 14, color: AppColors.muted),
-                onTap: () =>
-                    context.push(RouteNames.adminSellerDetailPath(seller.uid)),
+            final name = seller.name.isEmpty ? seller.email : seller.name;
+            return AdminCard(
+              onTap: () =>
+                  context.push(RouteNames.adminSellerDetailPath(seller.uid)),
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  InitialAvatar(name: name, imageUrl: seller.photoUrl),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.text)),
+                        const SizedBox(height: 2),
+                        Text(seller.email,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: AppColors.muted, fontSize: 12.5)),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: AppColors.muted),
+                ],
               ),
             );
           },
@@ -191,69 +215,122 @@ class _PendingApplicationsTab extends ConsumerWidget {
           );
         }
         return ListView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(
+              16, 16, 16, 16 + CurvyNavBar.clearance(context)),
           itemCount: applications.length,
           itemBuilder: (context, index) {
             final app = applications[index];
-            return Card(
+            return AdminCard(
               margin: const EdgeInsets.only(bottom: 12),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(app.shopName,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 16)),
-                    const SizedBox(height: 4),
-                    // Who is applying, not just the shop they want to open.
-                    if (app.name.isNotEmpty || app.email.isNotEmpty)
-                      Text(
-                          [app.name, app.email]
-                              .where((part) => part.isNotEmpty)
-                              .join(' • '),
-                          style: TextStyle(color: AppColors.muted)),
-                    Text(tr('Phone: {0}', [app.phone]),
-                        style: TextStyle(color: AppColors.muted)),
-                    if (app.reason.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(app.reason,
-                          style:
-                              TextStyle(color: AppColors.muted, fontSize: 13)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      InitialAvatar(name: app.shopName, size: 46),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(app.shopName,
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 16,
+                                    color: AppColors.text)),
+                            if (app.createdAt != null)
+                              Text(tr('Applied {0}', [timeAgo(app.createdAt)]),
+                                  style: TextStyle(
+                                      color: AppColors.muted, fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      StatusPill(label: tr('NEW'), color: AppColors.accent),
                     ],
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: isBusy
-                                ? null
-                                : () => _reject(context, ref, app),
-                            style: OutlinedButton.styleFrom(
-                                foregroundColor: AppColors.error),
-                            child: Text(tr('Reject')),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: isBusy
-                                ? null
-                                : () => _approve(context, ref, app),
-                            style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.success),
-                            child: Text(tr('Approve')),
-                          ),
-                        ),
-                      ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (app.name.isNotEmpty)
+                    _InfoLine(icon: Icons.person_outline, text: app.name),
+                  if (app.email.isNotEmpty)
+                    _InfoLine(icon: Icons.mail_outline, text: app.email),
+                  if (app.phone.isNotEmpty)
+                    _InfoLine(icon: Icons.call_outlined, text: app.phone),
+                  if (app.reason.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text('"${app.reason}"',
+                          style: TextStyle(
+                              color: AppColors.text,
+                              fontSize: 13,
+                              height: 1.4,
+                              fontStyle: FontStyle.italic)),
                     ),
                   ],
-                ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed:
+                              isBusy ? null : () => _reject(context, ref, app),
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                          style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.error,
+                              side: BorderSide(
+                                  color:
+                                      AppColors.error.withValues(alpha: 0.5))),
+                          label: Text(tr('Reject')),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed:
+                              isBusy ? null : () => _approve(context, ref, app),
+                          icon: const Icon(Icons.check_rounded, size: 18),
+                          style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.success),
+                          label: Text(tr('Approve')),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             );
           },
         );
       },
+    );
+  }
+}
+
+class _InfoLine extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _InfoLine({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: AppColors.muted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(text,
+                style: TextStyle(color: AppColors.text, fontSize: 13.5)),
+          ),
+        ],
+      ),
     );
   }
 }

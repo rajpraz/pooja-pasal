@@ -10,10 +10,12 @@ import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
+import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/home_banner.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/support_info.dart';
 import 'package:pooja_pasal/features/storefront/presentation/providers/storefront_providers.dart';
+import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
@@ -145,7 +147,7 @@ class _BannersTabState extends ConsumerState<_BannersTab> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      floatingActionButton: banners.length >= _maxBanners
+      floatingActionButton: banners.isEmpty || banners.length >= _maxBanners
           ? null
           : FloatingActionButton.extended(
               onPressed: _busy ? null : _add,
@@ -155,18 +157,20 @@ class _BannersTabState extends ConsumerState<_BannersTab> {
       bottomNavigationBar:
           _SaveBar(visible: _dirty, busy: _busy, onSave: _save),
       body: banners.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  tr('No banners. The home screen skips the banner strip until you add one.\nWide images (about 2.2 : 1) look best.'),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.muted),
-                ),
+          ? EmptyView(
+              icon: Icons.view_carousel_outlined,
+              title: tr('No home banners yet'),
+              subtitle: tr(
+                  'Banners slide across the top of the home screen, great for festival offers. Wide images (about 2.2 : 1) look best.'),
+              action: FilledButton.icon(
+                onPressed: _busy ? null : _add,
+                icon: const Icon(Icons.add_photo_alternate_outlined),
+                label: Text(tr('Add your first banner')),
               ),
             )
           : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              padding: EdgeInsets.fromLTRB(16, 16, 16,
+                  fabClearance + MediaQuery.paddingOf(context).bottom),
               itemCount: banners.length,
               itemBuilder: (context, i) {
                 final b = banners[i];

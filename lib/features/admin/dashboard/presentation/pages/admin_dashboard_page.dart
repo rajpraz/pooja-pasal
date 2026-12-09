@@ -383,7 +383,7 @@ class _Title extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.accent)),
+                      color: AppColors.accentStrong)),
             ),
         ],
       ),
@@ -544,7 +544,7 @@ class _TodoList extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.accent)),
+                    color: AppColors.accentStrong)),
           ),
           onTap: () => context.go(route),
         ),
@@ -607,7 +607,7 @@ class _FestivalRow extends StatelessWidget {
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.5,
-                      color: AppColors.accent)),
+                      color: AppColors.accentStrong)),
               Text(formatCount(f.date.day),
                   style: TextStyle(
                       fontSize: 18,

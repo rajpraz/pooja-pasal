@@ -19,6 +19,7 @@ import 'package:pooja_pasal/features/seller/dashboard/domain/entities/seller_das
 import 'package:pooja_pasal/features/seller/dashboard/presentation/providers/seller_dashboard_stats_provider.dart';
 import 'package:pooja_pasal/features/seller/orders/presentation/pages/seller_orders_page.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
+import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 class SellerDashboardPage extends ConsumerStatefulWidget {
   const SellerDashboardPage({super.key});
@@ -98,83 +99,23 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
     if (uid == null) {
       return Scaffold(body: Center(child: Text(tr('Not signed in'))));
     }
-    final productsAsync = ref.watch(sellerProductsProvider(uid));
-    final statsAsync = ref.watch(sellerDashboardStatsProvider(uid));
-    final stats = statsAsync.value ?? const SellerDashboardStats();
+    final stats = ref.watch(sellerDashboardStatsProvider(uid)).value ??
+        const SellerDashboardStats();
+
+    final titles = [
+      tr('Today'),
+      tr('My Products'),
+      tr('Incoming Orders'),
+      tr('More'),
+    ];
 
     return Scaffold(
       backgroundColor: AppColors.background,
       extendBody: true,
-      appBar: AppBar(
-        title: Text(_tab == 0 ? tr('Sell Pooja Items') : tr('Incoming Orders')),
-        actions: [
-          PopupMenuButton<String>(
-            tooltip: tr('My shop'),
-            icon: const Icon(Icons.storefront),
-            onSelected: (route) => context.push(route),
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                  value: RouteNames.sellerCounterSales,
-                  child: ListTile(
-                      leading: const Icon(Icons.point_of_sale),
-                      title: Text(tr('Counter sales')))),
-              PopupMenuItem(
-                  value: RouteNames.sellerSettlement,
-                  child: ListTile(
-                      leading:
-                          const Icon(Icons.account_balance_wallet_outlined),
-                      title: Text(tr('Payouts')))),
-              PopupMenuItem(
-                  value: RouteNames.sellerReports,
-                  child: ListTile(
-                      leading: const Icon(Icons.bar_chart_outlined),
-                      title: Text(tr('Sales report')))),
-              PopupMenuItem(
-                  value: RouteNames.sellerCoupons,
-                  child: ListTile(
-                      leading: const Icon(Icons.local_offer_outlined),
-                      title: Text(tr('Coupons')))),
-              PopupMenuItem(
-                  value: RouteNames.sellerKits,
-                  child: ListTile(
-                      leading: const Icon(Icons.checklist_outlined),
-                      title: Text(tr('Pooja kits')))),
-              PopupMenuItem(
-                  value: RouteNames.sellerShopProfile,
-                  child: ListTile(
-                      leading: const Icon(Icons.edit_note_outlined),
-                      title: Text(tr('Shop profile')))),
-              PopupMenuItem(
-                  value: RouteNames.shopPath(uid),
-                  child: ListTile(
-                      leading: const Icon(Icons.visibility_outlined),
-                      title: Text(tr('View my shop')))),
-            ],
-          ),
-          const AppearanceButton(),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: logout,
-            tooltip: tr('Logout'),
-          ),
-          PopupMenuButton<void>(
-            tooltip: tr('More'),
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                onTap: () => openPrivacyPolicy(context),
-                child: Text(tr('Privacy Policy')),
-              ),
-              PopupMenuItem(
-                onTap: _deleteAccount,
-                child: Text(tr('Delete account'),
-                    style: TextStyle(color: AppColors.error)),
-              ),
-            ],
-          ),
-        ],
-      ),
-      floatingActionButton: _tab == 0
+      appBar: AppBar(title: Text(titles[_tab])),
+      floatingActionButton: _tab == 1
           ? FloatingActionButton(
+              tooltip: tr('Add Product'),
               onPressed: () => context.push(RouteNames.sellerProductNew),
               child: const Icon(Icons.add),
             )
@@ -185,237 +126,411 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
         onTap: (i) => setState(() => _tab = i),
         items: [
           CurvyNavItem(
+              icon: Icons.today_outlined,
+              selectedIcon: Icons.today_rounded,
+              label: tr('Today')),
+          CurvyNavItem(
               icon: Icons.storefront_outlined,
               selectedIcon: Icons.storefront_rounded,
               label: tr('My Products')),
           CurvyNavItem(
               icon: Icons.receipt_long_outlined,
               selectedIcon: Icons.receipt_long_rounded,
-              label: tr('Orders')),
+              label: tr('Orders'),
+              badge: stats.pendingOrders),
+          CurvyNavItem(
+              icon: Icons.menu_rounded,
+              selectedIcon: Icons.menu_rounded,
+              label: tr('More')),
         ],
       ),
-      body: _tab == 0
-          ? Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GridView(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    // A fixed tile height (not an aspect ratio) so the value and label
-                    // always fit, whatever the screen width.
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      mainAxisExtent: StatCard.height,
-                    ),
-                    children: [
-                      StatCard(
-                          icon: Icons.today_outlined,
-                          label: tr("Today's Sales"),
-                          value: tr(
-                              'Rs.{0}', [stats.todaySales.toStringAsFixed(0)])),
-                      StatCard(
-                          icon: Icons.payments_outlined,
-                          label: tr('Total Sales'),
-                          value: tr(
-                              'Rs.{0}', [stats.totalSales.toStringAsFixed(0)])),
-                      StatCard(
-                          icon: Icons.storefront_outlined,
-                          label: tr('Total Products'),
-                          value: '${stats.totalProducts}'),
-                      StatCard(
-                          icon: Icons.pending_actions_outlined,
-                          label: tr('Pending Orders'),
-                          value: '${stats.pendingOrders}'),
-                      StatCard(
-                          icon: Icons.local_shipping_outlined,
-                          label: tr('Shipped Orders'),
-                          value: '${stats.shippedOrders}'),
-                      StatCard(
-                          icon: Icons.warning_amber_outlined,
-                          label: tr('Low Stock'),
-                          value: '${stats.lowStockProducts}',
-                          color: stats.lowStockProducts > 0
-                              ? AppColors.error
-                              : null),
-                    ],
-                  ),
-                  if (stats.dueSoonOrders > 0)
-                    _alert(
-                      icon: Icons.event_outlined,
-                      color: AppColors.error,
-                      text: tr('{0} order(s) have a puja date within {1} days',
-                          [stats.dueSoonOrders, PujaUrgency.dueSoonDays]),
-                      action: tr('View'),
-                      onTap: () => setState(() => _tab = 1),
-                    ),
-                  if (stats.restockRequests > 0)
-                    _alert(
-                      icon: Icons.notifications_active_outlined,
-                      color: AppColors.accent,
-                      text: tr(
-                          '{0} restock request(s) from buyers — restock to notify them',
-                          [stats.restockRequests]),
-                    ),
-                  const SizedBox(height: 16),
-                  Expanded(
-                    child: productsAsync.when(
-                      loading: () =>
-                          const Center(child: CircularProgressIndicator()),
-                      error: (err, st) => ErrorView(
-                          title: tr('Could not load products'),
-                          error: err,
-                          onRetry: () =>
-                              ref.invalidate(sellerProductsProvider(uid))),
-                      data: (products) {
-                        if (products.isEmpty) {
-                          return Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.storefront_outlined,
-                                  size: 70, color: AppColors.primary),
-                              const SizedBox(height: 16),
-                              Text(tr('No products yet'),
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold)),
-                              const SizedBox(height: 8),
-                              Text(
-                                tr('Add your own pooja items and let buyers discover them.'),
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 24),
-                              ElevatedButton(
-                                onPressed: () =>
-                                    context.push(RouteNames.sellerProductNew),
-                                style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary),
-                                child: Text(tr('Add your first item')),
-                              )
-                            ],
-                          );
-                        }
-                        return ListView.builder(
-                          // Room for the bar and the "+" button above it.
-                          padding: EdgeInsets.only(
-                              bottom: 88 + CurvyNavBar.clearance(context)),
-                          itemCount: products.length,
-                          itemBuilder: (context, index) {
-                            final product = products[index];
-                            return Card(
-                              margin: const EdgeInsets.only(bottom: 12),
-                              child: Opacity(
-                                opacity: product.isActive ? 1 : 0.6,
-                                child: ListTile(
-                                  contentPadding: const EdgeInsets.all(12),
-                                  // ListTile caps leading height, so keep it a true square.
-                                  leading: ProductImage(
-                                    url: product.image,
-                                    category: product.category,
-                                    name: product.name,
-                                    width: 48,
-                                    height: 48,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  title: Row(
-                                    children: [
-                                      Expanded(
-                                          child: Text(product.name,
-                                              overflow: TextOverflow.ellipsis)),
-                                      if (!product.isActive)
-                                        _badge(tr('Inactive'), AppColors.muted)
-                                      else if (product.isOutOfStock)
-                                        _badge(
-                                            tr('Out of stock'), AppColors.error)
-                                      else if (product.isLowStock)
-                                        _badge(
-                                            tr('Low stock'), AppColors.accent),
-                                    ],
-                                  ),
-                                  subtitle: Text([
-                                    tr('Rs.{0} • Stock: {1} • {2}', [
-                                      product.price.toStringAsFixed(0),
-                                      product.stock,
-                                      product.category
-                                    ]),
-                                    if (product.restockRequests > 0)
-                                      tr('{0} buyer(s) waiting for restock',
-                                          [product.restockRequests]),
-                                  ].join('\n')),
-                                  trailing: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      IconButton(
-                                        icon: Icon(Icons.edit_outlined,
-                                            color: AppColors.primary),
-                                        tooltip: tr('Edit product'),
-                                        onPressed: () => context.push(
-                                            RouteNames.sellerProductEditPath(
-                                                product.id)),
-                                      ),
-                                      IconButton(
-                                        icon: Icon(
-                                            product.isActive
-                                                ? Icons.visibility_off_outlined
-                                                : Icons.visibility_outlined,
-                                            color: product.isActive
-                                                ? AppColors.error
-                                                : AppColors.success),
-                                        tooltip: product.isActive
-                                            ? tr('Deactivate')
-                                            : tr('Reactivate'),
-                                        onPressed: () =>
-                                            _confirmToggleActive(product),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            )
-          : const SellerOrdersPage(),
+      body: switch (_tab) {
+        0 => _todayTab(stats),
+        1 => _productsTab(uid),
+        2 => const SellerOrdersPage(),
+        _ => _moreTab(uid),
+      },
     );
   }
 
-  /// A one-line call to action above the product list; only shown when
-  /// there is something to do, so it costs no space otherwise.
-  Widget _alert(
+  // ---- Today: what needs doing, then the numbers ----
+
+  Widget _todayTab(SellerDashboardStats stats) {
+    final todo = <Widget>[
+      if (stats.pendingOrders > 0)
+        _todoCard(
+          icon: Icons.pending_actions_outlined,
+          color: AppColors.accentStrong,
+          count: stats.pendingOrders,
+          text: tr('{0} new order(s) to confirm', [stats.pendingOrders]),
+          onTap: () => setState(() => _tab = 2),
+        ),
+      if (stats.dueSoonOrders > 0)
+        _todoCard(
+          icon: Icons.event_outlined,
+          color: AppColors.error,
+          count: stats.dueSoonOrders,
+          text: tr('{0} order(s) have a puja date within {1} days',
+              [stats.dueSoonOrders, PujaUrgency.dueSoonDays]),
+          onTap: () => setState(() => _tab = 2),
+        ),
+      if (stats.lowStockProducts > 0)
+        _todoCard(
+          icon: Icons.warning_amber_outlined,
+          color: AppColors.error,
+          count: stats.lowStockProducts,
+          text: tr(
+              '{0} product(s) running low on stock', [stats.lowStockProducts]),
+          onTap: () => setState(() => _tab = 1),
+        ),
+      if (stats.restockRequests > 0)
+        _todoCard(
+          icon: Icons.notifications_active_outlined,
+          color: AppColors.accentStrong,
+          count: stats.restockRequests,
+          text: tr(
+              '{0} restock request(s) from buyers — restock to notify them',
+              [stats.restockRequests]),
+          onTap: () => setState(() => _tab = 1),
+        ),
+    ];
+
+    Widget quick(IconData icon, String label, String route) => Expanded(
+          child: OutlinedButton(
+            key: ValueKey('quick-$route'),
+            onPressed: () => context.push(route),
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(76),
+                padding: const EdgeInsets.symmetric(horizontal: 6)),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon),
+                const SizedBox(height: 4),
+                Text(label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: const TextStyle(fontSize: 12)),
+              ],
+            ),
+          ),
+        );
+
+    return ListView(
+      padding:
+          EdgeInsets.fromLTRB(16, 16, 16, 16 + CurvyNavBar.clearance(context)),
+      children: [
+        // The one number a shopkeeper checks first.
+        Container(
+          key: const ValueKey('today-sales'),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: const LinearGradient(
+              colors: [AppColors.brand, AppColors.brandDeep],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(tr("Today's Sales"),
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 13)),
+                    const SizedBox(height: 4),
+                    Text(tr('Rs.{0}', [stats.todaySales.toStringAsFixed(0)]),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w800)),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(tr('Total Sales'),
+                      style:
+                          const TextStyle(color: Colors.white70, fontSize: 12)),
+                  Text(tr('Rs.{0}', [stats.totalSales.toStringAsFixed(0)]),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(tr('To do'),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        if (todo.isEmpty)
+          Container(
+            key: const ValueKey('all-caught-up'),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+                color: AppColors.success.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(14)),
+            child: Row(children: [
+              Icon(Icons.check_circle_outline, color: AppColors.success),
+              const SizedBox(width: 10),
+              Expanded(
+                  child:
+                      Text(tr('All caught up. Nothing needs you right now.'))),
+            ]),
+          )
+        else
+          ...todo,
+        const SizedBox(height: 20),
+        Row(children: [
+          quick(Icons.add_circle_outline, tr('Add Product'),
+              RouteNames.sellerProductNew),
+          const SizedBox(width: 8),
+          quick(Icons.point_of_sale, tr('Counter sales'),
+              RouteNames.sellerCounterSales),
+          const SizedBox(width: 8),
+          quick(Icons.bar_chart_outlined, tr('Sales report'),
+              RouteNames.sellerReports),
+        ]),
+        const SizedBox(height: 16),
+        Row(children: [
+          Expanded(
+              child: StatCard(
+                  icon: Icons.storefront_outlined,
+                  label: tr('Total Products'),
+                  value: '${stats.totalProducts}')),
+          const SizedBox(width: 10),
+          Expanded(
+              child: StatCard(
+                  icon: Icons.local_shipping_outlined,
+                  label: tr('Shipped Orders'),
+                  value: '${stats.shippedOrders}')),
+        ]),
+      ],
+    );
+  }
+
+  /// A tappable line in the to-do list.
+  Widget _todoCard(
       {required IconData icon,
       required Color color,
+      required int count,
       required String text,
-      String? action,
-      VoidCallback? onTap}) {
-    return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(10)),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-              child: Text(text,
-                  style: TextStyle(
-                      fontSize: 12.5,
-                      color: color,
-                      fontWeight: FontWeight.w600))),
-          if (action != null) TextButton(onPressed: onTap, child: Text(action)),
-        ],
+      required VoidCallback onTap}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            child: Row(children: [
+              Icon(icon, color: color),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Text(text,
+                      style: TextStyle(
+                          color: color, fontWeight: FontWeight.w600))),
+              Icon(Icons.chevron_right, color: color),
+            ]),
+          ),
+        ),
       ),
+    );
+  }
+
+  // ---- Products ----
+
+  Widget _productsTab(String uid) {
+    final productsAsync = ref.watch(sellerProductsProvider(uid));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: productsAsync.when(
+        loading: () => const LoadingView(),
+        error: (err, st) => ErrorView(
+            title: tr('Could not load products'),
+            error: err,
+            onRetry: () => ref.invalidate(sellerProductsProvider(uid))),
+        data: (products) {
+          if (products.isEmpty) {
+            return Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.storefront_outlined,
+                    size: 70, color: AppColors.primary),
+                const SizedBox(height: 16),
+                Text(tr('No products yet'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Text(
+                  tr('Add your own pooja items and let buyers discover them.'),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton(
+                  onPressed: () => context.push(RouteNames.sellerProductNew),
+                  style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary),
+                  child: Text(tr('Add your first item')),
+                )
+              ],
+            );
+          }
+          return ListView.builder(
+            // Room for the bar and the "+" button above it.
+            padding:
+                EdgeInsets.only(bottom: 88 + CurvyNavBar.clearance(context)),
+            itemCount: products.length,
+            itemBuilder: (context, index) {
+              final product = products[index];
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: Opacity(
+                  opacity: product.isActive ? 1 : 0.6,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(12),
+                    // ListTile caps leading height, so keep it a true square.
+                    leading: ProductImage(
+                      url: product.image,
+                      category: product.category,
+                      name: product.name,
+                      width: 48,
+                      height: 48,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    title: Row(
+                      children: [
+                        Expanded(
+                            child: Text(product.name,
+                                overflow: TextOverflow.ellipsis)),
+                        if (!product.isActive)
+                          _badge(tr('Inactive'), AppColors.muted)
+                        else if (product.isOutOfStock)
+                          _badge(tr('Out of stock'), AppColors.error)
+                        else if (product.isLowStock)
+                          _badge(tr('Low stock'), AppColors.accent),
+                      ],
+                    ),
+                    subtitle: Text([
+                      tr('Rs.{0} • Stock: {1} • {2}', [
+                        product.price.toStringAsFixed(0),
+                        product.stock,
+                        product.category
+                      ]),
+                      if (product.restockRequests > 0)
+                        tr('{0} buyer(s) waiting for restock',
+                            [product.restockRequests]),
+                    ].join('\n')),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: Icon(Icons.edit_outlined,
+                              color: AppColors.primary),
+                          tooltip: tr('Edit product'),
+                          onPressed: () => context.push(
+                              RouteNames.sellerProductEditPath(product.id)),
+                        ),
+                        IconButton(
+                          icon: Icon(
+                              product.isActive
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              color: product.isActive
+                                  ? AppColors.error
+                                  : AppColors.success),
+                          tooltip: product.isActive
+                              ? tr('Deactivate')
+                              : tr('Reactivate'),
+                          onPressed: () => _confirmToggleActive(product),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  // ---- More: everything else a shop can do, all in one place ----
+
+  Widget _moreTab(String uid) {
+    Widget tile(IconData icon, String label, VoidCallback onTap,
+            {Color? color}) =>
+        ListTile(
+          leading: Icon(icon, color: color ?? AppColors.primary),
+          title: Text(label, style: TextStyle(color: color)),
+          trailing: Icon(Icons.chevron_right, color: AppColors.muted),
+          onTap: onTap,
+        );
+
+    Widget group(String title, List<Widget> children) => Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+                child: Text(title,
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.muted)),
+              ),
+              Card(child: Column(children: children)),
+            ],
+          ),
+        );
+
+    return ListView(
+      padding:
+          EdgeInsets.fromLTRB(16, 16, 16, 16 + CurvyNavBar.clearance(context)),
+      children: [
+        group(tr('Sell'), [
+          tile(Icons.point_of_sale, tr('Counter sales'),
+              () => context.push(RouteNames.sellerCounterSales)),
+          tile(Icons.checklist_outlined, tr('Pooja kits'),
+              () => context.push(RouteNames.sellerKits)),
+          tile(Icons.local_offer_outlined, tr('Coupons'),
+              () => context.push(RouteNames.sellerCoupons)),
+        ]),
+        group(tr('Money'), [
+          tile(Icons.account_balance_wallet_outlined, tr('Payouts'),
+              () => context.push(RouteNames.sellerSettlement)),
+          tile(Icons.bar_chart_outlined, tr('Sales report'),
+              () => context.push(RouteNames.sellerReports)),
+        ]),
+        group(tr('My shop'), [
+          tile(Icons.edit_note_outlined, tr('Shop profile'),
+              () => context.push(RouteNames.sellerShopProfile)),
+          tile(Icons.visibility_outlined, tr('View my shop'),
+              () => context.push(RouteNames.shopPath(uid))),
+        ]),
+        group(tr('App'), [
+          tile(Icons.palette_outlined, tr('Appearance'),
+              () => showAppearanceSheet(context, ref)),
+          tile(Icons.privacy_tip_outlined, tr('Privacy Policy'),
+              () => openPrivacyPolicy(context)),
+          tile(Icons.logout, tr('Logout'), logout),
+          tile(Icons.delete_outline, tr('Delete account'), _deleteAccount,
+              color: AppColors.error),
+        ]),
+      ],
     );
   }
 

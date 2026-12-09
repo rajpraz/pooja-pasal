@@ -118,7 +118,7 @@ class DeliveryAddressCard extends StatelessWidget {
                                 style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.accent)),
+                                    color: AppColors.accentStrong)),
                           Text(
                             address.isEmpty
                                 ? (error ?? tr('No address set'))
@@ -164,11 +164,17 @@ class FulfilmentSelector extends StatelessWidget {
   final CheckoutQuote? quote;
   final ValueChanged<String> onChanged;
 
+  /// Show only the chosen option on one line, with a Change button.
+  final bool collapsed;
+  final VoidCallback? onExpand;
+
   const FulfilmentSelector(
       {super.key,
       required this.value,
       required this.quote,
-      required this.onChanged});
+      required this.onChanged,
+      this.collapsed = false,
+      this.onExpand});
 
   @override
   Widget build(BuildContext context) {
@@ -222,6 +228,26 @@ class FulfilmentSelector extends StatelessWidget {
       );
     }
 
+    if (collapsed) {
+      final pickup = value == 'pickup';
+      return _CheckoutCard(
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          key: const ValueKey('fulfilment-summary'),
+          leading: Icon(
+              pickup
+                  ? Icons.storefront_outlined
+                  : Icons.local_shipping_outlined,
+              color: AppColors.accent),
+          title: Text(pickup ? s.storePickup : s.homeDelivery,
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text(pickup
+              ? s.pickupFrom(shops.map((shop) => shop.pickupLabel).join(', '))
+              : deliveryDetail),
+          trailing: TextButton(onPressed: onExpand, child: Text(s.change)),
+        ),
+      );
+    }
     return Column(
       children: [
         option('delivery', Icons.local_shipping_outlined, s.homeDelivery,
@@ -570,6 +596,30 @@ class CheckoutItemTile extends StatelessWidget {
         subtitle: Text(tr('Qty: {0}', [item.qty])),
         trailing: Text(tr('Rs.{0}', [item.subtotal.toStringAsFixed(2)])),
       ),
+    );
+  }
+}
+
+/// A short problem message under the field it is about.
+class FieldError extends StatelessWidget {
+  final String? message;
+
+  const FieldError(this.message, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = message;
+    if (text == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 2, bottom: 4),
+      child: Row(children: [
+        Icon(Icons.error_outline, size: 16, color: AppColors.error),
+        const SizedBox(width: 6),
+        Expanded(
+            child: Text(text,
+                style: TextStyle(
+                    color: AppColors.error, fontWeight: FontWeight.w600))),
+      ]),
     );
   }
 }

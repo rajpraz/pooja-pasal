@@ -163,7 +163,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                               onTap: _goToLogin,
                               child: Text(tr('Login'),
                                   style: TextStyle(
-                                      color: AppColors.accent,
+                                      color: AppColors.accentStrong,
                                       fontWeight: FontWeight.w700)),
                             ),
                           ],
@@ -264,7 +264,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                 onTap: () => openPrivacyPolicy(context),
                 child: Text(tr('Privacy Policy'),
                     style: TextStyle(
-                        color: AppColors.accent,
+                        color: AppColors.accentStrong,
                         fontSize: 13,
                         fontWeight: FontWeight.w600)),
               ),

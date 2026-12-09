@@ -13,6 +13,7 @@ import 'package:pooja_pasal/features/products/presentation/widgets/product_card.
 import 'package:pooja_pasal/features/shops/domain/shop.dart';
 import 'package:pooja_pasal/features/shops/presentation/shop_providers.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
+import 'package:pooja_pasal/shared/widgets/skeleton.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// A pasal's own storefront: who they are, trust signals, their kits and
@@ -167,9 +168,7 @@ class _ShopBody extends ConsumerWidget {
         _heading(s.products),
         const SizedBox(height: 10),
         productsAsync.when(
-          loading: () => const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator())),
+          loading: () => const SkeletonGrid(),
           error: (e, _) => Text(
               tr('Could not load products: {0}', [friendlyErrorMessage(e)])),
           data: (products) => products.isEmpty

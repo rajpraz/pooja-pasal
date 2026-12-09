@@ -28,6 +28,7 @@ import 'package:pooja_pasal/features/orders/presentation/providers/order_provide
 import 'package:pooja_pasal/features/payments/domain/entities/payment_method.dart';
 import 'package:pooja_pasal/features/payments/presentation/khalti_checkout.dart';
 import 'package:pooja_pasal/features/payments/presentation/providers/payment_providers.dart';
+import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// Why the current location couldn't be turned into an address.
 class _LocationUnavailable implements Exception {
@@ -89,6 +90,18 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   /// Where it is going, for shops that only deliver to some cities.
   String? _city;
 
+  /// Once the buyer has picked delivery or pickup, that section folds into
+  /// one line (tap Change to open it again).
+  bool _fulfilmentChosen = false;
+
+  /// Shown next to the section that needs attention, instead of a message
+  /// that disappears.
+  String? _addressError;
+  String? _paymentError;
+  final _addressKey = GlobalKey();
+  final _paymentKey = GlobalKey();
+  final _scroll = ScrollController();
+
   /// The server's price for this cart, coupon and fulfilment. Null until
   /// it arrives (or if it can't be fetched): the local estimate shows then.
   CheckoutQuote? _quote;
@@ -129,6 +142,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     _addressController.dispose();
     _couponController.dispose();
     _noteController.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -195,6 +209,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
       _savedAddress = saved;
       _locatingAddress = false;
       _locationError = null;
+      _addressError = null;
     });
     if (cityChanged) unawaited(_refreshQuote());
   }
@@ -376,9 +391,21 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
 
   Future<void> _placeOrder() async {
     final method = _paymentMethod;
-    if ((!_pickup && _deliveryAddress.isEmpty) || method == null) {
-      showMessage(
-          context, tr('Please choose a delivery address and payment method'));
+    final missingAddress = !_pickup && _deliveryAddress.isEmpty;
+    if (missingAddress || method == null) {
+      setState(() {
+        _addressError = missingAddress ? tr('Choose a delivery address') : null;
+        _paymentError = method == null ? tr('Choose a payment method') : null;
+      });
+      // Bring the first problem into view.
+      final target = missingAddress ? _addressKey : _paymentKey;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = target.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(ctx,
+              duration: const Duration(milliseconds: 300), alignment: 0.1);
+        }
+      });
       return;
     }
     if (_cartItems.isEmpty) {
@@ -504,11 +531,38 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
 
     return Scaffold(
       appBar: AppBar(title: Text(s.checkout)),
+      // The total and "Place Order" stay in view however long the page is.
+      bottomNavigationBar: _loadingCart
+          ? null
+          : SafeArea(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  boxShadow: [
+                    BoxShadow(
+                        color: AppColors.shadow,
+                        blurRadius: 10,
+                        offset: const Offset(0, -2))
+                  ],
+                ),
+                child: SizedBox(
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: _placingOrder ? null : _placeOrder,
+                    child: Text(s.placeOrder(totalText),
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w600)),
+                  ),
+                ),
+              ),
+            ),
       body: _loadingCart
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingView()
           : Stack(
               children: [
                 ListView(
+                  controller: _scroll,
                   padding: const EdgeInsets.all(16),
                   children: [
                     CheckoutSection(
@@ -516,19 +570,32 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                       child: FulfilmentSelector(
                         value: _fulfilment,
                         quote: _quote,
-                        onChanged: _setFulfilment,
+                        collapsed: _fulfilmentChosen,
+                        onExpand: () =>
+                            setState(() => _fulfilmentChosen = false),
+                        onChanged: (value) {
+                          setState(() => _fulfilmentChosen = true);
+                          _setFulfilment(value);
+                        },
                       ),
                     ),
                     if (!_pickup)
                       CheckoutSection(
+                        key: _addressKey,
                         title: s.deliverTo,
-                        child: DeliveryAddressCard(
-                          address: _deliveryAddress,
-                          label: _savedAddress?.label,
-                          locating: _locatingAddress,
-                          error: _locationError,
-                          onChange: _changeAddress,
-                          onRetry: _detectLocation,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            DeliveryAddressCard(
+                              address: _deliveryAddress,
+                              label: _savedAddress?.label,
+                              locating: _locatingAddress,
+                              error: _locationError,
+                              onChange: _changeAddress,
+                              onRetry: _detectLocation,
+                            ),
+                            FieldError(_addressError),
+                          ],
                         ),
                       ),
                     if (!_pickup) ...[
@@ -557,17 +624,22 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                       ),
                     ),
                     CheckoutSection(
+                      key: _paymentKey,
                       title: s.paymentMethod,
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           for (final method in PaymentMethod.values)
                             PaymentMethodTile(
                               method: method,
                               selected: _paymentMethod == method,
                               enabled: available.contains(method.apiValue),
-                              onSelected: (method) =>
-                                  setState(() => _paymentMethod = method),
+                              onSelected: (method) => setState(() {
+                                _paymentMethod = method;
+                                _paymentError = null;
+                              }),
                             ),
+                          FieldError(_paymentError),
                         ],
                       ),
                     ),
@@ -587,16 +659,6 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                                   CheckoutItemTile(item: item),
                               ],
                             ),
-                    ),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: _placingOrder ? null : _placeOrder,
-                        child: Text(s.placeOrder(totalText),
-                            style: const TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.w600)),
-                      ),
                     ),
                   ],
                 ),

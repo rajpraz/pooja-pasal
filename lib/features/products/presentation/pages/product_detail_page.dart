@@ -14,11 +14,13 @@ import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
+import 'package:pooja_pasal/features/products/presentation/widgets/product_delivery_info.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/related_products_row.dart';
 import 'package:pooja_pasal/features/reviews/presentation/widgets/review_list.dart';
 import 'package:pooja_pasal/features/stock_alerts/presentation/stock_alert_providers.dart';
 import 'package:pooja_pasal/features/wishlist/presentation/providers/wishlist_providers.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
+import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 class ProductDetailPage extends ConsumerStatefulWidget {
   final String productId;
@@ -156,7 +158,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(S.of(context).productDetails)),
       body: productAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
             title: tr('Could not load product'),
             error: err,
@@ -256,7 +258,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                       Text(S.of(context).soldBy(product.sellerName),
                           style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.accent,
+                              color: AppColors.accentStrong,
                               fontWeight: FontWeight.w600)),
                       Icon(Icons.chevron_right,
                           size: 14, color: AppColors.accent),
@@ -264,6 +266,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                   ),
                 ),
               ),
+              ProductDeliveryInfo(sellerId: product.sellerId),
             ],
             const SizedBox(height: 8),
             if (product.category.isNotEmpty)
@@ -351,7 +354,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                   padding: const EdgeInsets.only(top: 4.0),
                   child: Text(_expanded ? tr('Show less') : tr('Read More'),
                       style: TextStyle(
-                          color: AppColors.accent,
+                          color: AppColors.accentStrong,
                           fontWeight: FontWeight.w600,
                           fontSize: 13)),
                 ),

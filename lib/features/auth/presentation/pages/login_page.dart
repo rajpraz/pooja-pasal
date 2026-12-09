@@ -206,7 +206,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 child: Text(
                   tr('Forgot?'),
                   style: TextStyle(
-                      color: AppColors.accent,
+                      color: AppColors.accentStrong,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700),
                 ),

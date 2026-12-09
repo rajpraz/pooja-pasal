@@ -180,9 +180,9 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
                     bottom: 0,
                     child: CircleAvatar(
                         radius: 14,
-                        backgroundColor: AppColors.accent,
-                        child: const Icon(Icons.edit,
-                            size: 14, color: Colors.white)),
+                        backgroundColor: AppColors.accentStrong,
+                        child: Icon(Icons.edit,
+                            size: 14, color: AppColors.onAccent)),
                   ),
                 ],
               ),

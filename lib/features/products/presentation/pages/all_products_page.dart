@@ -8,6 +8,7 @@ import 'package:pooja_pasal/features/products/presentation/providers/product_lis
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_filter_sheet.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
+import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// Full, paginated product browse — reached from Home's "View All". Backed
 /// by `productListControllerProvider` (server-paginated, 20/page) rather
@@ -65,7 +66,7 @@ class _AllProductsPageState extends ConsumerState<AllProductsPage> {
         ],
       ),
       body: listAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
             title: tr('Could not load products'),
             error: err,

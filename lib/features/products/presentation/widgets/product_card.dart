@@ -47,7 +47,7 @@ class ProductCard extends ConsumerWidget {
   const ProductCard({super.key, required this.product});
 
   /// Height of the text block under the image.
-  static const double _infoHeight = 98;
+  static double get _infoHeight => L10n.nepali ? 126 : 112;
 
   /// Total card height for a tile [width] wide: a near-square image plus
   /// the text block. The image is the flexible part, so larger system
@@ -130,11 +130,11 @@ class ProductCard extends ConsumerWidget {
                         bottom: 6,
                         child: _Badge(
                             label: tr('Only {0} left', [product.stock]),
-                            color: AppColors.saffron),
+                            color: AppColors.accentStrong),
                       ),
                     Positioned(
-                      top: 2,
-                      right: 2,
+                      top: 0,
+                      right: 0,
                       child: IconButton(
                         onPressed: () {
                           if (uid == null) {
@@ -150,18 +150,26 @@ class ProductCard extends ConsumerWidget {
                         tooltip: saved
                             ? tr('Remove from wishlist')
                             : tr('Add to wishlist'),
+                        // 44px tap area (the minimum for a thumb) around a
+                        // smaller visible circle.
                         style: IconButton.styleFrom(
-                          backgroundColor:
-                              AppColors.surface.withValues(alpha: 0.92),
-                          minimumSize: const Size(36, 36),
-                          fixedSize: const Size(36, 36),
+                          minimumSize: const Size(44, 44),
+                          fixedSize: const Size(44, 44),
                           padding: EdgeInsets.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        icon: Icon(
-                            saved ? Icons.favorite : Icons.favorite_border,
-                            size: 18,
-                            color: AppColors.accent),
+                        icon: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.surface.withValues(alpha: 0.92),
+                          ),
+                          child: Icon(
+                              saved ? Icons.favorite : Icons.favorite_border,
+                              size: 18,
+                              color: AppColors.accentStrong),
+                        ),
                       ),
                     ),
                   ],
@@ -225,11 +233,11 @@ class ProductCard extends ConsumerWidget {
                             tooltip:
                                 soldOut ? tr('Sold out') : tr('Add to cart'),
                             style: IconButton.styleFrom(
-                              backgroundColor: AppColors.accent,
-                              foregroundColor: Colors.white,
+                              backgroundColor: AppColors.accentStrong,
+                              foregroundColor: AppColors.onAccent,
                               disabledBackgroundColor: AppColors.border,
-                              minimumSize: const Size(34, 34),
-                              fixedSize: const Size(34, 34),
+                              minimumSize: const Size(44, 44),
+                              fixedSize: const Size(44, 44),
                               padding: EdgeInsets.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),

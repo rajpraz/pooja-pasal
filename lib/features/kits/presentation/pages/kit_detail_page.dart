@@ -111,7 +111,8 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
                     .where((s) => s.isNotEmpty)
                     .join(' · '),
                 style: TextStyle(
-                    color: AppColors.accent, fontWeight: FontWeight.w600)),
+                    color: AppColors.accentStrong,
+                    fontWeight: FontWeight.w600)),
           ),
         if (kit.sellerName.isNotEmpty)
           InkWell(
@@ -233,26 +234,51 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
   Widget _bar(PoojaKit kit) {
     final s = S.of(context);
     final selected = _selected(kit);
-    final total = kit.discountedPrice(kit.priceOf(selected), selected.length);
+    final gross = kit.priceOf(selected);
+    final total = kit.discountedPrice(gross, selected.length);
+    final saved = gross - total;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: SizedBox(
-          height: 52,
-          child: ElevatedButton(
-            key: const Key('kit-add-to-cart'),
-            onPressed:
-                selected.isEmpty || _adding ? null : () => _addToCart(kit),
-            child: Text(
-              selected.isEmpty
-                  ? (kit.availableItems.isEmpty
-                      ? s.kitUnavailable
-                      : s.selectItemsToAdd)
-                  : s.addItems(selected.length, s.money(total)),
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          // The saving, spelled out where the buyer decides.
+          if (saved > 0 && selected.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                key: const ValueKey('kit-saving'),
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(s.money(gross),
+                      style: TextStyle(
+                          color: AppColors.muted,
+                          decoration: TextDecoration.lineThrough)),
+                  const SizedBox(width: 8),
+                  Text(tr('You save {0}', [s.money(saved)]),
+                      style: TextStyle(
+                          color: AppColors.success,
+                          fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ),
+          SizedBox(
+            height: 52,
+            child: ElevatedButton(
+              key: const Key('kit-add-to-cart'),
+              onPressed:
+                  selected.isEmpty || _adding ? null : () => _addToCart(kit),
+              child: Text(
+                selected.isEmpty
+                    ? (kit.availableItems.isEmpty
+                        ? s.kitUnavailable
+                        : s.selectItemsToAdd)
+                    : s.addItems(selected.length, s.money(total)),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
             ),
           ),
-        ),
+        ]),
       ),
     );
   }

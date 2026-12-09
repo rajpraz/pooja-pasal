@@ -12,6 +12,7 @@ import 'package:pooja_pasal/features/orders/presentation/widgets/retry_payment_a
 import 'package:pooja_pasal/features/orders/presentation/widgets/shop_parts_card.dart';
 import 'package:pooja_pasal/features/reviews/presentation/widgets/review_dialog.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
+import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 class TrackOrderStep {
   final String title;
@@ -109,7 +110,7 @@ class TrackOrderPage extends ConsumerWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(tr('Order Tracking'))),
       body: orderAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
             title: tr('Could not load order'),
             error: err,

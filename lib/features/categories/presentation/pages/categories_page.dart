@@ -143,7 +143,7 @@ class CategoryProductsPage extends ConsumerWidget {
         title: Text(tr(category)),
       ),
       body: productsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
             title: tr('Could not load products'),
             error: err,

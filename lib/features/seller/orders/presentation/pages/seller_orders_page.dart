@@ -246,7 +246,8 @@ class SellerOrdersPage extends ConsumerWidget {
                         .set(tab),
                     selectedColor: AppColors.accent.withValues(alpha: 0.2),
                     labelStyle: TextStyle(
-                        color: selected ? AppColors.accent : AppColors.muted,
+                        color:
+                            selected ? AppColors.accentStrong : AppColors.muted,
                         fontWeight:
                             selected ? FontWeight.w600 : FontWeight.normal,
                         fontSize: 12),
@@ -346,7 +347,7 @@ class SellerOrdersPage extends ConsumerWidget {
                                       const SizedBox(width: 4),
                                       Text(tr('Buyer collects from your shop'),
                                           style: TextStyle(
-                                              color: AppColors.accent,
+                                              color: AppColors.accentStrong,
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600)),
                                     ]),

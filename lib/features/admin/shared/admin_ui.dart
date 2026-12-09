@@ -149,7 +149,7 @@ class SectionHeader extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 child: Text(actionLabel!,
                     style: TextStyle(
-                        color: AppColors.accent,
+                        color: AppColors.accentStrong,
                         fontWeight: FontWeight.w600,
                         fontSize: 13)),
               ),

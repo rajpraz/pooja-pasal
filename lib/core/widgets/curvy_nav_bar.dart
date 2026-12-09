@@ -274,8 +274,8 @@ class _Tab extends StatelessWidget {
     if (item.badge > 0) {
       icon = Badge(
         label: Text(formatCount(item.badge > 99 ? 99 : item.badge)),
-        backgroundColor: AppColors.accent,
-        textColor: Colors.white,
+        backgroundColor: AppColors.accentStrong,
+        textColor: AppColors.onAccent,
         child: icon,
       );
     }

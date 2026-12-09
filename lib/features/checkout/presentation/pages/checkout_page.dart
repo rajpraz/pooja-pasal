@@ -10,6 +10,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/city_dropdown.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/addresses/domain/entities/address.dart';
@@ -466,8 +467,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     setState(() => _placingOrder = false);
     final s = S.of(context);
     final due = totalAmount ?? _totals.total;
-    final dueText =
-        s.isNepali ? s.money(due) : tr('Rs.{0}', [due.toStringAsFixed(2)]);
+    final dueText = s.isNepali ? s.money(due) : tr('Rs.{0}', [amount(due)]);
     unawaited(showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -500,7 +500,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     final s = S.of(context);
     final totalText = s.isNepali
         ? s.money(totals.total)
-        : tr('Rs.{0}', [totals.total.toStringAsFixed(2)]);
+        : tr('Rs.{0}', [amount(totals.total)]);
 
     return Scaffold(
       appBar: AppBar(title: Text(s.checkout)),

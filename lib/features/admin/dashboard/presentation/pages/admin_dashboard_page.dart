@@ -7,6 +7,7 @@ import 'package:pooja_pasal/app/theme/appearance_sheet.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
+import 'package:pooja_pasal/core/widgets/plain_ui.dart';
 import 'package:pooja_pasal/features/admin/analytics/admin_analytics.dart';
 import 'package:pooja_pasal/features/admin/analytics/analytics_widgets.dart';
 import 'package:pooja_pasal/features/admin/dashboard/domain/entities/admin_dashboard_stats.dart';
@@ -64,7 +65,7 @@ class AdminDashboardPage extends ConsumerWidget {
                   onRetry: () => ref.invalidate(adminAnalyticsProvider(period)),
                 )
               else if (analytics == null)
-                const _Placeholder(height: 260)
+                const LoadingBlock(height: 260)
               else ...[
                 AnimatedOpacity(
                   duration: const Duration(milliseconds: 200),
@@ -77,7 +78,7 @@ class AdminDashboardPage extends ConsumerWidget {
               ...statsAsync.when(
                 loading: () => const [
                   SizedBox(height: 28),
-                  _Placeholder(height: 120),
+                  LoadingBlock(height: 120),
                 ],
                 error: (err, _) => [
                   const SizedBox(height: 28),
@@ -89,22 +90,22 @@ class AdminDashboardPage extends ConsumerWidget {
                           ref.invalidate(adminDashboardStatsProvider)),
                 ],
                 data: (stats) => [
-                  _Title(tr('To do')),
+                  SectionTitle(tr('To do')),
                   _TodoList(stats: stats),
                 ],
               ),
               if (analytics != null) ...[
-                _Title(tr('Next festival')),
+                SectionTitle(tr('Next festival')),
                 _FestivalRow(festival: analytics.nextFestival),
               ],
-              _Title(tr('Recent orders'),
+              SectionTitle(tr('Recent orders'),
                   action: tr('See all'),
                   onAction: () => context.go(RouteNames.adminOrders)),
               const _RecentOrders(),
               if (analytics != null) ...[
-                _Title(tr('Top products')),
+                SectionTitle(tr('Top products')),
                 _TopProducts(products: analytics.topProducts),
-                _Title(tr('Sales by category')),
+                SectionTitle(tr('Sales by category')),
                 _Categories(categories: analytics.categories),
               ],
             ],
@@ -334,7 +335,7 @@ class _KpiStrip extends StatelessWidget {
         );
     Widget rule() => VerticalDivider(width: 1, color: AppColors.border);
 
-    return _Card(
+    return PlainCard(
       child: IntrinsicHeight(
         child: Row(
           children: [
@@ -354,135 +355,6 @@ class _KpiStrip extends StatelessWidget {
     );
   }
 }
-
-/// A plain section title with an optional text action.
-class _Title extends StatelessWidget {
-  final String text;
-  final String? action;
-  final VoidCallback? onAction;
-
-  const _Title(this.text, {this.action, this.onAction});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 28, bottom: 10),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(text,
-                style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.text)),
-          ),
-          if (action != null)
-            GestureDetector(
-              onTap: onAction,
-              child: Text(action!,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.accent)),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A flat card: surface colour and a hairline border, no shadow.
-class _Card extends StatelessWidget {
-  final Widget child;
-
-  const _Card({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: AppColors.border),
-      ),
-      child: child,
-    );
-  }
-}
-
-/// One tappable row inside a card: optional leading, title, subtitle and a
-/// trailing widget, with a chevron when it goes somewhere.
-class _Row extends StatelessWidget {
-  final Widget? leading;
-  final String title;
-  final String? subtitle;
-  final Widget? trailing;
-  final VoidCallback? onTap;
-
-  const _Row({
-    this.leading,
-    required this.title,
-    this.subtitle,
-    this.trailing,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        child: Row(
-          children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 12)],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.text)),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 2),
-                    Text(subtitle!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            TextStyle(fontSize: 12.5, color: AppColors.muted)),
-                  ],
-                ],
-              ),
-            ),
-            if (trailing != null) ...[const SizedBox(width: 10), trailing!],
-            if (onTap != null) ...[
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded,
-                  size: 20, color: AppColors.muted),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-Widget _rows(List<Widget> rows, {double indent = 14}) => _Card(
-      child: Column(
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0)
-              Divider(height: 1, color: AppColors.border, indent: indent),
-            rows[i],
-          ],
-        ],
-      ),
-    );
 
 class _TodoList extends StatelessWidget {
   final AdminDashboardStats stats;
@@ -519,17 +391,17 @@ class _TodoList extends StatelessWidget {
     ].where((i) => i.$3 > 0).toList();
 
     if (items.isEmpty) {
-      return _Card(
-        child: _Row(
+      return PlainCard(
+        child: PlainRow(
           leading: Icon(Icons.check_circle_outline_rounded,
               size: 20, color: AppColors.success),
           title: tr('All caught up. Nothing needs you right now.'),
         ),
       );
     }
-    return _rows(indent: 46, [
+    return plainRows(indent: 46, [
       for (final (icon, title, count, route) in items)
-        _Row(
+        PlainRow(
           leading: Icon(icon, size: 20, color: AppColors.muted),
           title: title,
           trailing: Container(
@@ -568,8 +440,8 @@ class _FestivalRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = festival;
     if (f == null) {
-      return _Card(
-        child: _Row(
+      return PlainCard(
+        child: PlainRow(
           leading: Icon(Icons.event_outlined, size: 20, color: AppColors.muted),
           title: tr('Add festival dates'),
           onTap: () => context.push(RouteNames.adminCalendar),
@@ -590,8 +462,8 @@ class _FestivalRow extends StatelessWidget {
         tr('{0} last year', [formatRs(f.lastYearRevenue)]),
     ].join(' · ');
 
-    return _Card(
-      child: _Row(
+    return PlainCard(
+      child: PlainRow(
         leading: Container(
           width: 46,
           height: 50,
@@ -640,13 +512,13 @@ class _RecentOrders extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(adminAllOrdersProvider).value;
-    if (orders == null) return const _Placeholder(height: 150);
+    if (orders == null) return const LoadingBlock(height: 150);
     if (orders.isEmpty) {
-      return _Card(child: _Row(title: tr('No orders yet')));
+      return PlainCard(child: PlainRow(title: tr('No orders yet')));
     }
     final latest = [...orders]..sort((a, b) =>
         (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
-    return _rows(indent: 66, [
+    return plainRows(indent: 66, [
       for (var i = 0; i < latest.length && i < 3; i++)
         AdminOrderRow(order: latest[i], dense: true),
     ]);
@@ -661,11 +533,12 @@ class _TopProducts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (products.isEmpty) {
-      return _Card(child: _Row(title: tr('No sales in this period yet.')));
+      return PlainCard(
+          child: PlainRow(title: tr('No sales in this period yet.')));
     }
-    return _rows(indent: 42, [
+    return plainRows(indent: 42, [
       for (var i = 0; i < products.length; i++)
-        _Row(
+        PlainRow(
           leading: SizedBox(
             width: 16,
             child: Text(formatCount(i + 1),
@@ -696,9 +569,10 @@ class _Categories extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = categories.fold<double>(0, (a, c) => a + c.revenue);
     if (total == 0) {
-      return _Card(child: _Row(title: tr('No sales in this period yet.')));
+      return PlainCard(
+          child: PlainRow(title: tr('No sales in this period yet.')));
     }
-    return _Card(
+    return PlainCard(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
         child: Column(
@@ -749,24 +623,6 @@ class _Categories extends StatelessWidget {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// A soft block shown where content is still loading.
-class _Placeholder extends StatelessWidget {
-  final double height;
-
-  const _Placeholder({required this.height});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: AppColors.text.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
       ),
     );
   }

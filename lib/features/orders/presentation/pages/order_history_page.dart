@@ -5,7 +5,10 @@ import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
+import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
@@ -97,77 +100,97 @@ class OrderHistoryPage extends ConsumerWidget {
             itemCount: orders.length,
             itemBuilder: (context, index) {
               final order = orders[index];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: InkWell(
-                  onTap: () =>
-                      context.push(RouteNames.orderTrackingPath(order.id)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                  tr('Order #{0}', [
-                                    order.id.substring(
-                                        0, order.id.length.clamp(0, 8))
-                                  ]),
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold)),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: _statusColor(order.status)
-                                    .withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(20),
+              final first = order.items.isEmpty ? null : order.items.first;
+              final more = order.items.length - 1;
+              final statusColor = _statusColor(order.status);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Material(
+                  color: AppColors.surface,
+                  clipBehavior: Clip.antiAlias,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: AppColors.border),
+                  ),
+                  child: InkWell(
+                    onTap: () =>
+                        context.push(RouteNames.orderTrackingPath(order.id)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              _Thumbnails(items: order.items),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                        first == null
+                                            ? tr('Order #{0}',
+                                                [shortOrderId(order.id)])
+                                            : more > 0
+                                                ? tr('{0} + {1} more',
+                                                    [first.name, more])
+                                                : first.name,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                            fontSize: 14.5,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.text)),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                        '${formatRs(order.totalAmount)} · ${_formatDate(order.createdAt)}',
+                                        style: TextStyle(
+                                            fontSize: 12.5,
+                                            color: AppColors.muted)),
+                                  ],
+                                ),
                               ),
-                              child: Text(
-                                  S
-                                      .of(context)
-                                      .status(order.status,
-                                          pickup: order.isPickup)
-                                      .toUpperCase(),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: statusColor.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                    S.of(context).status(order.status,
+                                        pickup: order.isPickup),
+                                    style: TextStyle(
+                                        color: statusColor,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12)),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(tr('Order #{0}', [shortOrderId(order.id)]),
                                   style: TextStyle(
-                                      color: _statusColor(order.status),
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 11)),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(tr('{0} item(s) • Rs.{1}', [
-                          order.items.length,
-                          order.totalAmount.toStringAsFixed(2)
-                        ])),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Text(_formatDate(order.createdAt),
-                                style: TextStyle(
-                                    color: AppColors.muted, fontSize: 12)),
-                            const Spacer(),
-                            Icon(Icons.circle,
-                                size: 6,
-                                color: _paymentColor(order.paymentStatus)),
-                            const SizedBox(width: 4),
-                            Text(
-                                tr('Payment: {0}', [
-                                  order.paymentStatus
-                                      .replaceAll('_', ' ')
-                                      .toUpperCase()
-                                ]),
-                                style: TextStyle(
-                                    color: _paymentColor(order.paymentStatus),
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600)),
-                          ],
-                        ),
-                      ],
+                                      color: AppColors.muted, fontSize: 12)),
+                              const Spacer(),
+                              Icon(Icons.circle,
+                                  size: 6,
+                                  color: _paymentColor(order.paymentStatus)),
+                              const SizedBox(width: 4),
+                              Text(
+                                  _capitalised(trCode(order.paymentStatus)
+                                      .replaceAll('_', ' ')),
+                                  style: TextStyle(
+                                      color: _paymentColor(order.paymentStatus),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600)),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -179,3 +202,55 @@ class OrderHistoryPage extends ConsumerWidget {
     );
   }
 }
+
+/// Up to three item photos, overlapping, so an order is recognisable at a
+/// glance.
+class _Thumbnails extends StatelessWidget {
+  final List<OrderItem> items;
+
+  const _Thumbnails({required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = items.take(3).toList();
+    if (shown.isEmpty) {
+      return Container(
+        width: 52,
+        height: 52,
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(Icons.receipt_long_outlined, color: AppColors.muted),
+      );
+    }
+    return SizedBox(
+      width: 52 + (shown.length - 1) * 14,
+      height: 52,
+      child: Stack(
+        children: [
+          for (var i = shown.length - 1; i >= 0; i--)
+            Positioned(
+              left: i * 14.0,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: AppColors.surface, width: 2),
+                ),
+                child: ProductImage(
+                  url: shown[i].image,
+                  name: shown[i].name,
+                  width: 48,
+                  height: 48,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+String _capitalised(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);

@@ -23,7 +23,7 @@ void main() {
       (tester) async {
     final s = await stringsFor(tester, 'en');
     expect(s.day(DateTime(2026, 12, 8)), 'Tue, 8 Dec 2026 (22 Mangsir 2083)');
-    expect(s.money(1250), 'Rs.1250');
+    expect(s.money(1250), 'Rs.1,250');
   });
 
   testWidgets('Nepali leads with the BS date and uses Nepali digits',
@@ -32,7 +32,7 @@ void main() {
     expect(s.isNepali, isTrue);
     // 1 Baishakh 2083 is the Nepali new year.
     expect(s.day(DateTime(2026, 4, 14)), contains('१ बैशाख २०८३'));
-    expect(s.money(1250), 'रु.१२५०');
+    expect(s.money(1250), 'रु.१,२५०');
     expect(s.addToCart, isNot('Add to Cart'));
   });
 

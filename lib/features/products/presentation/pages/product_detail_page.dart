@@ -9,6 +9,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
@@ -154,7 +155,21 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(S.of(context).productDetails)),
+      // The page is the product: no repeated "Product Details" title, and
+      // saving and sharing live up here, out of the way of a long name.
+      appBar: AppBar(
+        actions: [
+          if (productAsync.value case final product?) ...[
+            _WishlistButton(
+                productId: product.id,
+                onPressed: () => _toggleWishlist(product.id)),
+            IconButton(
+                icon: const Icon(Icons.ios_share_rounded),
+                tooltip: tr('Share product'),
+                onPressed: () => _shareProduct(product)),
+          ],
+        ],
+      ),
       body: productAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, st) => ErrorView(
@@ -179,11 +194,6 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         ? '${description.substring(0, 90)}...'
         : description;
 
-    final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
-    final saved = uid == null
-        ? false
-        : ref.watch(wishlistProvider(uid).select((state) =>
-            state.value?.any((e) => e.productId == product.id) ?? false));
     final inStock = product.stock > 0;
 
     return SingleChildScrollView(
@@ -194,28 +204,12 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
           children: [
             _buildGallery(product),
             const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(product.name,
-                      style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.text)),
-                ),
-                IconButton(
-                    icon: Icon(saved ? Icons.favorite : Icons.favorite_border,
-                        color: saved ? AppColors.accent : null),
-                    tooltip: saved
-                        ? tr('Remove from wishlist')
-                        : tr('Add to wishlist'),
-                    onPressed: () => _toggleWishlist(product.id)),
-                IconButton(
-                    icon: const Icon(Icons.share_outlined),
-                    tooltip: tr('Share product'),
-                    onPressed: () => _shareProduct(product)),
-              ],
-            ),
+            Text(product.name,
+                style: TextStyle(
+                    fontSize: 22,
+                    height: 1.25,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.text)),
             const SizedBox(height: 4),
             if (product.ratingCount > 0)
               Row(
@@ -283,15 +277,24 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
             const SizedBox(height: 12),
             Row(
               children: [
-                Text(tr('Rs.{0}', [product.price.toStringAsFixed(0)]),
+                Text(tr('Rs.{0}', [amount(product.price)]),
                     style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: AppColors.primary)),
                 const Spacer(),
-                Text(inStock ? S.of(context).inStock : S.of(context).outOfStock,
+                Text(
+                    !inStock
+                        ? S.of(context).outOfStock
+                        : product.isLowStock
+                            ? tr('Only {0} left', [product.stock])
+                            : S.of(context).inStock,
                     style: TextStyle(
-                        color: inStock ? AppColors.success : AppColors.error,
+                        color: !inStock
+                            ? AppColors.error
+                            : product.isLowStock
+                                ? AppColors.accent
+                                : AppColors.success,
                         fontWeight: FontWeight.w600,
                         fontSize: 12)),
               ],
@@ -391,6 +394,28 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The heart in the app bar, filled when the product is in the wishlist.
+class _WishlistButton extends ConsumerWidget {
+  final String productId;
+  final VoidCallback onPressed;
+
+  const _WishlistButton({required this.productId, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
+    final saved = uid != null &&
+        ref.watch(wishlistProvider(uid).select((state) =>
+            state.value?.any((e) => e.productId == productId) ?? false));
+    return IconButton(
+      icon: Icon(saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+          color: saved ? AppColors.accent : null),
+      tooltip: saved ? tr('Remove from wishlist') : tr('Add to wishlist'),
+      onPressed: onPressed,
     );
   }
 }

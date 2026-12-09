@@ -116,11 +116,8 @@ class _AdminProductsPageState extends ConsumerState<AdminProductsPage> {
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
             Text(
-                tr('Rs.{0} • Stock: {1} • {2}', [
-                  product.price.toStringAsFixed(0),
-                  product.stock,
-                  product.category
-                ]),
+                tr('Rs.{0} • Stock: {1} • {2}',
+                    [amount(product.price), product.stock, product.category]),
                 style: TextStyle(color: AppColors.muted)),
             if (product.sellerName.isNotEmpty) ...[
               const SizedBox(height: 4),

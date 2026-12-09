@@ -1,5 +1,6 @@
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/json_reader.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 
 /// A shop's own coupon (`/seller/coupons`). It discounts only that shop's
 /// items, and the shop pays for it.
@@ -40,11 +41,11 @@ class ShopCoupon {
   String get terms => [
         isPercentage
             ? tr('{0}% off', [value.toStringAsFixed(0)])
-            : tr('Rs.{0} off', [value.toStringAsFixed(0)]),
+            : tr('Rs.{0} off', [amount(value)]),
         if (minimumOrderAmount > 0)
-          tr('orders from Rs.{0}', [minimumOrderAmount.toStringAsFixed(0)]),
+          tr('orders from Rs.{0}', [amount(minimumOrderAmount)]),
         if (maximumDiscount != null)
-          tr('up to Rs.{0}', [maximumDiscount!.toStringAsFixed(0)]),
+          tr('up to Rs.{0}', [amount(maximumDiscount!)]),
       ].join(' · ');
 
   factory ShopCoupon.fromJson(Map<String, dynamic> map) => ShopCoupon(

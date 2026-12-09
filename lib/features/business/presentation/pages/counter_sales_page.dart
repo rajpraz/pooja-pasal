@@ -4,6 +4,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/open_link.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -13,7 +14,7 @@ import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
-String _rs(double v) => tr('Rs.{0}', [v.toStringAsFixed(0)]);
+String _rs(double v) => tr('Rs.{0}', [amount(v)]);
 
 /// The counter book: what was sold to walk-in customers. Recording a sale
 /// here takes the items out of online stock.

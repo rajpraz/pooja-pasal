@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/notifications/domain/entities/app_notification.dart';
 import 'package:pooja_pasal/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
 class NotificationsPage extends ConsumerWidget {
@@ -76,23 +78,41 @@ class NotificationsPage extends ConsumerWidget {
     }
   }
 
-  String _timeAgo(DateTime? time) {
-    if (time == null) return '';
-    final diff = DateTime.now().difference(time);
-    if (diff.inMinutes < 1) return tr('Just now');
-    if (diff.inMinutes < 60) return tr('{0}m ago', [diff.inMinutes]);
-    if (diff.inHours < 24) return tr('{0}h ago', [diff.inHours]);
-    return tr('{0}d ago', [diff.inDays]);
+  /// Opens the order (when there is one) and marks every notification in
+  /// the group read.
+  void _onTap(BuildContext context, WidgetRef ref, String uid,
+      List<AppNotification> group) {
+    for (final n in group) {
+      if (!n.read) {
+        ref.read(notificationRepositoryProvider).markRead(uid, n.id);
+      }
+    }
+    final orderId = group.first.orderId;
+    if (orderId != null && orderId.isNotEmpty) {
+      context.push(RouteNames.orderTrackingPath(orderId));
+    }
   }
 
-  void _onTap(
-      BuildContext context, WidgetRef ref, String uid, AppNotification n) {
-    if (!n.read) {
-      ref.read(notificationRepositoryProvider).markRead(uid, n.id);
+  /// One group per order (newest update first), in the order of each
+  /// order's latest update; notifications without an order stand alone.
+  static List<List<AppNotification>> _group(List<AppNotification> all) {
+    final sorted = [...all]..sort((a, b) =>
+        (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
+    final groups = <List<AppNotification>>[];
+    final byOrder = <String, List<AppNotification>>{};
+    for (final n in sorted) {
+      final id = n.orderId;
+      if (id == null || id.isEmpty) {
+        groups.add([n]);
+      } else if (byOrder[id] case final group?) {
+        group.add(n);
+      } else {
+        final group = [n];
+        byOrder[id] = group;
+        groups.add(group);
+      }
     }
-    if (n.orderId != null && n.orderId!.isNotEmpty) {
-      context.push(RouteNames.orderTrackingPath(n.orderId!));
-    }
+    return groups;
   }
 
   @override
@@ -101,7 +121,25 @@ class NotificationsPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(tr('Notifications'))),
+      appBar: AppBar(
+        title: Text(tr('Notifications')),
+        actions: [
+          if (uid != null &&
+              (ref.watch(notificationsProvider(uid)).value ??
+                      const <AppNotification>[])
+                  .any((n) => !n.read))
+            TextButton(
+              onPressed: () {
+                final repo = ref.read(notificationRepositoryProvider);
+                for (final n in ref.read(notificationsProvider(uid)).value ??
+                    const <AppNotification>[]) {
+                  if (!n.read) repo.markRead(uid, n.id);
+                }
+              },
+              child: Text(tr('Mark all as read')),
+            ),
+        ],
+      ),
       body: uid == null
           ? Center(child: Text(tr('Please log in to view notifications')))
           : ref.watch(notificationsProvider(uid)).when(
@@ -112,94 +150,163 @@ class NotificationsPage extends ConsumerWidget {
                     onRetry: () => ref.invalidate(notificationsProvider(uid))),
                 data: (notifications) {
                   if (notifications.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.notifications_none,
-                              size: 56, color: AppColors.muted),
-                          const SizedBox(height: 12),
-                          Text(tr('No notifications yet'),
-                              style: const TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 4),
-                          Text(
-                              tr('Order updates and offers will show up here.'),
-                              style: TextStyle(color: AppColors.muted)),
-                        ],
-                      ),
+                    return EmptyView(
+                      icon: Icons.notifications_none_rounded,
+                      title: tr('No notifications yet'),
+                      subtitle:
+                          tr('Order updates and offers will show up here.'),
                     );
                   }
 
+                  final groups = _group(notifications);
                   return ListView.separated(
                     padding: const EdgeInsets.all(16),
-                    itemCount: notifications.length,
+                    itemCount: groups.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
-                      final n = notifications[index];
-                      return InkWell(
-                        borderRadius: BorderRadius.circular(14),
-                        onTap: () => _onTap(context, ref, uid, n),
-                        child: Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: n.read ? AppColors.surface : AppColors.card,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              CircleAvatar(
-                                backgroundColor: AppColors.surface,
-                                child: Icon(_iconFor(n.type),
-                                    color: _colorFor(n.type), size: 20),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(n.title,
-                                              style: const TextStyle(
-                                                  fontWeight: FontWeight.bold)),
-                                        ),
-                                        if (!n.read)
-                                          Container(
-                                            width: 8,
-                                            height: 8,
-                                            margin:
-                                                const EdgeInsets.only(left: 6),
-                                            decoration: BoxDecoration(
-                                                color: AppColors.accent,
-                                                shape: BoxShape.circle),
-                                          ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(n.body,
-                                        style: TextStyle(
-                                            color: AppColors.muted,
-                                            fontSize: 13)),
-                                    const SizedBox(height: 6),
-                                    Text(_timeAgo(n.createdAt),
-                                        style: TextStyle(
-                                            color: AppColors.muted,
-                                            fontSize: 11)),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      final group = groups[index];
+                      return _NotificationCard(
+                        group: group,
+                        icon: _iconFor(group.first.type),
+                        color: _colorFor(group.first.type),
+                        onTap: () => _onTap(context, ref, uid, group),
                       );
                     },
                   );
                 },
               ),
+    );
+  }
+}
+
+/// One card per order: its latest update in full, then the earlier steps
+/// as a short timeline. Unread shows as a dot and a bolder title, not a
+/// tinted card, so a busy list stays calm.
+class _NotificationCard extends StatelessWidget {
+  final List<AppNotification> group;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _NotificationCard({
+    required this.group,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final latest = group.first;
+    final unread = group.any((n) => !n.read);
+    final earlier = group.skip(1).take(3).toList();
+    final orderId = latest.orderId;
+
+    return Material(
+      color: AppColors.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(latest.title,
+                              style: TextStyle(
+                                  fontSize: 14.5,
+                                  color: AppColors.text,
+                                  fontWeight: unread
+                                      ? FontWeight.w700
+                                      : FontWeight.w500)),
+                        ),
+                        Text(timeAgo(latest.createdAt),
+                            style: TextStyle(
+                                color: AppColors.muted, fontSize: 11.5)),
+                        if (unread)
+                          Container(
+                            width: 8,
+                            height: 8,
+                            margin: const EdgeInsets.only(left: 8),
+                            decoration: BoxDecoration(
+                                color: AppColors.accent,
+                                shape: BoxShape.circle),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(latest.body,
+                        style: TextStyle(color: AppColors.muted, fontSize: 13)),
+                    if (earlier.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      for (final n in earlier)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                margin: const EdgeInsets.only(right: 8),
+                                decoration: BoxDecoration(
+                                    color: AppColors.border,
+                                    shape: BoxShape.circle),
+                              ),
+                              Expanded(
+                                child: Text(n.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        color: AppColors.muted,
+                                        fontSize: 12.5)),
+                              ),
+                              Text(timeAgo(n.createdAt),
+                                  style: TextStyle(
+                                      color: AppColors.muted, fontSize: 11)),
+                            ],
+                          ),
+                        ),
+                      if (group.length > 4)
+                        Text(tr('+{0} earlier updates', [group.length - 4]),
+                            style: TextStyle(
+                                color: AppColors.muted, fontSize: 12)),
+                    ],
+                    if (orderId != null && orderId.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(tr('View order'),
+                          style: TextStyle(
+                              color: AppColors.accent,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600)),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

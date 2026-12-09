@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
@@ -128,9 +129,7 @@ class AdminOrderDetailPage extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                      tr('Order #{0}',
-                          [order.id.substring(0, order.id.length.clamp(0, 8))]),
+                  Text(tr('Order #{0}', [shortOrderId(order.id)]),
                       style: const TextStyle(
                           fontSize: 18, fontWeight: FontWeight.bold)),
                   StatusPill(
@@ -176,10 +175,8 @@ class AdminOrderDetailPage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                          tr('Rs.{0} • {1} item(s)', [
-                            order.totalAmount.toStringAsFixed(2),
-                            order.items.length
-                          ]),
+                          tr('Rs.{0} • {1} item(s)',
+                              [amount(order.totalAmount), order.items.length]),
                           style: const TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       Text(
@@ -217,8 +214,7 @@ class AdminOrderDetailPage extends ConsumerWidget {
                         child: Text('${item.name} × ${item.qty}'
                             '${item.sellerName.isNotEmpty ? ' (${item.sellerName})' : ''}'),
                       ),
-                      Text(tr('Rs.{0}',
-                          [(item.price * item.qty).toStringAsFixed(2)])),
+                      Text(tr('Rs.{0}', [amount(item.price * item.qty)])),
                     ],
                   ),
                 ),

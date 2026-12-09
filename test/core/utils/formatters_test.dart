@@ -42,4 +42,21 @@ void main() {
     expect(formatCompact(262170), '2.6L');
     expect(formatCompact(12000000), '1.2Cr');
   });
+
+  test('amount groups digits and keeps paisa only when there is some', () {
+    expect(amount(1500), '1,500');
+    expect(amount(123456), '1,23,456');
+    expect(amount(1080.5), '1,080.50');
+    expect(amount(999.999), '1,000');
+  });
+
+  test('a grouped amount turns Devanagari inside tr in Nepali', () {
+    L10n.nepali = true;
+    expect(tr('Rs.{0}', [amount(1500)]), 'रु.१,५००');
+  });
+
+  test('order numbers use the random end of the id, upper-cased', () {
+    expect(shortOrderId('01a256a1-1d3f-7c2e-9b10-4f7e2a9c81d5'), '2A9C81D5');
+    expect(shortOrderId('abc'), 'ABC');
+  });
 }

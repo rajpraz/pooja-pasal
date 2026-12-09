@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/open_link.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/business/presentation/business_providers.dart';
@@ -147,7 +148,7 @@ class SellerOrdersPage extends ConsumerWidget {
         title: Text(tr('Cancel this order?')),
         content: Text(tr(
             'Order #{0} will be cancelled and the buyer notified. This can\'t be undone.',
-            [order.id.substring(0, order.id.length.clamp(0, 8))])),
+            [shortOrderId(order.id)])),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
@@ -301,10 +302,8 @@ class SellerOrdersPage extends ConsumerWidget {
                                   children: [
                                     Expanded(
                                       child: Text(
-                                          tr('Order #{0}', [
-                                            order.id.substring(
-                                                0, order.id.length.clamp(0, 8))
-                                          ]),
+                                          tr('Order #{0}',
+                                              [shortOrderId(order.id)]),
                                           style: const TextStyle(
                                               fontWeight: FontWeight.bold)),
                                     ),
@@ -333,7 +332,7 @@ class SellerOrdersPage extends ConsumerWidget {
                                     child: Text(tr('{0} × {1} — Rs.{2}', [
                                       item.name,
                                       item.qty,
-                                      (item.price * item.qty).toStringAsFixed(0)
+                                      amount(item.price * item.qty)
                                     ])),
                                   ),
                                 const SizedBox(height: 6),
@@ -362,7 +361,7 @@ class SellerOrdersPage extends ConsumerWidget {
                                     case final earning?)
                                   Text(
                                       tr('You earn Rs.{0} after commission',
-                                          [earning.toStringAsFixed(0)]),
+                                          [amount(earning)]),
                                       style: TextStyle(
                                           color: AppColors.muted,
                                           fontSize: 12)),
@@ -381,7 +380,7 @@ class SellerOrdersPage extends ConsumerWidget {
                                       order.isOpen)
                                     Text(
                                         tr('Collect Rs.{0} in cash',
-                                            [part.payable.toStringAsFixed(0)]),
+                                            [amount(part.payable)]),
                                         style: const TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600)),

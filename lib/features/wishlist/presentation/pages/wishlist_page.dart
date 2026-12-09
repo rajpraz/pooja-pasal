@@ -5,6 +5,7 @@ import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
@@ -257,7 +258,7 @@ class _WishlistTile extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
-          Text(tr('Rs.{0}', [product.price.toStringAsFixed(0)]),
+          Text(tr('Rs.{0}', [amount(product.price)]),
               style: TextStyle(
                   color: AppColors.primary, fontWeight: FontWeight.w600)),
         ],

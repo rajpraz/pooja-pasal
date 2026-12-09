@@ -9,6 +9,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/checkout/presentation/checkout_providers.dart';
@@ -224,7 +225,7 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
                 ? tr('Charged once per order from your shop')
                 : widget.shop.usesDefaultDelivery
                     ? tr('Using the platform fee (Rs.{0})',
-                        [widget.shop.deliveryFee.toStringAsFixed(0)])
+                        [amount(widget.shop.deliveryFee)])
                     : tr("Using the platform's standard fee")),
             value: _ownFee,
             onChanged: (v) => setState(() => _ownFee = v),

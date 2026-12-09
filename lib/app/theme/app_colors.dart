@@ -54,7 +54,7 @@ class AppPalette {
     surface: Color(0xFFFFFFFF),
     card: Color(0xFFFFF3E0),
     text: Color(0xFF2B1B12),
-    muted: Color(0xFF8C6E5D),
+    muted: Color(0xFF7A5D4D), // 5.6:1 on the cream background (WCAG AA)
     border: Color(0xFFF0DFC5),
     success: Color(0xFF2E9E44),
     error: Color(0xFFC0392B),

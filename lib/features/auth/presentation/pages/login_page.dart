@@ -259,7 +259,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ),
           ),
           const SizedBox(height: 12),
-          AuthButton(label: tr('Enter Divine Store'), onTap: _login),
+          AuthButton(label: tr('Log in'), onTap: _login),
           const SizedBox(height: 20),
           Row(
             children: [
@@ -343,61 +343,34 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 }
 
+/// Why to trust the shop, in one quiet line under the form (icons and
+/// short labels, no cards) so it never pushes the form off screen.
 class _TrustRow extends StatelessWidget {
   const _TrustRow();
 
   @override
   Widget build(BuildContext context) {
-    // Stretch so every tile matches the tallest one.
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _tile(Icons.volunteer_activism_outlined, tr('100% Authentic'),
-              tr('Puja Samagri')),
-          const SizedBox(width: 10),
-          _tile(Icons.local_shipping_outlined, tr('Express'),
-              tr('Temple Delivery')),
-          const SizedBox(width: 10),
-          _tile(Icons.shield_outlined, tr('Sacred Quality'),
-              tr('Purity Guaranteed')),
-        ],
-      ),
-    );
-  }
-
-  Widget _tile(IconData icon, String title, String subtitle) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-        decoration: BoxDecoration(
-          color: AppColors.surface.withValues(alpha: 0.8),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
+    Widget item(IconData icon, String label) => Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 22, color: AppColors.accent),
-            const SizedBox(height: 6),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(title,
-                  maxLines: 1,
-                  style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.text)),
-            ),
-            const SizedBox(height: 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(subtitle,
-                  maxLines: 1,
-                  style: TextStyle(fontSize: 10, color: AppColors.muted)),
-            ),
+            Icon(icon, size: 14, color: AppColors.accent),
+            const SizedBox(width: 4),
+            Text(label,
+                style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.muted)),
           ],
-        ),
-      ),
+        );
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 10,
+      runSpacing: 6,
+      children: [
+        item(Icons.verified_outlined, tr('100% Authentic')),
+        item(Icons.local_shipping_outlined, tr('Home delivery')),
+        item(Icons.lock_outline_rounded, tr('Secure payments')),
+      ],
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product_filter.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product_sort.dart';
@@ -121,8 +122,9 @@ class _ProductFilterSheetState extends ConsumerState<_ProductFilterSheet> {
               values: _priceRange,
               max: _maxPrice,
               divisions: 20,
-              labels: RangeLabels(tr('Rs.{0}', [_priceRange.start.round()]),
-                  tr('Rs.{0}', [_priceRange.end.round()])),
+              labels: RangeLabels(
+                  tr('Rs.{0}', [amount(_priceRange.start.round())]),
+                  tr('Rs.{0}', [amount(_priceRange.end.round())])),
               onChanged: (values) => setState(() {
                 _priceRange = values;
                 _draft = _draft.copyWith(

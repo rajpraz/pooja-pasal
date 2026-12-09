@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/cart/domain/entities/cart_item.dart';
 import 'package:pooja_pasal/features/checkout/domain/checkout_quote.dart';
@@ -517,7 +518,7 @@ class OrderSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     String money2(double v) =>
-        s.isNepali ? s.money(v) : tr('Rs.{0}', [v.toStringAsFixed(2)]);
+        s.isNepali ? s.money(v) : tr('Rs.{0}', [amount(v)]);
     return _CheckoutCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -539,7 +540,7 @@ class OrderSummaryCard extends StatelessWidget {
                   ? s.deliveryFree
                   : s.isNepali
                       ? s.money(totals.deliveryFee)
-                      : tr('Rs.{0}', [totals.deliveryFee.toStringAsFixed(0)])),
+                      : tr('Rs.{0}', [amount(totals.deliveryFee)])),
           if (totals.tax > 0) _row(tr('Tax'), money2(totals.tax)),
           const Divider(height: 18),
           _row(s.totalPayable, money2(totals.total), emphasised: true),
@@ -568,7 +569,7 @@ class CheckoutItemTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(8)),
         title: Text(item.name),
         subtitle: Text(tr('Qty: {0}', [item.qty])),
-        trailing: Text(tr('Rs.{0}', [item.subtotal.toStringAsFixed(2)])),
+        trailing: Text(tr('Rs.{0}', [amount(item.subtotal)])),
       ),
     );
   }

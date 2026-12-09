@@ -5,6 +5,7 @@ import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/kits/domain/pooja_kit.dart';
@@ -95,7 +96,7 @@ class SellerKitsPage extends ConsumerWidget {
                         title: Text(kit.name),
                         subtitle: Text([
                           tr('{0} items', [kit.items.length]),
-                          tr('Rs.{0}', [kit.availablePrice.toStringAsFixed(0)]),
+                          tr('Rs.{0}', [amount(kit.availablePrice)]),
                           if (!kit.isActive) tr('Hidden'),
                           if (unavailable > 0)
                             tr('{0} out of stock', [unavailable]),

@@ -17,17 +17,32 @@ String groupDigits(int value) {
   return '${negative ? '-' : ''}${parts.join(',')},$last3';
 }
 
-/// `Rs.1,23,456` (paisa only when not whole), in Devanagari digits in Nepali.
-String formatRs(num amount) {
-  final whole = amount == amount.roundToDouble();
-  var text = groupDigits(amount.truncate());
+/// An amount without the currency: `1,23,456`, or `1,234.50` when it has
+/// paisa. For `tr('Rs.{0}', [amount(x)])`-style strings; [tr] turns the
+/// digits Devanagari in Nepali.
+String amount(num value) {
+  final rounded = (value * 100).roundToDouble() / 100;
+  final whole = rounded == rounded.roundToDouble();
+  var text = groupDigits(rounded.truncate());
   if (!whole) {
-    text += (amount.abs() - amount.abs().truncate())
+    text += (rounded.abs() - rounded.abs().truncate())
         .toStringAsFixed(2)
         .substring(1);
   }
+  return text;
+}
+
+/// `Rs.1,23,456` (paisa only when not whole), in Devanagari digits in Nepali.
+String formatRs(num value) {
+  final text = amount(value);
   return L10n.nepali ? 'रु.${toNepaliDigits(text)}' : 'Rs.$text';
 }
+
+/// The order number people see: the last eight characters of its id,
+/// upper-cased. (Ids start with a timestamp, so orders placed close
+/// together share their first characters; the end is random.)
+String shortOrderId(String id) =>
+    (id.length <= 8 ? id : id.substring(id.length - 8)).toUpperCase();
 
 /// "Just now", "5m ago", "3h ago", "2d ago", then the date.
 String timeAgo(DateTime? time, {DateTime? now}) {

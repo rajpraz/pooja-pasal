@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/features/business/domain/settlement.dart';
 
-String rupees(double v) => tr('Rs.{0}', [v.toStringAsFixed(2)]);
+String rupees(double v) => tr('Rs.{0}', [amount(v)]);
 
 /// A shop's statement: who owes whom, how that was reached, and every
 /// order and payment behind it. Shared by the seller and admin screens.
@@ -105,11 +106,7 @@ class StatementView extends StatelessWidget {
           Card(
             child: ListTile(
               dense: true,
-              title: Text(tr('Order {0}', [
-                e.orderId.length > 8
-                    ? e.orderId.substring(e.orderId.length - 8)
-                    : e.orderId
-              ])),
+              title: Text(tr('Order {0}', [shortOrderId(e.orderId)])),
               subtitle: Text([
                 tr('Earned {0}', [rupees(e.earning)]),
                 e.collectedBySeller ? tr('cash with shop') : tr('paid online'),

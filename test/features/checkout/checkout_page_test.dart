@@ -125,7 +125,7 @@ void main() {
     expect(find.text('Khalti (Unavailable)'), findsOneWidget);
     expect(find.text('eSewa (Unavailable)'), findsOneWidget);
     expect(find.text('Cash on Delivery'), findsOneWidget);
-    expect(find.textContaining('Rs.1080.00'), findsWidgets,
+    expect(find.textContaining('Rs.1,080'), findsWidgets,
         reason: '1000 + 80 delivery');
   });
 
@@ -160,7 +160,7 @@ void main() {
     });
     expect(cart.clears, 1);
     expect(find.text('Order placed successfully'), findsOneWidget);
-    expect(find.textContaining('Pay Rs.1080.00 on delivery'), findsOneWidget,
+    expect(find.textContaining('Pay Rs.1,080 on delivery'), findsOneWidget,
         reason: "the server's total, not the preview");
   });
 
@@ -216,7 +216,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Discount (DASHAIN10)'), findsOneWidget);
-    expect(find.textContaining('Rs.980.00'), findsWidgets,
+    expect(find.textContaining('Rs.980'), findsWidgets,
         reason: '1000 - 100 + 80');
     expect(find.text('Remove'), findsOneWidget);
 
@@ -250,7 +250,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Deliver to'), findsNothing);
-    expect(find.textContaining('Rs.1000.00'), findsWidgets,
+    expect(find.textContaining('Rs.1,000'), findsWidgets,
         reason: 'no delivery fee for pickup');
 
     await tester.tap(find.text('Cash on Delivery'));
@@ -273,7 +273,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Discount'), findsNothing);
-    expect(find.textContaining('Rs.1080.00'), findsWidgets);
+    expect(find.textContaining('Rs.1,080'), findsWidgets);
   });
 
   testWidgets('warns when a shop does not deliver to the chosen city',

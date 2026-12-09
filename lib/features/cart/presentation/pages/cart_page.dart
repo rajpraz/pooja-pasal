@@ -6,6 +6,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -13,6 +14,7 @@ import 'package:pooja_pasal/features/cart/domain/entities/cart_line_validation.d
 import 'package:pooja_pasal/features/cart/domain/pricing_service.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
 import 'package:pooja_pasal/features/checkout/presentation/checkout_providers.dart';
+import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
 class CartPage extends ConsumerWidget {
@@ -125,25 +127,14 @@ class CartPage extends ConsumerWidget {
             children: [
               Expanded(
                 child: lines.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.shopping_cart_outlined,
-                                size: 60, color: AppColors.accent),
-                            const SizedBox(height: 10),
-                            Text(tr('Your cart is empty'),
-                                style: const TextStyle(
-                                    fontSize: 18, fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 4),
-                            Text(tr('Add puja essentials to start your order.'),
-                                style: TextStyle(color: AppColors.muted)),
-                            const SizedBox(height: 16),
-                            ElevatedButton(
-                              onPressed: () => context.go(RouteNames.home),
-                              child: Text(tr('Browse Products')),
-                            ),
-                          ],
+                    ? EmptyView(
+                        icon: Icons.shopping_cart_outlined,
+                        title: tr('Your cart is empty'),
+                        subtitle:
+                            tr('Add puja essentials to start your order.'),
+                        action: ElevatedButton(
+                          onPressed: () => context.go(RouteNames.home),
+                          child: Text(tr('Browse Products')),
                         ),
                       )
                     : ListView.builder(
@@ -217,7 +208,7 @@ class CartPage extends ConsumerWidget {
                           children: [
                             Text(S.of(context).subtotal,
                                 style: const TextStyle(fontSize: 16)),
-                            Text(tr('Rs.{0}', [totalPrice.toStringAsFixed(2)]),
+                            Text(tr('Rs.{0}', [amount(totalPrice)]),
                                 style: const TextStyle(
                                     fontSize: 16, fontWeight: FontWeight.w600))
                           ]),
@@ -230,9 +221,7 @@ class CartPage extends ConsumerWidget {
                             children: [
                               Text(S.of(context).kitDiscount,
                                   style: const TextStyle(fontSize: 16)),
-                              Text(
-                                  tr('- Rs.{0}',
-                                      [kitDiscount.toStringAsFixed(2)]),
+                              Text(tr('- Rs.{0}', [amount(kitDiscount)]),
                                   style: const TextStyle(fontSize: 16))
                             ]),
                       ],
@@ -245,8 +234,7 @@ class CartPage extends ConsumerWidget {
                             Text(
                                 deliveryFee == 0
                                     ? S.of(context).deliveryFree
-                                    : tr('Rs.{0}',
-                                        [deliveryFee.toStringAsFixed(0)]),
+                                    : tr('Rs.{0}', [amount(deliveryFee)]),
                                 style: const TextStyle(fontSize: 16))
                           ]),
                       const Divider(height: 16),
@@ -256,7 +244,7 @@ class CartPage extends ConsumerWidget {
                             Text(S.of(context).total,
                                 style: const TextStyle(
                                     fontSize: 18, fontWeight: FontWeight.bold)),
-                            Text(tr('Rs.{0}', [grandTotal.toStringAsFixed(2)]),
+                            Text(tr('Rs.{0}', [amount(grandTotal)]),
                                 style: const TextStyle(
                                     fontSize: 18, fontWeight: FontWeight.bold))
                           ]),
@@ -346,15 +334,13 @@ class _CartLineTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Text(tr('Rs.{0}', [line.effectivePrice.toStringAsFixed(0)]),
+                    Text(tr('Rs.{0}', [amount(line.effectivePrice)]),
                         style: TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w600)),
                     if (line.priceChanged) ...[
                       const SizedBox(width: 6),
-                      Text(
-                          tr('(was Rs.{0})',
-                              [line.item.price.toStringAsFixed(0)]),
+                      Text(tr('(was Rs.{0})', [amount(line.item.price)]),
                           style: TextStyle(
                               color: AppColors.muted,
                               fontSize: 11,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
@@ -240,9 +241,7 @@ class _OrderTrackBody extends ConsumerWidget {
       padding: const EdgeInsets.all(20.0),
       child: ListView(
         children: [
-          Text(
-              tr('Order ID: #{0}',
-                  [order.id.substring(0, order.id.length.clamp(0, 8))]),
+          Text(tr('Order ID: #{0}', [shortOrderId(order.id)]),
               style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -253,27 +252,25 @@ class _OrderTrackBody extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
               tr('Rs.{0} • {1} item(s)',
-                  [order.amountDue.toStringAsFixed(2), order.items.length]),
+                  [amount(order.amountDue), order.items.length]),
               style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           // How the total adds up, so a coupon or delivery fee is never a surprise.
           Text(
               [
-                tr('Items Rs.{0}', [order.subtotal.toStringAsFixed(2)]),
+                tr('Items Rs.{0}', [amount(order.subtotal)]),
                 if (order.bundleDiscount > 0)
-                  tr('Kit discount −Rs.{0}',
-                      [order.bundleDiscount.toStringAsFixed(2)]),
+                  tr('Kit discount −Rs.{0}', [amount(order.bundleDiscount)]),
                 if (order.discount > 0)
                   tr('{0} −Rs.{1}', [
                     order.couponCode == null
                         ? tr('Discount')
                         : tr('Coupon {0}', [order.couponCode]),
-                    order.discount.toStringAsFixed(2)
+                    amount(order.discount)
                   ]),
                 order.isPickup
                     ? tr('Store pickup (free)')
-                    : tr('Delivery Rs.{0}',
-                        [order.deliveryFee.toStringAsFixed(2)]),
+                    : tr('Delivery Rs.{0}', [amount(order.deliveryFee)]),
               ].join(' • '),
               style: TextStyle(color: AppColors.muted, fontSize: 13)),
           const SizedBox(height: 4),
@@ -336,8 +333,7 @@ class _OrderTrackBody extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(child: Text('${item.name} × ${item.qty}')),
-                  Text(tr(
-                      'Rs.{0}', [(item.price * item.qty).toStringAsFixed(2)])),
+                  Text(tr('Rs.{0}', [amount(item.price * item.qty)])),
                   if (_delivered(item)) ...[
                     const SizedBox(width: 8),
                     TextButton(

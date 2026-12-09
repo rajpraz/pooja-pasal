@@ -20,7 +20,7 @@ class AdminOrderRow extends StatelessWidget {
     final buyer = order.customerName.trim().isEmpty
         ? tr('Guest buyer')
         : order.customerName.trim();
-    final shortId = order.id.substring(0, order.id.length.clamp(0, 8));
+    final shortId = shortOrderId(order.id);
     final color = orderStatusColor(order.status);
     return InkWell(
       onTap: () => context.push(RouteNames.adminOrderDetailPath(order.id)),

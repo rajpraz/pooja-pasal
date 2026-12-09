@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/open_link.dart';
 import 'package:pooja_pasal/features/business/domain/sales_report.dart';
 import 'package:pooja_pasal/features/business/presentation/business_providers.dart';
@@ -94,7 +95,7 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
   }
 
   Widget _body(SalesReport report) {
-    String rs(double v) => tr('Rs.{0}', [v.toStringAsFixed(0)]);
+    String rs(double v) => tr('Rs.{0}', [amount(v)]);
     TableRow row(String label, String Function(SalesTotals) value,
             {bool bold = false}) =>
         TableRow(children: [

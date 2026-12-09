@@ -8,6 +8,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -340,7 +341,7 @@ class _KitFormState extends ConsumerState<_KitForm> {
                       style: const TextStyle(
                           fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
-                Text(tr('Rs.{0}', [_total.toStringAsFixed(0)]),
+                Text(tr('Rs.{0}', [amount(_total)]),
                     style: TextStyle(
                         color: AppColors.primary, fontWeight: FontWeight.w700)),
               ],
@@ -485,7 +486,7 @@ class _ProductPickerState extends ConsumerState<_ProductPicker> {
                               : _chosen.remove(p.id)),
                           title: Text(p.name),
                           subtitle: Text(tr('Rs.{0} · Stock {1}',
-                              [p.price.toStringAsFixed(0), p.stock])),
+                              [amount(p.price), p.stock])),
                         ),
                     ],
                   );

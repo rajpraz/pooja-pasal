@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:nepali_utils/nepali_utils.dart';
+import 'package:pooja_pasal/core/utils/formatters.dart';
 
 /// ASCII digits as Devanagari (`2083` → `२०८३`); everything else unchanged.
 String toNepaliDigits(String text) => String.fromCharCodes(
@@ -29,11 +30,9 @@ abstract class S {
     return isNepali ? toNepaliDigits(text) : text;
   }
 
-  /// `Rs.1080` / `रु.१०८०`, no decimals when whole.
-  String money(double amount) {
-    final text = amount == amount.roundToDouble()
-        ? amount.toStringAsFixed(0)
-        : amount.toStringAsFixed(2);
+  /// `Rs.1,080` / `रु.१,०८०`, no decimals when whole.
+  String money(double value) {
+    final text = amount(value);
     return isNepali ? 'रु.${toNepaliDigits(text)}' : 'Rs.$text';
   }
 

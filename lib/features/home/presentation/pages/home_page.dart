@@ -10,6 +10,7 @@ import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/addresses/presentation/providers/address_providers.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/auth/presentation/widgets/confirm_sign_out.dart';
 import 'package:pooja_pasal/features/calendar/calendar_page.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
 import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
@@ -125,11 +126,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                 () => context.push(RouteNames.helpSupport)),
             const Spacer(),
             const Divider(height: 1),
-            tile(Icons.logout, tr('Log out'), () async {
-              await ref.read(signOutActionProvider)();
-              if (!context.mounted) return;
-              context.go(RouteNames.login);
-            }),
+            tile(Icons.logout, tr('Log out'),
+                () => confirmSignOut(context, ref)),
           ],
         ),
       ),

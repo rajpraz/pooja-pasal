@@ -11,6 +11,8 @@ import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/core/widgets/privacy_policy_link.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/auth/presentation/widgets/biometric_prompts.dart';
+import 'package:pooja_pasal/features/auth/presentation/widgets/confirm_sign_out.dart';
 import 'package:pooja_pasal/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:pooja_pasal/features/profile/presentation/widgets/seller_application_dialog.dart';
 
@@ -45,11 +47,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     );
   }
 
-  Future<void> _logout() async {
-    await ref.read(signOutActionProvider)();
-    if (!mounted) return;
-    context.go(RouteNames.login);
-  }
+  Future<void> _logout() => confirmSignOut(context, ref);
 
   Future<void> _deleteAccount() async {
     if (!await showDeleteAccountDialog(context, ref) || !mounted) return;
@@ -190,6 +188,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       () => showAppearanceSheet(context, ref),
                       trailingText:
                           themeModeLabel(ref.watch(themeModeProvider))),
+                  const BiometricSwitch(),
                   _tile(
                       Icons.language_outlined, tr('Language'), _changeLanguage,
                       trailingText: ref.watch(languageProvider).nativeName),

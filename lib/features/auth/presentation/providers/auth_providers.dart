@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/core/network/api_client.dart';
+import 'package:pooja_pasal/core/security/biometric_lock.dart';
 import 'package:pooja_pasal/core/services/push_notification_service.dart';
 import 'package:pooja_pasal/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:pooja_pasal/features/auth/data/repositories/auth_repository_impl.dart';
@@ -36,6 +37,9 @@ final signOutActionProvider = Provider<Future<void> Function()>((ref) {
   return () async {
     await ref.read(pushNotificationServiceProvider).onSigningOut();
     await ref.read(authRepositoryProvider).signOut();
+    // The next person to sign in here chooses for themselves.
+    await BiometricSettings.reset();
+    ref.invalidate(biometricEnabledProvider);
   };
 });
 

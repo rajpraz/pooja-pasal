@@ -10,6 +10,7 @@ import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/auth/presentation/pages/auth_navigation.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/auth/presentation/widgets/auth_decor.dart';
+import 'package:pooja_pasal/features/auth/presentation/widgets/biometric_prompts.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   final String role;
@@ -70,7 +71,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
   }
 
-  void _routeAfterLogin(String role) {
+  Future<void> _routeAfterLogin(String role) async {
+    await offerBiometricUnlock(context);
+    if (!mounted) return;
     if (role == 'admin') {
       context.go(RouteNames.adminDashboard);
     } else if (role == 'seller') {
@@ -105,11 +108,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             context, tr('Account profile not found. Please sign up again.'));
         return;
       }
-      _routeAfterLogin(appUser.role);
+      await _routeAfterLogin(appUser.role);
     } on AuthException catch (e) {
-      showMessage(context, e.message);
+      if (mounted) showMessage(context, e.message);
     } catch (e) {
-      showMessage(context, tr('Something went wrong. Please try again.'));
+      if (mounted) {
+        showMessage(context, tr('Something went wrong. Please try again.'));
+      }
     } finally {
       if (mounted) setState(() => _isloading = false);
     }

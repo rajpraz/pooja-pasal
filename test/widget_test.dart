@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Image;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pooja_pasal/app/app.dart';
@@ -92,7 +93,8 @@ void main() {
       child: const App(),
     ));
 
-    expect(find.text('Pooja Pasal'), findsOneWidget);
+    // The splash shows the logo.
+    expect(find.byType(Image), findsOneWidget);
 
     // Let SplashPage's 2-second minimum splash timer (and the navigation
     // it triggers) run to completion so no timer is left pending when the

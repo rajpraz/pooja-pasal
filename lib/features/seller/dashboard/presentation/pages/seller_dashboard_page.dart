@@ -11,6 +11,8 @@ import 'package:pooja_pasal/core/widgets/privacy_policy_link.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/core/widgets/stat_card.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/auth/presentation/widgets/biometric_prompts.dart';
+import 'package:pooja_pasal/features/auth/presentation/widgets/confirm_sign_out.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
@@ -80,11 +82,8 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
     }
   }
 
-  Future<void> logout() async {
-    await ref.read(signOutActionProvider)();
-    if (!mounted) return;
-    context.go('${RouteNames.login}?role=seller');
-  }
+  Future<void> logout() => confirmSignOut(context, ref,
+      loginRoute: '${RouteNames.login}?role=seller');
 
   Future<void> _deleteAccount() async {
     if (!await showDeleteAccountDialog(context, ref) || !mounted) return;
@@ -524,6 +523,7 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
         group(tr('App'), [
           tile(Icons.palette_outlined, tr('Appearance'),
               () => showAppearanceSheet(context, ref)),
+          const BiometricSwitch(),
           tile(Icons.privacy_tip_outlined, tr('Privacy Policy'),
               () => openPrivacyPolicy(context)),
           tile(Icons.logout, tr('Logout'), logout),

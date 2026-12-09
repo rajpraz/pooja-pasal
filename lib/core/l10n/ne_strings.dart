@@ -1186,4 +1186,22 @@ const Map<String, String> neStrings = {
   'Delivers anywhere in Nepal': 'नेपालभर डेलिभरी गर्छ',
   'Pickup from the shop is free': 'पसलबाट लैजाँदा निःशुल्क',
   'You save {0}': 'तपाईंले {0} बचत गर्नुहुन्छ',
+  'Unlock Pooja Pasal': 'पूजा पसल खोल्नुहोस्',
+  'Pooja Pasal is locked': 'पूजा पसल बन्द छ',
+  'Use your fingerprint or face to continue':
+      'जारी राख्न फिंगरप्रिन्ट वा अनुहार प्रयोग गर्नुहोस्',
+  'Unlock': 'खोल्नुहोस्',
+  'Sign out and use password': 'लग आउट गरी पासवर्ड प्रयोग गर्नुहोस्',
+  'Unlock with fingerprint or face?': 'फिंगरप्रिन्ट वा अनुहारले खोल्ने?',
+  'Skip typing your password. Pooja Pasal will ask for your fingerprint or face when you open the app. You can change this in Profile.':
+      'पासवर्ड टाइप गर्न पर्दैन। एप खोल्दा पूजा पसलले फिंगरप्रिन्ट वा अनुहार माग्नेछ। प्रोफाइलमा यो बदल्न सकिन्छ।',
+  'Turn on': 'खोल्नुहोस्',
+  'Confirm to turn on biometric unlock':
+      'बायोमेट्रिक अनलक खोल्न पुष्टि गर्नुहोस्',
+  'Biometric unlock is on': 'बायोमेट्रिक अनलक चालु भयो',
+  'Could not turn on biometric unlock': 'बायोमेट्रिक अनलक चालु गर्न सकिएन',
+  'Unlock with fingerprint or face': 'फिंगरप्रिन्ट वा अनुहारले खोल्ने',
+  'You will need to sign in again to use your account.':
+      'खाता प्रयोग गर्न फेरि साइन इन गर्नुपर्नेछ।',
+  'Loading': 'लोड हुँदैछ',
 };

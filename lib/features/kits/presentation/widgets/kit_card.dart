@@ -44,11 +44,11 @@ class KitCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                              color: AppColors.accent,
+                              color: AppColors.accentStrong,
                               borderRadius: BorderRadius.circular(20)),
                           child: Text(kit.festivalTag,
-                              style: const TextStyle(
-                                  color: Colors.white,
+                              style: TextStyle(
+                                  color: AppColors.onAccent,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700)),
                         ),
@@ -94,16 +94,32 @@ class KitCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     const SizedBox(height: 4),
-                    Text(
-                        available == 0
-                            ? s.kitUnavailable
-                            : s.fromPrice(s.money(kit.discountedPrice(
-                                kit.availablePrice, available))),
-                        style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: available == 0
-                                ? AppColors.error
-                                : AppColors.primary)),
+                    Row(children: [
+                      Flexible(
+                        child: Text(
+                            available == 0
+                                ? s.kitUnavailable
+                                : s.fromPrice(s.money(kit.discountedPrice(
+                                    kit.availablePrice, available))),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: available == 0
+                                    ? AppColors.error
+                                    : AppColors.primary)),
+                      ),
+                      // What it would cost without the kit discount.
+                      if (available > 0 && kit.earnsDiscount(available)) ...[
+                        const SizedBox(width: 6),
+                        Text(s.money(kit.availablePrice),
+                            key: const ValueKey('kit-struck-price'),
+                            style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.muted,
+                                decoration: TextDecoration.lineThrough)),
+                      ],
+                    ]),
                   ],
                 ),
               ),

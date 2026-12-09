@@ -9,6 +9,11 @@ class AppPalette {
   final Color accent; // vivid saffron-orange: CTAs
   final Color accentDark;
   final Color accentLight;
+
+  /// Saffron for anything that must be read: button fills under [onAccent],
+  /// and saffron text. [accent] itself is too light for that on cream.
+  final Color accentStrong;
+  final Color onAccent;
   final Color background; // page background
   final Color surface; // cards, sheets, app bars
   final Color card; // soft tinted fills (chips, image wells)
@@ -29,6 +34,8 @@ class AppPalette {
     required this.accent,
     required this.accentDark,
     required this.accentLight,
+    required this.accentStrong,
+    required this.onAccent,
     required this.background,
     required this.surface,
     required this.card,
@@ -50,11 +57,13 @@ class AppPalette {
     accent: Color(0xFFE8590C),
     accentDark: Color(0xFFC24A0A),
     accentLight: Color(0xFFFF8A3D),
+    accentStrong: Color(0xFFB84408),
+    onAccent: Color(0xFFFFFFFF),
     background: Color(0xFFFDF6EE),
     surface: Color(0xFFFFFFFF),
     card: Color(0xFFFFF3E0),
     text: Color(0xFF2B1B12),
-    muted: Color(0xFF7A5D4D), // 5.6:1 on the cream background (WCAG AA)
+    muted: Color(0xFF7A5E4E),
     border: Color(0xFFF0DFC5),
     success: Color(0xFF2E9E44),
     error: Color(0xFFC0392B),
@@ -71,6 +80,8 @@ class AppPalette {
     accent: Color(0xFFFF8A3D),
     accentDark: Color(0xFFE8590C),
     accentLight: Color(0xFFFFB27A),
+    accentStrong: Color(0xFFFF8A3D),
+    onAccent: Color(0xFF16100C),
     background: Color(0xFF16100C),
     surface: Color(0xFF221914),
     card: Color(0xFF2E221A),
@@ -111,6 +122,8 @@ class AppColors {
   static Color get accent => _palette.accent;
   static Color get accentDark => _palette.accentDark;
   static Color get accentLight => _palette.accentLight;
+  static Color get accentStrong => _palette.accentStrong;
+  static Color get onAccent => _palette.onAccent;
   static Color get background => _palette.background;
   static Color get surface => _palette.surface;
   static Color get card => _palette.card;

@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/app_language.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class OnboardingPage extends StatefulWidget {
+class OnboardingPage extends ConsumerStatefulWidget {
   const OnboardingPage({super.key});
 
   @override
-  State<OnboardingPage> createState() => _OnboardingPageState();
+  ConsumerState<OnboardingPage> createState() => _OnboardingPageState();
 }
 
 class _OnboardingSlide {
@@ -21,7 +23,7 @@ class _OnboardingSlide {
       {required this.icon, required this.title, required this.description});
 }
 
-class _OnboardingPageState extends State<OnboardingPage> {
+class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   final PageController _controller = PageController();
   int _index = 0;
 
@@ -63,20 +65,35 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final language = ref.watch(languageProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: TextButton(
-                  onPressed: _finishOnboarding,
-                  child: Text(tr('Skip'),
-                      style: TextStyle(color: AppColors.muted)),
-                ),
+            // Language first: many shoppers will want Nepali from the very
+            // first screen, and shouldn't have to hunt for it in Profile.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),
+              child: Row(
+                children: [
+                  for (final option in AppLanguage.values) ...[
+                    ChoiceChip(
+                      key: ValueKey('onboarding-language-${option.name}'),
+                      label: Text(option.nativeName),
+                      selected: option == language,
+                      onSelected: (_) =>
+                          ref.read(languageProvider.notifier).set(option),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  const Spacer(),
+                  TextButton(
+                    onPressed: _finishOnboarding,
+                    child: Text(tr('Skip'),
+                        style: TextStyle(color: AppColors.muted)),
+                  ),
+                ],
               ),
             ),
             Expanded(

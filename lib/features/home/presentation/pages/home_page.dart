@@ -10,10 +10,12 @@ import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/addresses/presentation/providers/address_providers.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/auth/presentation/widgets/confirm_sign_out.dart';
 import 'package:pooja_pasal/features/calendar/calendar_page.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
 import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
 import 'package:pooja_pasal/features/home/presentation/widgets/home_banner_carousel.dart';
+import 'package:pooja_pasal/features/home/presentation/widgets/order_again_card.dart';
 import 'package:pooja_pasal/features/kits/presentation/kit_providers.dart';
 import 'package:pooja_pasal/features/kits/presentation/widgets/kit_card.dart';
 import 'package:pooja_pasal/features/notifications/presentation/providers/notification_providers.dart';
@@ -22,6 +24,7 @@ import 'package:pooja_pasal/features/products/presentation/widgets/product_card.
 import 'package:pooja_pasal/features/storefront/presentation/providers/storefront_providers.dart';
 import 'package:pooja_pasal/features/storefront/presentation/widgets/festival_tile.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
+import 'package:pooja_pasal/shared/widgets/skeleton.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -123,11 +126,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                 () => context.push(RouteNames.helpSupport)),
             const Spacer(),
             const Divider(height: 1),
-            tile(Icons.logout, tr('Log out'), () async {
-              await ref.read(signOutActionProvider)();
-              if (!context.mounted) return;
-              context.go(RouteNames.login);
-            }),
+            tile(Icons.logout, tr('Log out'),
+                () => confirmSignOut(context, ref)),
           ],
         ),
       ),
@@ -209,7 +209,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                   fontSize: 11,
                                   letterSpacing: 1,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.accent)),
+                                  color: AppColors.accentStrong)),
                           Text(tr('Pooja Pasal'),
                               style: TextStyle(
                                   fontFamily: 'serif',
@@ -306,6 +306,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                   const SizedBox(height: 18),
 
+                  // What the buyer is most likely here for, before browsing:
+                  // the next festival, and their last order in one tap.
+                  const FestivalBanner(),
+                  const OrderAgainCard(),
+
                   // Admin banners (hidden when none are set).
                   if (banners.isNotEmpty) ...[
                     HomeBannerCarousel(banners: banners),
@@ -368,8 +373,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                     const SizedBox(height: 22),
                   ],
 
-                  const FestivalBanner(),
-
                   // Festival collections (admin-managed); hidden when there are none.
                   if (festivals.isNotEmpty) ...[
                     _SectionHeader(
@@ -414,10 +417,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                   const SizedBox(height: 12),
                   featuredAsync.when(
-                    loading: () => const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
+                    loading: () => const SkeletonGrid(),
                     error: (err, st) => ErrorView(
                         compact: true,
                         title: tr('Could not load products'),
@@ -501,7 +501,7 @@ class _SectionHeader extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.accent)),
+                        color: AppColors.accentStrong)),
                 Icon(Icons.chevron_right, size: 16, color: AppColors.accent),
               ],
             ),
@@ -532,7 +532,8 @@ class _RoundIconButton extends StatelessWidget {
     if (badge > 0) {
       glyph = Badge(
         label: Text('$badge'),
-        backgroundColor: AppColors.accent,
+        backgroundColor: AppColors.accentStrong,
+        textColor: AppColors.onAccent,
         child: glyph,
       );
     }

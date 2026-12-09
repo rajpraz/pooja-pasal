@@ -7,6 +7,7 @@ import 'package:pooja_pasal/app/theme/app_theme.dart';
 import 'package:pooja_pasal/app/theme/theme_mode_provider.dart';
 import 'package:pooja_pasal/core/l10n/app_language.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/security/lock_screen.dart';
 import 'package:pooja_pasal/core/services/push_notification_service.dart';
 import 'package:pooja_pasal/core/widgets/responsive_frame.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -86,8 +87,8 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
       title: 'Pooja Pasal',
       theme: dark ? AppTheme.dark() : AppTheme.light(),
       routerConfig: router,
-      builder: (context, child) =>
-          ResponsiveFrame(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => BiometricGate(
+          child: ResponsiveFrame(child: child ?? const SizedBox.shrink())),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 
 class AppTheme {
   /// Corner radius used across cards, inputs, buttons and sheets.
@@ -11,6 +12,7 @@ class AppTheme {
 
   static ThemeData _build(AppPalette p, Brightness brightness) {
     final isDark = brightness == Brightness.dark;
+    final double? lineHeight = L10n.nepali ? 1.5 : null;
     final scheme = ColorScheme(
       brightness: brightness,
       primary: p.primary,
@@ -59,8 +61,8 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: p.accent,
-          foregroundColor: Colors.white,
+          backgroundColor: p.accentStrong,
+          foregroundColor: p.onAccent,
           disabledBackgroundColor: p.border,
           disabledForegroundColor: p.muted,
           elevation: 0,
@@ -81,8 +83,8 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: p.accent,
-          side: BorderSide(color: p.accent),
+          foregroundColor: p.accentStrong,
+          side: BorderSide(color: p.accentStrong),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
           textStyle: const TextStyle(fontWeight: FontWeight.w600),
           shape: rounded,
@@ -90,13 +92,13 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: p.accent,
+          foregroundColor: p.accentStrong,
           textStyle: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: p.accent,
-        foregroundColor: Colors.white,
+        backgroundColor: p.accentStrong,
+        foregroundColor: p.onAccent,
         elevation: 2,
         shape: rounded,
       ),
@@ -177,7 +179,7 @@ class AppTheme {
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: p.accent),
       tabBarTheme: TabBarThemeData(
-        labelColor: p.accent,
+        labelColor: p.accentStrong,
         unselectedLabelColor: p.muted,
         indicatorColor: p.accent,
         dividerColor: p.border,
@@ -193,14 +195,20 @@ class AppTheme {
             const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
         unselectedLabelStyle: const TextStyle(fontSize: 11.5),
       ),
+      // Devanagari has marks above and below the line, so Nepali text needs
+      // more line spacing than English or it looks cramped and can clip.
       textTheme: TextTheme(
-        headlineSmall: TextStyle(color: p.text, fontWeight: FontWeight.w700),
-        titleLarge: TextStyle(color: p.text, fontWeight: FontWeight.w700),
-        titleMedium: TextStyle(color: p.text, fontWeight: FontWeight.w600),
-        bodyLarge: TextStyle(color: p.text),
-        bodyMedium: TextStyle(color: p.text),
-        bodySmall: TextStyle(color: p.muted),
-        labelLarge: TextStyle(color: p.text, fontWeight: FontWeight.w600),
+        headlineSmall: TextStyle(
+            color: p.text, fontWeight: FontWeight.w700, height: lineHeight),
+        titleLarge: TextStyle(
+            color: p.text, fontWeight: FontWeight.w700, height: lineHeight),
+        titleMedium: TextStyle(
+            color: p.text, fontWeight: FontWeight.w600, height: lineHeight),
+        bodyLarge: TextStyle(color: p.text, height: lineHeight),
+        bodyMedium: TextStyle(color: p.text, height: lineHeight),
+        bodySmall: TextStyle(color: p.muted, height: lineHeight),
+        labelLarge: TextStyle(
+            color: p.text, fontWeight: FontWeight.w600, height: lineHeight),
       ),
     );
   }

@@ -10,12 +10,15 @@ import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/cart/domain/cart_groups.dart';
 import 'package:pooja_pasal/features/cart/domain/entities/cart_line_validation.dart';
 import 'package:pooja_pasal/features/cart/domain/pricing_service.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
+import 'package:pooja_pasal/features/cart/presentation/widgets/cart_shop_header.dart';
 import 'package:pooja_pasal/features/checkout/presentation/checkout_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
+import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 class CartPage extends ConsumerWidget {
   const CartPage({super.key});
@@ -105,7 +108,7 @@ class CartPage extends ConsumerWidget {
         ],
       ),
       body: validationAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
             title: tr('Could not load cart'),
             error: err,
@@ -137,33 +140,37 @@ class CartPage extends ConsumerWidget {
                           child: Text(tr('Browse Products')),
                         ),
                       )
-                    : ListView.builder(
-                        itemCount: lines.length,
-                        itemBuilder: (context, index) {
-                          final line = lines[index];
-                          return _CartLineTile(
-                            line: line,
-                            onIncrease: () =>
-                                _updateQty(context, ref, uid, line, 1),
-                            onDecrease: () =>
-                                _updateQty(context, ref, uid, line, -1),
-                            onRemove: () => _removeItem(
-                                context, ref, uid, line.item.productId),
-                          );
-                        },
+                    : ListView(
+                        children: [
+                          // Each shop delivers (and charges) on its own.
+                          for (final group in groupCartByShop(
+                              lines, summary?.shops ?? const [])) ...[
+                            CartShopHeader(group: group),
+                            for (final line in group.lines)
+                              _CartLineTile(
+                                line: line,
+                                onIncrease: () =>
+                                    _updateQty(context, ref, uid, line, 1),
+                                onDecrease: () =>
+                                    _updateQty(context, ref, uid, line, -1),
+                                onRemove: () => _removeItem(
+                                    context, ref, uid, line.item.productId),
+                              ),
+                          ],
+                        ],
                       ),
               ),
               if (lines.isNotEmpty)
                 Container(
                   padding: const EdgeInsets.all(16.0),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
                     boxShadow: [
                       BoxShadow(
-                          color: Color.fromRGBO(158, 158, 158, 0.4),
+                          color: AppColors.shadow,
                           spreadRadius: 1,
                           blurRadius: 6,
-                          offset: Offset(0, -2))
+                          offset: const Offset(0, -2))
                     ],
                   ),
                   child: Column(

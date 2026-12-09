@@ -9,6 +9,7 @@ import 'package:pooja_pasal/features/categories/presentation/providers/category_
 import 'package:pooja_pasal/features/products/presentation/providers/search_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
+import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 class SearchPage extends ConsumerStatefulWidget {
   const SearchPage({super.key});
@@ -171,7 +172,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   Widget _buildResults(BuildContext context, String query) {
     final resultsAsync = ref.watch(searchResultsProvider);
     return resultsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const LoadingView(),
       error: (err, st) => ErrorView(
           title: tr('Could not search'),
           error: err,

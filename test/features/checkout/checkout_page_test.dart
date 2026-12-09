@@ -136,8 +136,8 @@ void main() {
     await tester.tap(find.textContaining('Place Order'));
     await tester.pump();
 
-    expect(find.text('Please choose a delivery address and payment method'),
-        findsOneWidget);
+    // The problem is shown beside the field, not in a message that vanishes.
+    expect(find.text('Choose a payment method'), findsOneWidget);
     expect(orders.placed, isEmpty);
   });
 
@@ -301,5 +301,32 @@ void main() {
 
     expect(find.text('डेलिभरीमा नगद'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the delivery choice folds into one line and can be reopened',
+      (tester) async {
+    await pumpCheckout(tester);
+
+    expect(find.byKey(const ValueKey('fulfilment-pickup')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('fulfilment-delivery')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('fulfilment-pickup')), findsNothing);
+    expect(find.byKey(const ValueKey('fulfilment-summary')), findsOneWidget);
+
+    await tester.tap(find.text('Change').first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('fulfilment-pickup')), findsOneWidget);
+  });
+
+  testWidgets('Place Order stays on screen however long the page is',
+      (tester) async {
+    await pumpCheckout(tester, size: const Size(360, 500));
+
+    final button = find.textContaining('Place Order');
+    expect(button, findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
+    await tester.pump();
+    expect(tester.getRect(button).bottom, lessThanOrEqualTo(500));
+    expect(button.hitTestable(), findsOneWidget);
   });
 }

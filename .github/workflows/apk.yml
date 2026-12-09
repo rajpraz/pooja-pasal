@@ -1,0 +1,70 @@
+name: Android APK
+
+# Every push to main: check the code, then build an installable APK.
+on:
+  push:
+    branches: [main]
+
+# One build at a time, so two pushes can't be given the same build number.
+concurrency:
+  group: build-number
+  cancel-in-progress: false
+
+permissions:
+  contents: write # to save the build number as a git tag
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the build number is read from tags
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.4"
+          cache: true
+
+      - name: Build number = max(manual, last + 1)
+        id: number
+        run: echo "value=$(.github/scripts/build_number.sh)" >> "$GITHUB_OUTPUT"
+
+      # Without the secrets the APK is signed with the debug key instead
+      # (fine for testing, not for the Play Store).
+      - name: Set up release signing
+        if: env.KEYSTORE_B64 != ''
+        run: |
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          cat > android/key.properties <<PROPS
+          storeFile=$RUNNER_TEMP/upload.jks
+          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          PROPS
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --release --build-number=${{ steps.number.outputs.value }}
+
+      - name: Name the file
+        run: |
+          mkdir out
+          cp build/app/outputs/flutter-apk/app-release.apk \
+            "out/pooja-pasal-${{ steps.number.outputs.value }}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ steps.number.outputs.value }}
+          path: out/*.apk
+
+      # Remember the number only after a good build, so a failed one doesn't use it up.
+      - name: Save the build number
+        run: |
+          git tag "build/${{ steps.number.outputs.value }}"
+          git push origin "build/${{ steps.number.outputs.value }}"

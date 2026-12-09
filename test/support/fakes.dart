@@ -133,6 +133,7 @@ class FakeAddressRepository implements AddressRepository {
 class FakeOrderRepository implements OrderRepository {
   final placed = <Map<String, Object?>>[];
   final statusChanges = <String>[];
+  List<PoojaOrder> buyerOrders = const [];
   List<PoojaOrder> sellerOrders = const [];
   CreateOrderResult result = const CreateOrderResult(
       orderId: 'o1', totalAmount: 1080, deduplicated: false);
@@ -166,7 +167,7 @@ class FakeOrderRepository implements OrderRepository {
 
   @override
   Stream<List<PoojaOrder>> streamBuyerOrders(String buyerId) =>
-      const Stream.empty();
+      Stream.value(buyerOrders);
 
   @override
   Stream<List<PoojaOrder>> streamSellerOrders(String sellerId) =>

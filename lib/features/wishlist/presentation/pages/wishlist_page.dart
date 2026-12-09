@@ -154,7 +154,7 @@ class _WishlistTile extends ConsumerWidget {
         ],
       ),
       child: productAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingView(),
         error: (err, st) => _unavailableTile(tr('Could not load this item')),
         data: (product) {
           if (product == null) {

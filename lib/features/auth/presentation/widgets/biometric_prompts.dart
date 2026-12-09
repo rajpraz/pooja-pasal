@@ -1,50 +1,75 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pooja_pasal/core/errors/app_exception.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/security/biometric_lock.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
+import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 
-/// Right after signing in, once per phone: "unlock with fingerprint/face?"
-/// Does nothing on phones without one, or if the user already decided.
-Future<void> offerBiometricUnlock(BuildContext context) async {
-  final container = ProviderScope.containerOf(context, listen: false);
-  final auth = container.read(biometricAuthenticatorProvider);
-  if (await BiometricSettings.wasOffered() ||
-      await BiometricSettings.isEnabled() ||
-      !await auth.isAvailable()) {
-    return;
-  }
-  await BiometricSettings.markOffered();
-  if (!context.mounted) return;
-  final yes = await showDialog<bool>(
+/// Asks for the password the saved login needs (the Profile switch has none
+/// at hand). Null when declined.
+Future<String?> _askPassword(BuildContext context) {
+  final controller = TextEditingController();
+  return showDialog<String>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text(tr('Unlock with fingerprint or face?')),
-      content: Text(tr(
-          'Skip typing your password. Pooja Pasal will ask for your fingerprint or face when you open the app. You can change this in Profile.')),
+      title: Text(tr('Log in with fingerprint too?')),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(tr(
+              'Enter your password once. It is kept safely on this phone, so after logging out you can log in with your fingerprint or face.')),
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('save-login-password'),
+            controller: controller,
+            obscureText: true,
+            decoration: InputDecoration(hintText: tr('Enter your password')),
+            onSubmitted: (v) => Navigator.pop(dialogContext, v.trim()),
+          ),
+        ],
+      ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(dialogContext),
             child: Text(tr('Not now'))),
         FilledButton(
-            key: const ValueKey('enable-biometric'),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(tr('Turn on'))),
+            key: const ValueKey('save-login-confirm'),
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: Text(tr('Save'))),
       ],
     ),
   );
-  if (yes != true) return;
-  final on = await container
-      .read(biometricEnabledProvider.notifier)
-      .turnOn(tr('Confirm to turn on biometric unlock'));
-  if (context.mounted && on) {
-    showMessage(context, tr('Biometric unlock is on'));
-  }
 }
 
 /// The settings switch (Profile, seller More).
 class BiometricSwitch extends ConsumerWidget {
   const BiometricSwitch({super.key});
+
+  Future<void> _turnOn(BuildContext context, WidgetRef ref) async {
+    final auth = ref.read(authRepositoryProvider);
+    final email = auth.currentUser?.email;
+    if (email == null) return;
+    // Password first: right after the fingerprint sheet closes, Android won't
+    // open the keyboard for a dialog.
+    final password = await _askPassword(context);
+    if (password == null || password.isEmpty || !context.mounted) return;
+    try {
+      // A wrong password would be saved and only fail later: check it now.
+      await auth.signIn(email: email, password: password);
+    } on AuthException catch (e) {
+      if (context.mounted) showMessage(context, e.message);
+      return;
+    }
+    final on = await ref.read(biometricEnabledProvider.notifier).turnOn(
+        tr('Confirm to turn on biometric unlock'),
+        email: email,
+        password: password);
+    if (!on && context.mounted) {
+      showMessage(context, tr('Could not turn on biometric unlock'));
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,22 +77,24 @@ class BiometricSwitch extends ConsumerWidget {
     return FutureBuilder<bool>(
       future: ref.read(biometricAuthenticatorProvider).isAvailable(),
       builder: (context, snapshot) {
-        // Not on this phone (or not known yet): nothing to switch.
-        if (snapshot.data != true) return const SizedBox.shrink();
+        // Still checking the phone.
+        if (snapshot.data == null) return const SizedBox.shrink();
+        final supported = snapshot.data == true;
         return SwitchListTile(
           key: const ValueKey('biometric-switch'),
           secondary: const Icon(Icons.fingerprint),
           title: Text(tr('Unlock with fingerprint or face')),
+          // Say why it can't be used instead of hiding it.
+          subtitle: supported
+              ? null
+              : Text(tr(
+                  'Set up a fingerprint, face or screen lock in your phone settings first.')),
           value: enabled,
-          onChanged: (on) async {
-            final notifier = ref.read(biometricEnabledProvider.notifier);
-            if (!on) return notifier.turnOff();
-            final ok = await notifier
-                .turnOn(tr('Confirm to turn on biometric unlock'));
-            if (!ok && context.mounted) {
-              showMessage(context, tr('Could not turn on biometric unlock'));
-            }
-          },
+          onChanged: !supported && !enabled
+              ? null
+              : (on) => on
+                  ? _turnOn(context, ref)
+                  : ref.read(biometricEnabledProvider.notifier).turnOff(),
         );
       },
     );

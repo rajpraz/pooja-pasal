@@ -561,6 +561,19 @@ const Map<String, String> neStrings = {
   'Request a return?': 'फिर्ता अनुरोध गर्ने?',
   'What went wrong? (damaged, wrong item…)': 'के भयो? (बिग्रेको, गलत सामान…)',
   'Not now': 'अहिले होइन',
+  'Continue': 'जारी राख्नुहोस्',
+  'Enter your email first': 'पहिले आफ्नो इमेल हाल्नुहोस्',
+  'Enter your password once': 'पासवर्ड एक पटक हाल्नुहोस्',
+  'Log in with your email and password once, then choose "Turn on" for fingerprint. Next time this button logs you in.':
+      'एक पटक इमेल र पासवर्डले लगइन गर्नुहोस्, अनि फिंगरप्रिन्टको लागि "Turn on" छान्नुहोस्। अर्को पटकदेखि यो बटनले लगइन गराउँछ।',
+  'Log in to Pooja Pasal': 'पूजा पसलमा लगइन गर्नुहोस्',
+  'Log in with fingerprint or face': 'फिंगरप्रिन्ट वा अनुहारले लगइन गर्नुहोस्',
+  'Not you? Use a different account': 'तपाईं होइन? अर्को खाता प्रयोग गर्नुहोस्',
+  'Log in with fingerprint too?': 'फिंगरप्रिन्टले पनि लगइन गर्ने?',
+  'Enter your password once. It is kept safely on this phone, so after logging out you can log in with your fingerprint or face.':
+      'आफ्नो पासवर्ड एक पटक हाल्नुहोस्। यो यही फोनमा सुरक्षित रहन्छ, त्यसैले लगआउट पछि फिंगरप्रिन्ट वा अनुहारले लगइन गर्न सकिन्छ।',
+  'Set up a fingerprint, face or screen lock in your phone settings first.':
+      'पहिले फोनको सेटिङमा फिंगरप्रिन्ट, अनुहार वा स्क्रिन लक सेट गर्नुहोस्।',
   'Request Return': 'फिर्ता माग्नुहोस्',
   'Return requested by buyer': 'ग्राहकले फिर्ता माग्नुभएको',
   'Return requested. The seller will be in touch.':

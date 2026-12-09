@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_theme.dart';
+import 'package:pooja_pasal/core/errors/app_exception.dart';
 import 'package:pooja_pasal/core/security/biometric_lock.dart';
 import 'package:pooja_pasal/core/security/lock_screen.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/app_user.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/auth_session.dart';
+import 'package:pooja_pasal/features/auth/presentation/pages/login_page.dart';
 import 'package:pooja_pasal/features/auth/presentation/pages/splash_page.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/auth/presentation/widgets/biometric_prompts.dart';
@@ -38,6 +41,22 @@ class _Auth extends FakeAuthRepository {
   _Auth(super.session);
 
   int signOuts = 0;
+  final signIns = <String>[];
+  bool wrongPassword = false;
+  void Function()? afterSignIn;
+
+  @override
+  Future<void> signIn(
+      {required String email,
+      required String password,
+      bool rememberMe = true}) async {
+    if (wrongPassword) {
+      throw const AuthException('wrong-password', 'Wrong password');
+    }
+    signIns.add('$email/$password');
+    // The router leaves the login page as soon as someone is signed in.
+    afterSignIn?.call();
+  }
 
   @override
   Future<AppUser?> getUserDoc(String uid) async => const AppUser(
@@ -52,16 +71,31 @@ class _Auth extends FakeAuthRepository {
   Future<void> signOut() async => signOuts++;
 }
 
+class _AlreadyChecked extends StartupCheckedController {
+  @override
+  bool build() => true;
+}
+
 const _session = AuthSession(uid: 'u1', email: 'a@b.c');
 
+/// What turning biometric on leaves behind.
+Future<void> _turnedOn() async {
+  await SavedLogin.save('a@b.c', 'secret1');
+  await BiometricSettings.setEnabled(true);
+}
+
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+  });
 
   Future<void> pump(WidgetTester tester, Widget home,
       {required FakeBiometrics bio,
       _Auth? auth,
+      Size size = const Size(400, 800),
       List<Override> overrides = const []}) async {
-    tester.view.physicalSize = const Size(400, 800);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final router = GoRouter(routes: [
@@ -85,68 +119,73 @@ void main() {
   }
 
   group('settings', () {
-    testWidgets('turning it on needs the phone to accept first',
+    Future<void> flip(WidgetTester tester,
+        {String password = 'pw12345'}) async {
+      await tester.tap(find.byKey(const ValueKey('biometric-switch')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.byKey(const ValueKey('save-login-password')), password);
+      await tester.tap(find.byKey(const ValueKey('save-login-confirm')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('turning it on needs the password and the phone to accept',
         (tester) async {
       final bio = FakeBiometrics(passes: false);
       await pump(tester, const Scaffold(body: BiometricSwitch()), bio: bio);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('biometric-switch')));
-      await tester.pumpAndSettle();
+      await flip(tester);
       expect(await BiometricSettings.isEnabled(), isFalse,
-          reason: 'a failed check must not lock the user in');
+          reason: 'a failed check must not turn it on');
+      expect(await SavedLogin.read(), isNull,
+          reason: 'and must not keep the password');
 
       bio.passes = true;
-      await tester.tap(find.byKey(const ValueKey('biometric-switch')));
-      await tester.pumpAndSettle();
+      await flip(tester);
       expect(await BiometricSettings.isEnabled(), isTrue);
+      expect((await SavedLogin.read())?.password, 'pw12345');
     });
 
-    testWidgets('a phone without fingerprint or face shows no switch',
+    testWidgets('a wrong password is refused, not saved', (tester) async {
+      final auth = _Auth(_session)..wrongPassword = true;
+      await pump(tester, const Scaffold(body: BiometricSwitch()),
+          bio: FakeBiometrics(), auth: auth);
+      await tester.pumpAndSettle();
+      await flip(tester, password: 'oops');
+      expect(await BiometricSettings.isEnabled(), isFalse);
+      expect(await SavedLogin.read(), isNull);
+      expect(find.text('Wrong password'), findsOneWidget);
+    });
+
+    testWidgets('turning it off forgets the saved password', (tester) async {
+      await _turnedOn();
+      await pump(tester, const Scaffold(body: BiometricSwitch()),
+          bio: FakeBiometrics());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('biometric-switch')));
+      await tester.pumpAndSettle();
+      expect(await BiometricSettings.isEnabled(), isFalse);
+      expect(await SavedLogin.read(), isNull);
+    });
+
+    test('"on" without a saved login is not on, and is reset', () async {
+      SharedPreferences.setMockInitialValues({'biometric_unlock': true});
+      expect(await BiometricSettings.isEnabled(), isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('biometric_unlock'), isNull);
+    });
+
+    testWidgets(
+        'a phone with no screen lock shows the switch, disabled, with why',
         (tester) async {
       await pump(tester, const Scaffold(body: BiometricSwitch()),
           bio: FakeBiometrics(available: false));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('biometric-switch')), findsNothing);
-    });
-  });
-
-  group('after signing in', () {
-    Widget host() => Scaffold(
-        body: Builder(
-            builder: (context) => TextButton(
-                onPressed: () => offerBiometricUnlock(context),
-                child: const Text('offer'))));
-
-    testWidgets('offers once, and turns on when accepted', (tester) async {
-      await pump(tester, host(), bio: FakeBiometrics());
-      await tester.tap(find.text('offer'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('enable-biometric')));
-      await tester.pumpAndSettle();
-      expect(await BiometricSettings.isEnabled(), isTrue);
-
-      // Never asks again.
-      await tester.tap(find.text('offer'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('enable-biometric')), findsNothing);
-    });
-
-    testWidgets('"Not now" is remembered and nothing turns on', (tester) async {
-      await pump(tester, host(), bio: FakeBiometrics());
-      await tester.tap(find.text('offer'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Not now'));
-      await tester.pumpAndSettle();
-      expect(await BiometricSettings.isEnabled(), isFalse);
-      expect(await BiometricSettings.wasOffered(), isTrue);
-    });
-
-    testWidgets('says nothing on a phone without biometrics', (tester) async {
-      await pump(tester, host(), bio: FakeBiometrics(available: false));
-      await tester.tap(find.text('offer'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
+      final tile = tester.widget<SwitchListTile>(
+          find.byKey(const ValueKey('biometric-switch')));
+      expect(tile.onChanged, isNull);
+      expect(find.textContaining('Set up a fingerprint'), findsOneWidget);
     });
   });
 
@@ -155,13 +194,14 @@ void main() {
       final bio = FakeBiometrics();
       await pump(tester, const SplashPage(), bio: bio);
       await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
       expect(find.text('HOME PAGE'), findsOneWidget);
       expect(bio.prompts, 0);
     });
 
     testWidgets('asks first when unlock is on, then opens', (tester) async {
-      await BiometricSettings.setEnabled(true);
+      await _turnedOn();
       final bio = FakeBiometrics(passes: false);
       await pump(tester, const SplashPage(), bio: bio);
       await tester.pump(const Duration(seconds: 3));
@@ -177,9 +217,23 @@ void main() {
       expect(find.text('HOME PAGE'), findsOneWidget);
     });
 
+    testWidgets(
+        'a second pass through the splash (after signing in) never asks',
+        (tester) async {
+      await _turnedOn();
+      final bio = FakeBiometrics();
+      await pump(tester, const SplashPage(), bio: bio, overrides: [
+        startupCheckedProvider.overrideWith(_AlreadyChecked.new),
+      ]);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(bio.prompts, 0);
+      expect(find.text('HOME PAGE'), findsOneWidget);
+    });
+
     testWidgets('"use password" signs out and opens the login page',
         (tester) async {
-      await BiometricSettings.setEnabled(true);
+      await _turnedOn();
       final auth = _Auth(_session);
       await pump(tester, const SplashPage(),
           bio: FakeBiometrics(passes: false), auth: auth);
@@ -190,13 +244,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(auth.signOuts, 1);
       expect(find.text('LOGIN PAGE'), findsOneWidget);
-      expect(await BiometricSettings.isEnabled(), isFalse,
-          reason: 'signing out forgets the choice');
+      expect(await BiometricSettings.isEnabled(), isTrue,
+          reason: 'logging out keeps fingerprint login on');
     });
 
     testWidgets('a signed-out visitor sees onboarding, never a prompt',
         (tester) async {
-      await BiometricSettings.setEnabled(true);
+      await _turnedOn();
       final bio = FakeBiometrics();
       await pump(tester, const SplashPage(), bio: bio, auth: _Auth(null));
       await tester.pump(const Duration(seconds: 3));
@@ -220,7 +274,7 @@ void main() {
 
     Future<FakeBiometrics> openGate(WidgetTester tester,
         {bool enabled = true, AuthSession? session = _session}) async {
-      await BiometricSettings.setEnabled(enabled);
+      if (enabled) await _turnedOn();
       final bio = FakeBiometrics(passes: false);
       clock = DateTime(2026, 12, 9, 10);
       await tester.pumpWidget(ProviderScope(
@@ -309,6 +363,145 @@ void main() {
       await tester.pumpAndSettle();
       expect(auth.signOuts, 1);
       expect(find.text('LOGIN PAGE'), findsOneWidget);
+    });
+  });
+
+  group('logging in after logout', () {
+    testWidgets('opening the page never asks by itself; the button does',
+        (tester) async {
+      await _turnedOn();
+      final auth = _Auth(_session);
+      final bio = FakeBiometrics();
+      await pump(tester, const LoginPage(),
+          size: const Size(900, 1600), bio: bio, auth: auth);
+      await tester.pumpAndSettle();
+      expect(bio.prompts, 0, reason: 'logging out must not ask right away');
+      expect(auth.signIns, isEmpty);
+
+      await tester.tap(find.byKey(const ValueKey('biometric-login')));
+      await tester.pumpAndSettle();
+      expect(bio.prompts, 1);
+      expect(auth.signIns, ['a@b.c/secret1']);
+      expect(find.text('HOME PAGE'), findsOneWidget);
+    });
+
+    testWidgets('a failed check just leaves the button to try again',
+        (tester) async {
+      await _turnedOn();
+      await SavedLogin.save('a@b.c', 'secret1');
+      final auth = _Auth(_session);
+      final bio = FakeBiometrics(passes: false);
+      await pump(tester, const LoginPage(),
+          size: const Size(900, 1600), bio: bio, auth: auth);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('biometric-login')));
+      await tester.pumpAndSettle();
+      expect(bio.prompts, 1);
+      expect(auth.signIns, isEmpty);
+      expect(find.byKey(const ValueKey('biometric-login')), findsOneWidget);
+    });
+
+    testWidgets(
+        'tapping it with nothing saved: password once, then in, then on',
+        (tester) async {
+      final bio = FakeBiometrics();
+      final auth = _Auth(_session);
+      await pump(tester, const LoginPage(),
+          size: const Size(900, 1600), bio: bio, auth: auth);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'a@b.c');
+      await tester.tap(find.byKey(const ValueKey('biometric-login')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.byKey(const ValueKey('first-biometric-password')), 'pw12345');
+      await tester.tap(find.text('Continue'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(auth.signIns, ['a@b.c/pw12345']);
+      expect((await SavedLogin.read())?.password, 'pw12345');
+      expect(await BiometricSettings.isEnabled(), isTrue);
+    });
+
+    testWidgets(
+        'turning it on still finishes when the router leaves the page first',
+        (tester) async {
+      final gone = ValueNotifier(false);
+      final auth = _Auth(_session)..afterSignIn = () => gone.value = true;
+      final bio = FakeBiometrics();
+      await pump(
+          tester,
+          ValueListenableBuilder<bool>(
+              valueListenable: gone,
+              builder: (_, isGone, __) =>
+                  isGone ? const Text('MOVED ON') : const LoginPage()),
+          size: const Size(900, 1600),
+          bio: bio,
+          auth: auth);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'a@b.c');
+      await tester.tap(find.byKey(const ValueKey('biometric-login')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.byKey(const ValueKey('first-biometric-password')), 'pw12345');
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(bio.prompts, 1, reason: 'asked once, not again');
+      expect(await BiometricSettings.isEnabled(), isTrue);
+      expect((await SavedLogin.read())?.password, 'pw12345');
+    });
+
+    testWidgets('a phone with no screen lock has no button', (tester) async {
+      await pump(tester, const LoginPage(),
+          size: const Size(900, 1600), bio: FakeBiometrics(available: false));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('biometric-login')), findsNothing);
+    });
+
+    testWidgets('"use a different account" forgets it', (tester) async {
+      await _turnedOn();
+      await SavedLogin.save('a@b.c', 'secret1');
+      await pump(tester, const LoginPage(),
+          size: const Size(900, 1600), bio: FakeBiometrics(passes: false));
+      await tester.pumpAndSettle();
+      await tester
+          .ensureVisible(find.byKey(const ValueKey('different-account')));
+      await tester.tap(find.byKey(const ValueKey('different-account')));
+      await tester.pumpAndSettle();
+      expect(await SavedLogin.read(), isNull);
+      expect(await BiometricSettings.isEnabled(), isFalse);
+      expect(find.byKey(const ValueKey('different-account')), findsNothing);
+    });
+
+    testWidgets('a password login never asks about fingerprint',
+        (tester) async {
+      final auth = _Auth(_session);
+      final bio = FakeBiometrics();
+      await pump(tester, const LoginPage(),
+          size: const Size(900, 1600), bio: bio, auth: auth);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'a@b.c');
+      await tester.enterText(find.byType(TextFormField).at(1), 'pw12345');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(bio.prompts, 0);
+      expect(find.text('HOME PAGE'), findsOneWidget);
+      expect(await BiometricSettings.isEnabled(), isFalse,
+          reason: 'only turned on by choice');
+    });
+
+    testWidgets('a password login keeps a saved login up to date',
+        (tester) async {
+      await _turnedOn();
+      final auth = _Auth(_session);
+      await pump(tester, const LoginPage(),
+          size: const Size(900, 1600), bio: FakeBiometrics(), auth: auth);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'a@b.c');
+      await tester.enterText(find.byType(TextFormField).at(1), 'newpw99');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect((await SavedLogin.read())?.password, 'newpw99');
     });
   });
 }

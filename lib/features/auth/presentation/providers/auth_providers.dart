@@ -37,9 +37,6 @@ final signOutActionProvider = Provider<Future<void> Function()>((ref) {
   return () async {
     await ref.read(pushNotificationServiceProvider).onSigningOut();
     await ref.read(authRepositoryProvider).signOut();
-    // The next person to sign in here chooses for themselves.
-    await BiometricSettings.reset();
-    ref.invalidate(biometricEnabledProvider);
   };
 });
 
@@ -50,6 +47,8 @@ final deleteAccountActionProvider =
   return (password) async {
     await ref.read(pushNotificationServiceProvider).onSigningOut();
     await ref.read(authRepositoryProvider).deleteAccount(password);
+    await BiometricSettings.reset();
+    ref.invalidate(biometricEnabledProvider);
   };
 });
 

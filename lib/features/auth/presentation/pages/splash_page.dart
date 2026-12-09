@@ -14,7 +14,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// launch image) and matched to the logo, which sits on white.
 const _maroon = Color(0xFF7A1E1E);
 const _gold = Color(0xFFE0A030);
-const _ink = Color(0xFF2B1B12);
 
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
@@ -24,11 +23,14 @@ class SplashPage extends ConsumerStatefulWidget {
 }
 
 class _SplashPageState extends ConsumerState<SplashPage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   bool _navigated = false;
 
   /// Set when the account is signed in and asks for fingerprint/face.
   String? _lockedFor;
+
+  late final AnimationController _ripples = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 3200));
 
   late final AnimationController _intro = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 1500));
@@ -45,14 +47,17 @@ class _SplashPageState extends ConsumerState<SplashPage>
     // With "reduce motion" on, show everything at once.
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
       _intro.value = 1;
+      _ripples.value = 0.3;
     } else if (!_intro.isAnimating && _intro.value == 0) {
       _intro.forward();
+      _ripples.repeat();
     }
   }
 
   @override
   void dispose() {
     _intro.dispose();
+    _ripples.dispose();
     super.dispose();
   }
 
@@ -85,8 +90,13 @@ class _SplashPageState extends ConsumerState<SplashPage>
     await minSplash;
     if (!mounted || _navigated) return;
 
+    // Only on the first start-up check of this launch: later visits are the
+    // router passing someone through right after they signed in.
+    final firstCheck = !ref.read(startupCheckedProvider);
+    ref.read(startupCheckedProvider.notifier).done();
+
     // Signed in and asking for fingerprint/face: check it before the app opens.
-    if (user != null && await BiometricSettings.isEnabled()) {
+    if (firstCheck && user != null && await BiometricSettings.isEnabled()) {
       if (mounted) setState(() => _lockedFor = destination);
       return;
     }
@@ -115,56 +125,131 @@ class _SplashPageState extends ConsumerState<SplashPage>
     // Each part eases in a little after the last.
     Animation<double> step(double from, double to) => CurvedAnimation(
         parent: _intro, curve: Interval(from, to, curve: Curves.easeOutCubic));
-    final logo = step(0.0, 0.5);
-    final name = step(0.3, 0.7);
-    final tagline = step(0.5, 0.9);
+    final logo = step(0.0, 0.55);
+    final name = step(0.45, 0.85);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const Spacer(flex: 3),
-            FadeTransition(
-              opacity: logo,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.82, end: 1).animate(logo),
-                child: Image.asset('assests/icon.png',
-                    width: 230, height: 230, semanticLabel: tr('Pooja Pasal')),
+      backgroundColor: _maroon,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(0, -0.2),
+            radius: 1.1,
+            colors: [Color(0xFF9A2A2A), _maroon, Color(0xFF3F0D0D)],
+            stops: [0, 0.55, 1],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Gold rings spreading out like the sound of a temple bell.
+                    Positioned.fill(child: _Ripples(_ripples)),
+                    FadeTransition(
+                      opacity: logo,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: 0.7, end: 1).animate(logo),
+                        child: Container(
+                          width: 236,
+                          height: 236,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                            border: Border.all(color: _gold, width: 3),
+                            boxShadow: [
+                              BoxShadow(
+                                  color: _gold.withValues(alpha: 0.35),
+                                  blurRadius: 40,
+                                  spreadRadius: 4),
+                            ],
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Image.asset('assests/icon.png',
+                                fit: BoxFit.contain,
+                                semanticLabel: tr('Pooja Pasal')),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 18),
-            FadeTransition(
-              opacity: name,
-              child: SlideTransition(
-                position: Tween<Offset>(
-                        begin: const Offset(0, 0.25), end: Offset.zero)
-                    .animate(name),
-                child: Text(tr('Namaste \u{1F64F}'),
-                    style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1,
-                        color: _maroon)),
+              FadeTransition(
+                opacity: name,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                          begin: const Offset(0, 0.3), end: Offset.zero)
+                      .animate(name),
+                  child: Text(tr('Namaste \u{1F64F}'),
+                      style: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.5,
+                          color: Color(0xFFFFE2A8))),
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            FadeTransition(
-              opacity: tagline,
-              child: Text(
-                  tr('Everything for your puja, delivered with devotion'),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 14, color: _ink.withValues(alpha: 0.65))),
-            ),
-            const Spacer(flex: 3),
-            const _GoldDots(),
-            const SizedBox(height: 44),
-          ],
+              const SizedBox(height: 10),
+              FadeTransition(
+                opacity: name,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Text(
+                      tr('Everything for your puja, delivered with devotion'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontSize: 14, color: Color(0xCCFFFFFF))),
+                ),
+              ),
+              const SizedBox(height: 36),
+              const _GoldDots(),
+              const SizedBox(height: 44),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Soft gold rings that grow and fade from the centre, one after another.
+class _Ripples extends StatelessWidget {
+  final Animation<double> progress;
+  const _Ripples(this.progress);
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: progress,
+        builder: (context, _) =>
+            CustomPaint(painter: _RipplePainter(progress.value)),
+      );
+}
+
+class _RipplePainter extends CustomPainter {
+  final double t;
+  _RipplePainter(this.t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = size.center(Offset.zero);
+    const rings = 3;
+    for (var i = 0; i < rings; i++) {
+      final phase = (t + i / rings) % 1;
+      final radius = 118 + phase * 150;
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..color = _gold.withValues(alpha: 0.5 * (1 - phase));
+      canvas.drawCircle(centre, radius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RipplePainter old) => old.t != t;
 }
 
 /// Three gold dots that light up one after another: "loading".

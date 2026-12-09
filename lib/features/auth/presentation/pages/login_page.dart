@@ -6,11 +6,11 @@ import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/security/biometric_lock.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/auth/presentation/pages/auth_navigation.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/auth/presentation/widgets/auth_decor.dart';
-import 'package:pooja_pasal/features/auth/presentation/widgets/biometric_prompts.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   final String role;
@@ -31,6 +31,124 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   void initState() {
     super.initState();
     _prefillRememberedEmail();
+    _loadSavedLogin();
+  }
+
+  /// Set when fingerprint/face login is on and a login is saved.
+  String? _savedEmail;
+
+  /// This phone has a fingerprint/face/screen lock; the button shows even
+  /// before anything is saved, so it can be found and explain itself.
+  bool _biometricSupported = false;
+  bool _enableAfterLogin = false;
+
+  Future<void> _loadSavedLogin() async {
+    final auth = ref.read(biometricAuthenticatorProvider);
+    final supported = await auth.isAvailable();
+    if (!mounted) return;
+    if (supported != _biometricSupported) {
+      setState(() => _biometricSupported = supported);
+    }
+    final saved = await SavedLogin.read();
+    if (saved == null || !await BiometricSettings.isEnabled() || !supported) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _savedEmail = saved.email);
+  }
+
+  Future<void> _biometricLogin() async {
+    final saved = await SavedLogin.read();
+    if (!mounted) return;
+    if (saved == null) {
+      await _firstBiometricLogin();
+      return;
+    }
+    final ok = await ref
+        .read(biometricAuthenticatorProvider)
+        .authenticate(tr('Log in to Pooja Pasal'));
+    if (!ok || !mounted) return;
+    setState(() => _isloading = true);
+    final authRepository = ref.read(authRepositoryProvider);
+    try {
+      await authRepository.signIn(email: saved.email, password: saved.password);
+      final user = authRepository.currentUser;
+      final appUser =
+          user == null ? null : await authRepository.getUserDoc(user.uid);
+      if (!mounted) return; // the router already moved on
+      if (appUser == null) {
+        showMessage(
+            context, tr('Account profile not found. Please sign up again.'));
+        return;
+      }
+      _goHome(appUser.role);
+    } on AuthException catch (e) {
+      // Most likely the password changed: forget it and ask for the new one.
+      await SavedLogin.clear();
+      if (mounted) {
+        setState(() => _savedEmail = null);
+        _emailController.text = saved.email;
+        showMessage(context, e.message);
+      }
+    } catch (_) {
+      if (mounted) {
+        showMessage(context, tr('Something went wrong. Please try again.'));
+      }
+    } finally {
+      if (mounted) setState(() => _isloading = false);
+    }
+  }
+
+  /// Nothing saved yet: ask for the password once, sign in, then check the
+  /// fingerprint and keep the login for next time.
+  Future<void> _firstBiometricLogin() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty) {
+      showMessage(context, tr('Enter your email first'));
+      return;
+    }
+    // Password first: right after the fingerprint sheet closes, Android
+    // won't open the keyboard for a dialog.
+    final password = await _askPassword();
+    if (password == null || password.isEmpty || !mounted) return;
+    _passwordController.text = password;
+    // Signs in, then checks the fingerprint, saves the login and turns
+    // biometric on (_login -> _routeAfterLogin).
+    _enableAfterLogin = true;
+    await _login();
+  }
+
+  Future<String?> _askPassword() {
+    final controller = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('Enter your password once')),
+        content: TextField(
+          key: const ValueKey('first-biometric-password'),
+          controller: controller,
+          obscureText: true,
+          autofocus: true,
+          decoration: InputDecoration(hintText: tr('Enter your password')),
+          onSubmitted: (v) => Navigator.pop(dialogContext, v.trim()),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(tr('Cancel'))),
+          FilledButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, controller.text.trim()),
+              child: Text(tr('Continue'))),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _useDifferentAccount() async {
+    await BiometricSettings.reset();
+    ref.invalidate(biometricEnabledProvider);
+    if (mounted) setState(() => _savedEmail = null);
   }
 
   Future<void> _prefillRememberedEmail() async {
@@ -71,9 +189,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
   }
 
-  Future<void> _routeAfterLogin(String role) async {
-    await offerBiometricUnlock(context);
-    if (!mounted) return;
+  void _goHome(String role) {
     if (role == 'admin') {
       context.go(RouteNames.adminDashboard);
     } else if (role == 'seller') {
@@ -94,21 +210,39 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
     setState(() => _isloading = true);
     final authRepository = ref.read(authRepositoryProvider);
+    // The router moves off this page the moment someone is signed in, so
+    // everything below that needs providers or a context takes them now.
+    final container = ProviderScope.containerOf(context, listen: false);
+    final enableBiometric = _enableAfterLogin;
+    _enableAfterLogin = false;
 
     try {
       await authRepository.signIn(
           email: email, password: password, rememberMe: _rememberMe);
+
+      // Fingerprint login: remember the password (turning it on, if that is
+      // what was asked), whether or not this page is still showing.
+      if (enableBiometric) {
+        await container.read(biometricEnabledProvider.notifier).turnOn(
+            tr('Confirm to turn on biometric unlock'),
+            email: email,
+            password: password);
+      } else {
+        await SavedLogin.refreshIfEnabled(email, password);
+      }
+
       final user = authRepository.currentUser;
       final appUser =
           user == null ? null : await authRepository.getUserDoc(user.uid);
-
-      if (!mounted) return;
       if (appUser == null) {
-        showMessage(
-            context, tr('Account profile not found. Please sign up again.'));
+        if (mounted) {
+          showMessage(
+              context, tr('Account profile not found. Please sign up again.'));
+        }
         return;
       }
-      await _routeAfterLogin(appUser.role);
+
+      if (mounted) _goHome(appUser.role);
     } on AuthException catch (e) {
       if (mounted) showMessage(context, e.message);
     } catch (e) {
@@ -264,7 +398,55 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ),
           ),
           const SizedBox(height: 12),
-          AuthButton(label: tr('Log in'), onTap: _login),
+          Row(
+            children: [
+              Expanded(child: AuthButton(label: tr('Log in'), onTap: _login)),
+              if (_biometricSupported) ...[
+                const SizedBox(width: 12),
+                Semantics(
+                  button: true,
+                  label: tr('Log in with fingerprint or face'),
+                  child: Tooltip(
+                    message: tr('Log in with fingerprint or face'),
+                    child: SizedBox.square(
+                      dimension: 56,
+                      child: OutlinedButton(
+                        key: const ValueKey('biometric-login'),
+                        onPressed: _biometricLogin,
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          side: BorderSide(color: AppColors.accent, width: 1.5),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16)),
+                        ),
+                        child: Icon(Icons.fingerprint,
+                            size: 32, color: AppColors.accentStrong),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (_biometricSupported && _savedEmail != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Center(
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(_savedEmail!,
+                        style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                    TextButton(
+                      key: const ValueKey('different-account'),
+                      onPressed: _useDifferentAccount,
+                      child: Text(tr('Not you? Use a different account')),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           const SizedBox(height: 20),
           Row(
             children: [

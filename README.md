@@ -91,7 +91,7 @@ Seeded accounts (development only), password `password123`:
 | Fallback delivery fee | `lib/features/cart/domain/pricing_service.dart` — shown only until the API's quote arrives |
 | Push | `lib/firebase_options.dart`, `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`; server side needs `FCM_CREDENTIALS` |
 
-The app ID is `com.poojapasal.app` on Android (`applicationId`/`namespace`
+The app ID is `com.intopros.poojapasal` on Android (`applicationId`/`namespace`
 in `android/app/build.gradle`) and iOS (`PRODUCT_BUNDLE_IDENTIFIER`). The
 Firebase apps (push) must be registered under the same ID: add it in the
 Firebase console, then re-run `flutterfire configure` to regenerate

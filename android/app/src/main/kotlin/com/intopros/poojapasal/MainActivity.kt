@@ -1,4 +1,4 @@
-package com.poojapasal.app
+package com.intopros.poojapasal
 
 import io.flutter.embedding.android.FlutterActivity
 

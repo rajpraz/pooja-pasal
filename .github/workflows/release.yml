@@ -1,0 +1,185 @@
+name: Release (Android + iOS)
+
+# Pushing a tag like v1.2.3 builds the Play Store bundle and the iOS app.
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: build-number
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  # Decide the version once, for both platforms.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.v.outputs.name }}
+      number: ${{ steps.v.outputs.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$tag' must look like v1.2.3"; exit 1
+          fi
+          echo "name=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "number=$(.github/scripts/build_number.sh)" >> "$GITHUB_OUTPUT"
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.4"
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  android:
+    needs: [version, test]
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.4"
+          cache: true
+      # A bundle for the Play Store must be signed with your upload key.
+      - name: Check the signing secrets
+        run: |
+          [ -n "$KEYSTORE_B64" ] || { echo "::error::Add the ANDROID_* secrets (see .github/README.md)"; exit 1; }
+      - name: Set up release signing
+        run: |
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          cat > android/key.properties <<PROPS
+          storeFile=$RUNNER_TEMP/upload.jks
+          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          PROPS
+      - run: flutter pub get
+      - run: >
+          flutter build appbundle --release
+          --build-name=${{ needs.version.outputs.name }}
+          --build-number=${{ needs.version.outputs.number }}
+      - run: |
+          mkdir out
+          cp build/app/outputs/bundle/release/app-release.aab \
+            "out/pooja-pasal-${{ needs.version.outputs.name }}+${{ needs.version.outputs.number }}.aab"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-bundle
+          path: out/*.aab
+
+  ios:
+    needs: [version, test]
+    runs-on: macos-latest
+    env:
+      CERT_B64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+      TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+      BUNDLE_ID: com.intopros.poojapasal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.4"
+          cache: true
+      - name: Check the signing secrets
+        run: |
+          [ -n "$CERT_B64" ] || { echo "::error::Add the IOS_* and APPSTORE_* secrets (see .github/README.md)"; exit 1; }
+
+      # Put the certificate and provisioning profile where Xcode finds them.
+      - name: Install the signing certificate and profile
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/build.keychain"; PW="$(uuidgen)"
+          security create-keychain -p "$PW" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$PW" "$KEYCHAIN"
+          echo "$CERT_B64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -P "${{ secrets.IOS_CERTIFICATE_PASSWORD }}" \
+            -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$PW" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          echo "${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/app.mobileprovision"
+          UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' /dev/stdin <<<"$(security cms -D -i "$RUNNER_TEMP/app.mobileprovision")")
+          NAME=$(/usr/libexec/PlistBuddy -c 'Print Name' /dev/stdin <<<"$(security cms -D -i "$RUNNER_TEMP/app.mobileprovision")")
+          cp "$RUNNER_TEMP/app.mobileprovision" ~/Library/MobileDevice/Provisioning\ Profiles/"$UUID.mobileprovision"
+          echo "PROFILE_NAME=$NAME" >> "$GITHUB_ENV"
+
+      # The project signs automatically (needs your Apple login); in CI we
+      # sign by hand with the profile above, for the app target only.
+      - name: Switch the app target to manual signing
+        run: |
+          sed -i '' "s|PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;|PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID; CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = $TEAM_ID; PROVISIONING_PROFILE_SPECIFIER = \"$PROFILE_NAME\"; \"CODE_SIGN_IDENTITY[sdk=iphoneos*]\" = \"Apple Distribution\";|" \
+            ios/Runner.xcodeproj/project.pbxproj
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>provisioningProfiles</key><dict><key>$BUNDLE_ID</key><string>$PROFILE_NAME</string></dict>
+          </dict></plist>
+          PLIST
+
+      - run: flutter pub get
+      - run: >
+          flutter build ipa --release
+          --build-name=${{ needs.version.outputs.name }}
+          --build-number=${{ needs.version.outputs.number }}
+          --export-options-plist="$RUNNER_TEMP/export.plist"
+      - run: |
+          mkdir out
+          cp build/ios/ipa/*.ipa \
+            "out/pooja-pasal-${{ needs.version.outputs.name }}+${{ needs.version.outputs.number }}.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: out/*.ipa
+
+      # Sends it to TestFlight; from there you submit it for review.
+      - name: Upload to App Store Connect (TestFlight)
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "${{ secrets.APPSTORE_KEY_P8_BASE64 }}" | base64 --decode \
+            > ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.APPSTORE_KEY_ID }}.p8
+          xcrun altool --upload-app --type ios --file out/*.ipa \
+            --apiKey "${{ secrets.APPSTORE_KEY_ID }}" --apiIssuer "${{ secrets.APPSTORE_ISSUER_ID }}"
+
+  # Only once both platforms built: remember the number and publish a release.
+  publish:
+    needs: [version, android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Save the build number
+        run: |
+          git tag "build/${{ needs.version.outputs.number }}"
+          git push origin "build/${{ needs.version.outputs.number }}"
+      - name: GitHub release with the files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --generate-notes

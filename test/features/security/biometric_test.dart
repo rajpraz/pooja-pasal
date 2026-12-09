@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
+import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/app_theme.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
 import 'package:pooja_pasal/core/security/biometric_lock.dart';
@@ -269,6 +270,53 @@ void main() {
     });
   });
 
+  group('where the setting is kept', () {
+    test('in secure storage, not plain preferences', () async {
+      await _turnedOn();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('biometric_unlock'), isNull);
+      expect(await const FlutterSecureStorage().read(key: 'biometric_unlock'),
+          'true');
+      expect(await BiometricSettings.isEnabled(), isTrue);
+    });
+
+    test('a switch-off written to preferences does not unlock', () async {
+      await _turnedOn();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('biometric_unlock', false);
+      expect(await BiometricSettings.isEnabled(), isTrue);
+    });
+
+    test('an older build\'s setting is moved over, login kept', () async {
+      // The previous build: switch in preferences, login in the Keychain.
+      SharedPreferences.setMockInitialValues({'biometric_unlock': true});
+      FlutterSecureStorage.setMockInitialValues({
+        'biometric_login_email': 'a@b.c',
+        'biometric_login_password': 'secret1',
+      });
+      expect(await BiometricSettings.isEnabled(), isTrue);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('biometric_unlock'), isNull);
+      expect((await SavedLogin.read())?.password, 'secret1');
+    });
+
+    test('a fresh install drops the password a previous install left',
+        () async {
+      // The Keychain kept these through an uninstall; preferences did not.
+      FlutterSecureStorage.setMockInitialValues({
+        'biometric_unlock': 'true',
+        'biometric_login_email': 'a@b.c',
+        'biometric_login_password': 'secret1',
+      });
+      expect(await BiometricSettings.isEnabled(), isFalse);
+      expect(await SavedLogin.read(), isNull);
+      expect(
+          await const FlutterSecureStorage()
+              .read(key: 'biometric_login_password'),
+          isNull);
+    });
+  });
+
   group('coming back to the app', () {
     late DateTime clock;
 
@@ -323,6 +371,29 @@ void main() {
       await openGate(tester, enabled: false);
       await leaveFor(tester, const Duration(minutes: 5));
       expect(find.byKey(const ValueKey('unlock-button')), findsNothing);
+    });
+
+    testWidgets('hides the app in the app switcher, shows it on return',
+        (tester) async {
+      await openGate(tester);
+      tester.binding
+          .handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(find.byKey(const ValueKey('privacy-cover')), findsOneWidget);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.byKey(const ValueKey('privacy-cover')), findsNothing);
+      expect(find.text('SECRET'), findsOneWidget);
+    });
+
+    testWidgets('no cover when the setting is off', (tester) async {
+      await openGate(tester, enabled: false);
+      tester.binding
+          .handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(find.byKey(const ValueKey('privacy-cover')), findsNothing);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     });
 
     testWidgets('never locks a signed-out app', (tester) async {
@@ -502,6 +573,27 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect((await SavedLogin.read())?.password, 'newpw99');
+    });
+  });
+
+  group('lock screen', () {
+    testWidgets('follows dark mode', (tester) async {
+      AppColors.use(AppPalette.dark);
+      addTearDown(() => AppColors.use(AppPalette.light));
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          biometricAuthenticatorProvider
+              .overrideWithValue(FakeBiometrics(passes: false)),
+        ],
+        child: MaterialApp(
+            theme: AppTheme.dark(),
+            home: LockScreen(onUnlocked: () {}, onUsePassword: () async {})),
+      ));
+      await tester.pumpAndSettle();
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+      expect(scaffold.backgroundColor, AppPalette.dark.background);
+      final title = tester.widget<Text>(find.text('Pooja Pasal is locked'));
+      expect(title.style?.color, AppPalette.dark.text);
     });
   });
 }

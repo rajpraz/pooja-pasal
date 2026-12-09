@@ -46,7 +46,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -57,14 +57,14 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                 Image.asset('assests/icon.png', width: 160, height: 160),
                 const SizedBox(height: 24),
                 Text(tr('Pooja Pasal is locked'),
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF2B1B12))),
+                        color: AppColors.text)),
                 const SizedBox(height: 6),
                 Text(tr('Use your fingerprint or face to continue'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.palette.muted)),
+                    style: TextStyle(color: AppColors.muted)),
                 const SizedBox(height: 28),
                 SizedBox(
                   width: 260,
@@ -89,8 +89,26 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   }
 }
 
+/// Shown over the app while it isn't in front, so the phone's recent-apps
+/// preview shows the logo instead of the user's orders or address.
+class PrivacyCover extends StatelessWidget {
+  const PrivacyCover({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      key: const ValueKey('privacy-cover'),
+      color: AppColors.background,
+      child: Center(
+          child: Image.asset('assests/icon.png', width: 120, height: 120)),
+    );
+  }
+}
+
 /// Wraps the whole app: locks it again after it has been in the background
-/// for [biometricGracePeriod], if the user turned the setting on.
+/// for [biometricGracePeriod], if the user turned the setting on. While the
+/// setting is on, it also hides the app behind [PrivacyCover] whenever the
+/// app leaves the front (app switcher, another app on top).
 class BiometricGate extends ConsumerStatefulWidget {
   final Widget child;
 
@@ -107,6 +125,7 @@ class BiometricGate extends ConsumerStatefulWidget {
 class _BiometricGateState extends ConsumerState<BiometricGate>
     with WidgetsBindingObserver {
   DateTime? _leftAt;
+  bool _covered = false;
 
   @override
   void initState() {
@@ -122,6 +141,8 @@ class _BiometricGateState extends ConsumerState<BiometricGate>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    final cover = state != AppLifecycleState.resumed && _protecting;
+    if (cover != _covered) setState(() => _covered = cover);
     if (state == AppLifecycleState.paused) {
       _leftAt = widget.now();
     } else if (state == AppLifecycleState.resumed) {
@@ -133,6 +154,11 @@ class _BiometricGateState extends ConsumerState<BiometricGate>
       }
     }
   }
+
+  /// Signed in with the lock on: the app is worth hiding.
+  bool get _protecting =>
+      ref.read(authStateProvider).value != null &&
+      (ref.read(biometricEnabledProvider).value ?? false);
 
   Future<void> _lockIfNeeded() async {
     final signedIn = ref.read(authStateProvider).value != null;
@@ -146,9 +172,13 @@ class _BiometricGateState extends ConsumerState<BiometricGate>
     final locked = ref.watch(appLockedProvider);
     // Kept subscribed, so "is someone signed in?" is always up to date.
     ref.watch(authStateProvider);
+    // Loaded up front, so the cover can decide instantly when the app
+    // leaves the front (there is no time to wait for storage then).
+    ref.watch(biometricEnabledProvider);
     return Stack(
       children: [
         widget.child,
+        if (_covered && !locked) const Positioned.fill(child: PrivacyCover()),
         if (locked)
           Positioned.fill(
             child: LockScreen(

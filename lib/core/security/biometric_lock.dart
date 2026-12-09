@@ -47,24 +47,70 @@ class LocalAuthBiometrics implements BiometricAuthenticator {
 final biometricAuthenticatorProvider =
     Provider<BiometricAuthenticator>((ref) => LocalAuthBiometrics());
 
-/// Whether this device asks for a fingerprint/face to open the app, and
-/// whether we've already offered it.
+/// Whether this device asks for a fingerprint/face to open the app.
+///
+/// The on/off switch lives in the phone's secure storage (Keychain /
+/// Keystore) next to the saved login, not in plain preferences: on a rooted
+/// phone, editing a preferences file must not switch the lock off. If secure
+/// storage can't be read the app stays locked (fail closed); the lock
+/// screen's "use password" button is always the way out.
 class BiometricSettings {
   static const _enabledKey = 'biometric_unlock';
+
+  /// Marks this install. The iOS Keychain outlives an uninstall but
+  /// preferences don't, so a missing marker means a fresh install: the
+  /// switch and saved password a previous install left are dropped.
+  static const _installedKey = 'biometric_store_installed';
+
+  static const _storage = FlutterSecureStorage(
+    iOptions: IOSOptions(
+        accessibility: KeychainAccessibility.first_unlock_this_device),
+  );
+
+  /// Runs before anything touches the switch or the saved login.
+  static Future<void> _forgetPreviousInstall() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_installedKey) == true) return;
+    // An earlier build kept the switch in preferences: those survived, so
+    // this is an update, not a fresh install, and its login stays.
+    if (!prefs.containsKey(_enabledKey)) {
+      await _storage.delete(key: _enabledKey);
+      await SavedLogin._wipe();
+    }
+    await prefs.setBool(_installedKey, true);
+  }
 
   /// On only when the setting is set AND the login it unlocks is saved. A
   /// setting without a saved login (an older version, a storage failure)
   /// can't log anyone in, so it is cleared rather than left half-on.
   static Future<bool> isEnabled() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(_enabledKey) != true) return false;
-    if (await SavedLogin.read() != null) return true;
-    await prefs.remove(_enabledKey);
-    return false;
+    try {
+      await _forgetPreviousInstall();
+      // Older builds kept the switch in preferences: move it over once.
+      final legacy = prefs.getBool(_enabledKey);
+      if (legacy != null) {
+        await prefs.remove(_enabledKey);
+        if (legacy) await _storage.write(key: _enabledKey, value: 'true');
+      }
+      if (await _storage.read(key: _enabledKey) != 'true') return false;
+      if (await SavedLogin._readOrThrow() != null) return true;
+      await _storage.delete(key: _enabledKey);
+      return false;
+    } catch (_) {
+      // Secure storage unreadable: keep the app locked.
+      return true;
+    }
   }
 
-  static Future<void> setEnabled(bool value) async =>
-      (await SharedPreferences.getInstance()).setBool(_enabledKey, value);
+  static Future<void> setEnabled(bool value) async {
+    await _forgetPreviousInstall();
+    if (value) {
+      await _storage.write(key: _enabledKey, value: 'true');
+    } else {
+      await _storage.delete(key: _enabledKey);
+    }
+  }
 
   /// Forgets the choice and the saved login (switching account, deleting
   /// the account). Plain signing out keeps both, so the login screen can
@@ -72,6 +118,9 @@ class BiometricSettings {
   static Future<void> reset() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_enabledKey);
+    try {
+      await _storage.delete(key: _enabledKey);
+    } catch (_) {}
     await SavedLogin.clear();
   }
 }
@@ -151,6 +200,7 @@ class SavedLogin {
   /// Whether it was stored (read back to be sure).
   static Future<bool> save(String email, String password) async {
     try {
+      await BiometricSettings._forgetPreviousInstall();
       await _storage.write(key: _emailKey, value: email);
       await _storage.write(key: _passwordKey, value: password);
       final stored = await read();
@@ -165,20 +215,29 @@ class SavedLogin {
   /// (email, password), or null when nothing is saved.
   static Future<({String email, String password})?> read() async {
     try {
-      final email = await _storage.read(key: _emailKey);
-      final password = await _storage.read(key: _passwordKey);
-      if (email == null || password == null) return null;
-      return (email: email, password: password);
+      await BiometricSettings._forgetPreviousInstall();
+      return await _readOrThrow();
     } catch (_) {
       return null;
     }
   }
 
+  static Future<({String email, String password})?> _readOrThrow() async {
+    final email = await _storage.read(key: _emailKey);
+    final password = await _storage.read(key: _passwordKey);
+    if (email == null || password == null) return null;
+    return (email: email, password: password);
+  }
+
   static Future<void> clear() async {
     try {
-      await _storage.delete(key: _emailKey);
-      await _storage.delete(key: _passwordKey);
+      await _wipe();
     } catch (_) {}
+  }
+
+  static Future<void> _wipe() async {
+    await _storage.delete(key: _emailKey);
+    await _storage.delete(key: _passwordKey);
   }
 
   /// After a password sign-in: keep the details fresh if biometric login is on.

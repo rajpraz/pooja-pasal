@@ -8,6 +8,7 @@ import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/auth_session.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
+import 'package:pooja_pasal/features/products/domain/repositories/product_repository.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/features/seller/dashboard/domain/entities/seller_dashboard_stats.dart';
 import 'package:pooja_pasal/features/seller/dashboard/presentation/pages/seller_dashboard_page.dart';
@@ -15,13 +16,28 @@ import 'package:pooja_pasal/features/seller/dashboard/presentation/providers/sel
 
 import '../../support/fakes.dart';
 
+/// Records restocks; nothing else is used by these tests.
+class _Products implements ProductRepository {
+  final restocks = <String>[];
+
+  @override
+  Future<void> adjustStock(String productId, int delta) async =>
+      restocks.add('$productId +$delta');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
+  late _Products products;
+
   Future<List<String>> pump(WidgetTester tester, SellerDashboardStats stats,
       {Size size = const Size(400, 900)}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final visited = <String>[];
+    products = _Products();
     final router = GoRouter(routes: [
       GoRoute(path: '/', builder: (_, __) => const SellerDashboardPage()),
       for (final path in [
@@ -41,6 +57,7 @@ void main() {
         authRepositoryProvider.overrideWithValue(FakeAuthRepository(
             const AuthSession(uid: 's1', email: 'shop@example.com'))),
         sellerDashboardStatsProvider('s1').overrideWithValue(AsyncData(stats)),
+        productRepositoryProvider.overrideWithValue(products),
         sellerProductsProvider('s1').overrideWith((ref) => Stream.value([
               Product.fromJson(const {
                 'id': 'p1',
@@ -71,11 +88,33 @@ void main() {
             totalSales: 90000));
 
     expect(find.byKey(const ValueKey('today-sales')), findsOneWidget);
-    expect(find.text('Rs.1250'), findsOneWidget);
+    expect(find.text('Rs.1,250'), findsOneWidget);
     expect(find.text('3 new order(s) to confirm'), findsOneWidget);
     expect(find.textContaining('puja date within'), findsOneWidget);
     expect(find.text('2 product(s) running low on stock'), findsOneWidget);
     expect(find.byKey(const ValueKey('all-caught-up')), findsNothing);
+  });
+
+  testWidgets('the sales card shows the last 7 days', (tester) async {
+    await pump(
+        tester,
+        const SellerDashboardStats(
+            lastWeekSales: [0, 200, 0, 800, 400, 0, 1250]));
+    expect(find.byKey(const ValueKey('week-bars')), findsOneWidget);
+    expect(find.text('Last 7 days'), findsOneWidget);
+  });
+
+  testWidgets('a low-stock product can be restocked in two taps',
+      (tester) async {
+    await pump(tester, const SellerDashboardStats(lowStockProducts: 1));
+    await tester.tap(find.byTooltip('My Products'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('restock-p1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('restock-add-10')));
+    await tester.pumpAndSettle();
+    expect(products.restocks, ['p1 +10']);
+    expect(find.textContaining('Stock is now 12'), findsOneWidget);
   });
 
   testWidgets('says so when nothing needs doing', (tester) async {

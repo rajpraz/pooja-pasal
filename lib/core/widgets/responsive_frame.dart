@@ -18,14 +18,15 @@ class ResponsiveFrame extends StatelessWidget {
       builder: (context, constraints) {
         if (constraints.maxWidth <= maxWidth) return child;
         final media = MediaQuery.of(context);
+        final colors = AppColors.of(context);
         return ColoredBox(
-          color: Color.alphaBlend(AppColors.shadow, AppColors.background),
+          color: Color.alphaBlend(colors.shadow, colors.background),
           child: Center(
             child: Container(
               width: maxWidth,
               decoration: BoxDecoration(
-                color: AppColors.background,
-                boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 24)],
+                color: colors.background,
+                boxShadow: [BoxShadow(color: colors.shadow, blurRadius: 24)],
               ),
               child: MediaQuery(
                 data: media.copyWith(size: Size(maxWidth, media.size.height)),

@@ -35,6 +35,9 @@ final sellerDashboardStatsProvider =
   final today = DateTime.now();
 
   var todaySales = 0.0;
+  // Sales per day for the last 7 days, oldest first (index 6 is today).
+  final lastWeek = List<double>.filled(7, 0);
+  final todayStart = DateTime(today.year, today.month, today.day);
   var totalSales = 0.0;
   var pending = 0, confirmed = 0, shipped = 0, delivered = 0, dueSoon = 0;
 
@@ -80,6 +83,13 @@ final sellerDashboardStatsProvider =
         createdAt.day == today.day) {
       todaySales += myTotal;
     }
+    if (createdAt != null) {
+      final local = createdAt.toLocal();
+      final daysAgo = todayStart
+          .difference(DateTime(local.year, local.month, local.day))
+          .inDays;
+      if (daysAgo >= 0 && daysAgo < 7) lastWeek[6 - daysAgo] += myTotal;
+    }
   }
 
   return AsyncData(SellerDashboardStats(
@@ -93,5 +103,6 @@ final sellerDashboardStatsProvider =
     totalSales: totalSales,
     dueSoonOrders: dueSoon,
     restockRequests: products.fold(0, (sum, p) => sum + p.restockRequests),
+    lastWeekSales: lastWeek,
   ));
 });

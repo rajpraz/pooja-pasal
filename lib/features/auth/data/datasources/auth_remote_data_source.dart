@@ -118,6 +118,35 @@ class AuthRemoteDataSource {
     }
   }
 
+  Future<String> issueDeviceLogin() async {
+    try {
+      final map = await _api.post('/auth/device-login', const {})
+          as Map<String, dynamic>;
+      return map['deviceToken'] as String;
+    } on AppFunctionException catch (e) {
+      throw AuthException(e.code, e.message);
+    }
+  }
+
+  /// Fingerprint login keeps the session (like "Remember me").
+  Future<void> signInWithDeviceToken(String deviceToken) async {
+    try {
+      await _startSession(await _api
+          .post('/auth/device-login/sign-in', {'deviceToken': deviceToken}));
+    } on AppFunctionException catch (e) {
+      throw AuthException(e.code, e.message);
+    }
+  }
+
+  Future<void> revokeDeviceLogin(String deviceToken) async {
+    try {
+      await _api
+          .post('/auth/device-login/revoke', {'deviceToken': deviceToken});
+    } on AppFunctionException catch (e) {
+      throw AuthException(e.code, e.message);
+    }
+  }
+
   /// Signs in (or creates the account) with Google. Returns false if the
   /// user closed the Google sheet without choosing an account.
   Future<bool> signInWithGoogle({bool rememberMe = true}) async {

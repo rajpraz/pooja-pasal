@@ -48,6 +48,15 @@ class _FakeAuthRepository implements AuthRepository {
       bool rememberMe = true}) async {}
 
   @override
+  Future<String> issueDeviceLogin() async => 'device-token';
+
+  @override
+  Future<void> signInWithDeviceToken(String deviceToken) async {}
+
+  @override
+  Future<void> revokeDeviceLogin(String deviceToken) async {}
+
+  @override
   Future<String?> rememberedEmail() async => null;
 
   @override
@@ -93,8 +102,11 @@ void main() {
       child: const App(),
     ));
 
-    // The splash shows the logo.
+    // The splash shows the logo, centred on the screen.
     expect(find.byType(Image), findsOneWidget);
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(tester.getCenter(find.byType(Image)).dx,
+        moreOrLessEquals(screen.width / 2, epsilon: 1));
 
     // Let SplashPage's 2-second minimum splash timer (and the navigation
     // it triggers) run to completion so no timer is left pending when the

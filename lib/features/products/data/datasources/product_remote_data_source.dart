@@ -109,6 +109,11 @@ class ProductRemoteDataSource {
     _api.notifyChanged(const [ApiTopics.products]);
   }
 
+  Future<void> adjustStock(String productId, int delta) async {
+    await _api.post('/seller/products/$productId/stock', {'delta': delta});
+    _api.notifyChanged(const [ApiTopics.products]);
+  }
+
   /// Admin only; sellers deactivate instead.
   Future<void> deleteProduct(String productId) async {
     await _api.delete('/admin/products/$productId');

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -82,8 +83,10 @@ class AdminCategoriesPage extends ConsumerWidget {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
                   child: Text(
-                      tr('Shown to buyers in this order. Tap a category to edit it; use the switch to show or hide it.'),
-                      style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                      tr(
+                          'Shown to buyers in this order. Tap a category to edit it; use the switch to show or hide it.'),
+                      style: TextStyle(
+                          color: AppColors.muted, fontSize: AppText.small)),
                 );
               }
               final category = categories[index - 1];
@@ -96,7 +99,7 @@ class AdminCategoriesPage extends ConsumerWidget {
                     Opacity(
                       opacity: category.isActive ? 1 : 0.45,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         child: SizedBox(
                           width: 52,
                           height: 52,
@@ -132,7 +135,8 @@ class AdminCategoriesPage extends ConsumerWidget {
                                 tr('Position {0}', [index]),
                               ].join(' • '),
                               style: TextStyle(
-                                  color: AppColors.muted, fontSize: 12)),
+                                  color: AppColors.muted,
+                                  fontSize: AppText.small)),
                         ],
                       ),
                     ),
@@ -258,28 +262,28 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(_isEditing ? tr('Edit Category') : tr('New Category'),
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                style: const TextStyle(
+                    fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             Center(
               child: InkWell(
                 onTap: _pickImage,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: Container(
                   width: 84,
                   height: 84,
                   decoration: BoxDecoration(
                     color: AppColors.card,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     border: Border.all(color: AppColors.border),
                   ),
                   child: _pickedImage != null
                       ? ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                           child: Image.file(_pickedImage!, fit: BoxFit.cover))
                       : _existingImageUrl.isNotEmpty
                           ? ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                               child: Image.network(_existingImageUrl,
                                   fit: BoxFit.cover))
                           : Icon(Icons.add_a_photo_outlined,

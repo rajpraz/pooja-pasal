@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/addresses/domain/entities/address.dart';
 import 'package:pooja_pasal/features/addresses/presentation/providers/address_providers.dart';
@@ -38,8 +39,8 @@ Future<AddressChoice?> showAddressPicker(BuildContext context,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(tr('Choose delivery address'),
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                style: const TextStyle(
+                    fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             if (uid != null)
               Consumer(
@@ -123,8 +124,8 @@ Future<String?> showContactDetailsSheet(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(tr('Contact & delivery details'),
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                style: const TextStyle(
+                    fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             TextFormField(
               controller: name,

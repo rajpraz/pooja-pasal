@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/notifications/domain/entities/app_notification.dart';
 import 'package:pooja_pasal/features/notifications/presentation/providers/notification_providers.dart';
@@ -143,39 +145,44 @@ class NotificationsPage extends ConsumerWidget {
       ),
       body: uid == null
           ? Center(child: Text(tr('Please log in to view notifications')))
-          : ref.watch(notificationsProvider(uid)).when(
-                loading: () => const LoadingView(),
-                error: (err, st) => ErrorView(
-                    title: tr('Could not load notifications'),
-                    error: err,
-                    onRetry: () => ref.invalidate(notificationsProvider(uid))),
-                data: (notifications) {
-                  if (notifications.isEmpty) {
-                    return EmptyView(
-                      icon: Icons.notifications_none_rounded,
-                      title: tr('No notifications yet'),
-                      subtitle:
-                          tr('Order updates and offers will show up here.'),
-                    );
-                  }
+          : Refreshable(
+              onRefresh: () async {
+                ref.invalidate(notificationsProvider(uid));
+              },
+              child: ref.watch(notificationsProvider(uid)).when(
+                    loading: () => const LoadingView(),
+                    error: (err, st) => ErrorView(
+                        title: tr('Could not load notifications'),
+                        error: err,
+                        onRetry: () =>
+                            ref.invalidate(notificationsProvider(uid))),
+                    data: (notifications) {
+                      if (notifications.isEmpty) {
+                        return EmptyView(
+                          icon: Icons.notifications_none_rounded,
+                          title: tr('No notifications yet'),
+                          subtitle:
+                              tr('Order updates and offers will show up here.'),
+                        );
+                      }
 
-                  final groups = _group(notifications);
-                  return ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: groups.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final group = groups[index];
-                      return _NotificationCard(
-                        group: group,
-                        icon: _iconFor(group.first.type),
-                        color: _colorFor(group.first.type),
-                        onTap: () => _onTap(context, ref, uid, group),
+                      final groups = _group(notifications);
+                      return ListView.separated(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: groups.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final group = groups[index];
+                          return _NotificationCard(
+                            group: group,
+                            icon: _iconFor(group.first.type),
+                            color: _colorFor(group.first.type),
+                            onTap: () => _onTap(context, ref, uid, group),
+                          );
+                        },
                       );
                     },
-                  );
-                },
-              ),
+                  )),
     );
   }
 }
@@ -207,7 +214,7 @@ class _NotificationCard extends StatelessWidget {
       color: AppColors.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         side: BorderSide(color: AppColors.border),
       ),
       child: InkWell(
@@ -236,7 +243,7 @@ class _NotificationCard extends StatelessWidget {
                         Expanded(
                           child: Text(latest.title,
                               style: TextStyle(
-                                  fontSize: 14.5,
+                                  fontSize: AppText.body,
                                   color: AppColors.text,
                                   fontWeight: unread
                                       ? FontWeight.w700
@@ -244,7 +251,8 @@ class _NotificationCard extends StatelessWidget {
                         ),
                         Text(timeAgo(latest.createdAt),
                             style: TextStyle(
-                                color: AppColors.muted, fontSize: 11.5)),
+                                color: AppColors.muted,
+                                fontSize: AppText.caption)),
                         if (unread)
                           Container(
                             width: 8,
@@ -258,7 +266,9 @@ class _NotificationCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(latest.body,
-                        style: TextStyle(color: AppColors.muted, fontSize: 13)),
+                        style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: AppText.bodySmall)),
                     if (earlier.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       for (final n in earlier)
@@ -280,25 +290,27 @@ class _NotificationCard extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                         color: AppColors.muted,
-                                        fontSize: 12.5)),
+                                        fontSize: AppText.small)),
                               ),
                               Text(timeAgo(n.createdAt),
                                   style: TextStyle(
-                                      color: AppColors.muted, fontSize: 11)),
+                                      color: AppColors.muted,
+                                      fontSize: AppText.caption)),
                             ],
                           ),
                         ),
                       if (group.length > 4)
                         Text(tr('+{0} earlier updates', [group.length - 4]),
                             style: TextStyle(
-                                color: AppColors.muted, fontSize: 12)),
+                                color: AppColors.muted,
+                                fontSize: AppText.small)),
                     ],
                     if (orderId != null && orderId.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Text(tr('View order'),
                           style: TextStyle(
                               color: AppColors.accent,
-                              fontSize: 12.5,
+                              fontSize: AppText.small,
                               fontWeight: FontWeight.w600)),
                     ],
                   ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -107,7 +108,7 @@ class AdminCalendarPage extends ConsumerWidget {
                       height: 56,
                       decoration: BoxDecoration(
                         color: color.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -115,7 +116,7 @@ class AdminCalendarPage extends ConsumerWidget {
                           Text(formatCount(event.date.day),
                               style: TextStyle(
                                   color: color,
-                                  fontSize: 20,
+                                  fontSize: AppText.number,
                                   fontWeight: FontWeight.w800,
                                   height: 1)),
                           const SizedBox(height: 3),
@@ -126,7 +127,7 @@ class AdminCalendarPage extends ConsumerWidget {
                               ][event.date.month - 1],
                               style: TextStyle(
                                   color: color,
-                                  fontSize: 10,
+                                  fontSize: AppText.micro,
                                   fontWeight: FontWeight.w700)),
                         ],
                       ),
@@ -148,7 +149,8 @@ class AdminCalendarPage extends ConsumerWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  color: AppColors.muted, fontSize: 12)),
+                                  color: AppColors.muted,
+                                  fontSize: AppText.small)),
                           const SizedBox(height: 5),
                           Wrap(
                             spacing: 6,
@@ -193,8 +195,10 @@ class AdminCalendarPage extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
                 child: Text(
-                    tr('Add Dashain, Teej, Tihar and Ekadashi dates from the official patro. Buyers are reminded before festivals.'),
-                    style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                    tr(
+                        'Add Dashain, Teej, Tihar and Ekadashi dates from the official patro. Buyers are reminded before festivals.'),
+                    style: TextStyle(
+                        color: AppColors.muted, fontSize: AppText.small)),
               ),
               if (upcoming.isNotEmpty) ...[
                 SectionHeader(title: tr('Upcoming')),

@@ -35,6 +35,7 @@ Future<void> showReviewDialog(
                   children: [
                     for (int i = 1; i <= 5; i++)
                       IconButton(
+                        tooltip: tr('{0} stars', [i]),
                         onPressed: () => setDialogState(() => rating = i),
                         icon: Icon(
                           i <= rating ? Icons.star : Icons.star_border,

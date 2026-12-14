@@ -29,5 +29,8 @@ abstract class ProductRepository {
 
   Future<void> updateProduct(String productId, Map<String, dynamic> updates);
 
+  /// Adds (or with a negative [delta], removes) stock, e.g. a restock.
+  Future<void> adjustStock(String productId, int delta);
+
   Future<void> deleteProduct(String productId);
 }

@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
+import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/cart/domain/cart_groups.dart';
@@ -87,7 +89,9 @@ class CartPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = AppColors.of(context);
     final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
+    final inShell = BottomNavShellScope.hasShell(context);
     if (uid == null) {
       return Scaffold(
           body: Center(child: Text(tr('Please log in to view your cart'))));
@@ -96,7 +100,7 @@ class CartPage extends ConsumerWidget {
     final validationAsync = ref.watch(cartValidationProvider(uid));
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
         title: Text(S.of(context).navCart),
         actions: [
@@ -130,14 +134,19 @@ class CartPage extends ConsumerWidget {
             children: [
               Expanded(
                 child: lines.isEmpty
-                    ? EmptyView(
-                        icon: Icons.shopping_cart_outlined,
-                        title: tr('Your cart is empty'),
-                        subtitle:
-                            tr('Add puja essentials to start your order.'),
-                        action: ElevatedButton(
-                          onPressed: () => context.go(RouteNames.home),
-                          child: Text(tr('Browse Products')),
+                    ? Padding(
+                        padding: EdgeInsets.only(
+                            bottom:
+                                inShell ? CurvyNavBar.clearance(context) : 0),
+                        child: EmptyView(
+                          icon: Icons.shopping_cart_outlined,
+                          title: tr('Your cart is empty'),
+                          subtitle:
+                              tr('Add puja essentials to start your order.'),
+                          action: ElevatedButton(
+                            onPressed: () => context.go(RouteNames.home),
+                            child: Text(tr('Browse Products')),
+                          ),
                         ),
                       )
                     : ListView(
@@ -162,12 +171,17 @@ class CartPage extends ConsumerWidget {
               ),
               if (lines.isNotEmpty)
                 Container(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: EdgeInsets.fromLTRB(
+                      16,
+                      16,
+                      16,
+                      16 +
+                          (inShell ? CurvyNavBar.clearance(context) : 0)),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: colors.surface,
                     boxShadow: [
                       BoxShadow(
-                          color: AppColors.shadow,
+                          color: colors.shadow,
                           spreadRadius: 1,
                           blurRadius: 6,
                           offset: const Offset(0, -2))
@@ -181,20 +195,21 @@ class CartPage extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
-                            color: AppColors.error.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(10),
+                            color: colors.error.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: Row(
                             children: [
                               Icon(Icons.error_outline,
-                                  color: AppColors.error, size: 18),
+                                  color: colors.error, size: 18),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                     tr(
                                         'Some items are unavailable or low on stock. Remove or adjust them to continue.'),
                                     style: TextStyle(
-                                        color: AppColors.error, fontSize: 12)),
+                                        color: colors.error,
+                                        fontSize: AppText.small)),
                               ),
                             ],
                           ),
@@ -202,11 +217,12 @@ class CartPage extends ConsumerWidget {
                       Row(
                         children: [
                           Icon(Icons.local_shipping_outlined,
-                              size: 16, color: AppColors.muted),
+                              size: 16, color: colors.muted),
                           const SizedBox(width: 6),
                           Text(tr('Estimated delivery: 2-4 days'),
                               style: TextStyle(
-                                  fontSize: 12, color: AppColors.muted)),
+                                  fontSize: AppText.small,
+                                  color: colors.muted)),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -214,10 +230,12 @@ class CartPage extends ConsumerWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(S.of(context).subtotal,
-                                style: const TextStyle(fontSize: 16)),
+                                style: const TextStyle(
+                                    fontSize: AppText.subtitle)),
                             Text(tr('Rs.{0}', [amount(totalPrice)]),
                                 style: const TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.w600))
+                                    fontSize: AppText.subtitle,
+                                    fontWeight: FontWeight.w600))
                           ]),
                       // Coupons are applied at checkout; kit bundle discounts
                       // already show here.
@@ -227,9 +245,11 @@ class CartPage extends ConsumerWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(S.of(context).kitDiscount,
-                                  style: const TextStyle(fontSize: 16)),
+                                  style: const TextStyle(
+                                      fontSize: AppText.subtitle)),
                               Text(tr('- Rs.{0}', [amount(kitDiscount)]),
-                                  style: const TextStyle(fontSize: 16))
+                                  style: const TextStyle(
+                                      fontSize: AppText.subtitle))
                             ]),
                       ],
                       const SizedBox(height: 6),
@@ -237,12 +257,14 @@ class CartPage extends ConsumerWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(S.of(context).delivery,
-                                style: const TextStyle(fontSize: 16)),
+                                style: const TextStyle(
+                                    fontSize: AppText.subtitle)),
                             Text(
                                 deliveryFee == 0
                                     ? S.of(context).deliveryFree
                                     : tr('Rs.{0}', [amount(deliveryFee)]),
-                                style: const TextStyle(fontSize: 16))
+                                style:
+                                    const TextStyle(fontSize: AppText.subtitle))
                           ]),
                       const Divider(height: 16),
                       Row(
@@ -250,10 +272,12 @@ class CartPage extends ConsumerWidget {
                           children: [
                             Text(S.of(context).total,
                                 style: const TextStyle(
-                                    fontSize: 18, fontWeight: FontWeight.bold)),
+                                    fontSize: AppText.title,
+                                    fontWeight: FontWeight.bold)),
                             Text(tr('Rs.{0}', [amount(grandTotal)]),
                                 style: const TextStyle(
-                                    fontSize: 18, fontWeight: FontWeight.bold))
+                                    fontSize: AppText.title,
+                                    fontWeight: FontWeight.bold))
                           ]),
                       const SizedBox(height: 10),
                       SizedBox(
@@ -277,7 +301,7 @@ class CartPage extends ConsumerWidget {
           );
         },
       ),
-      bottomNavigationBar: const AppBottomNav(currentIndex: 2),
+      bottomNavigationBar: inShell ? null : const AppBottomNav(currentIndex: 2),
     );
   }
 }
@@ -309,6 +333,7 @@ class _CartLineTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final issue = _issue;
     final stock = line.product?.stock ?? 0;
 
@@ -316,12 +341,12 @@ class _CartLineTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: issue != null
-            ? Border.all(color: AppColors.error.withValues(alpha: 0.4))
-            : null,
-        boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8)],
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+            color: issue != null
+                ? colors.error.withValues(alpha: 0.4)
+                : colors.border),
       ),
       child: Row(
         children: [
@@ -330,7 +355,7 @@ class _CartLineTile extends StatelessWidget {
               name: line.item.name,
               width: 56,
               height: 56,
-              borderRadius: BorderRadius.circular(10)),
+              borderRadius: BorderRadius.circular(AppRadius.sm)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -343,14 +368,14 @@ class _CartLineTile extends StatelessWidget {
                   children: [
                     Text(tr('Rs.{0}', [amount(line.effectivePrice)]),
                         style: TextStyle(
-                            color: AppColors.primary,
+                            color: colors.primary,
                             fontWeight: FontWeight.w600)),
                     if (line.priceChanged) ...[
                       const SizedBox(width: 6),
                       Text(tr('(was Rs.{0})', [amount(line.item.price)]),
                           style: TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 11,
+                              color: colors.muted,
+                              fontSize: AppText.caption,
                               decoration: TextDecoration.lineThrough)),
                     ],
                   ],
@@ -360,8 +385,8 @@ class _CartLineTile extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(issue,
                         style: TextStyle(
-                            color: AppColors.error,
-                            fontSize: 12,
+                            color: colors.error,
+                            fontSize: AppText.small,
                             fontWeight: FontWeight.w600)),
                   ),
                 const SizedBox(height: 8),
@@ -372,7 +397,7 @@ class _CartLineTile extends StatelessWidget {
                       icon: const Icon(Icons.remove, size: 16),
                       tooltip: tr('Decrease quantity'),
                       style: IconButton.styleFrom(
-                          backgroundColor: AppColors.card,
+                          backgroundColor: colors.card,
                           minimumSize: const Size(44, 44),
                           padding: EdgeInsets.zero),
                     ),
@@ -387,7 +412,7 @@ class _CartLineTile extends StatelessWidget {
                       icon: const Icon(Icons.add, size: 16),
                       tooltip: tr('Increase quantity'),
                       style: IconButton.styleFrom(
-                          backgroundColor: AppColors.card,
+                          backgroundColor: colors.card,
                           minimumSize: const Size(44, 44),
                           padding: EdgeInsets.zero),
                     ),
@@ -397,7 +422,7 @@ class _CartLineTile extends StatelessWidget {
             ),
           ),
           IconButton(
-              icon: Icon(Icons.delete_outline, color: AppColors.primary),
+              icon: Icon(Icons.delete_outline, color: colors.primary),
               tooltip: tr('Remove item'),
               onPressed: onRemove),
         ],

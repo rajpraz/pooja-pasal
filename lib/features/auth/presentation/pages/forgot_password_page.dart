@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
@@ -59,7 +60,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                   const SizedBox(height: 16),
                   Text(tr('Check your email'),
                       style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.bold)),
+                          fontSize: AppText.number,
+                          fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   Text(
                       tr('If an account exists for {0}, we\'ve sent password reset instructions.',
@@ -82,7 +84,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                 children: [
                   Text(tr('Forgot your password?'),
                       style: TextStyle(
-                          fontSize: 24,
+                          fontSize: AppText.headline,
                           fontWeight: FontWeight.bold,
                           color: AppColors.primary)),
                   const SizedBox(height: 8),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 
 /// Shared look of the login and sign-up screens: mandala backdrop, diya
@@ -84,7 +85,7 @@ class AuthCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(AppRadius.xxl),
         boxShadow: [
           BoxShadow(
             color: AppColors.accent.withValues(alpha: 0.16),
@@ -111,7 +112,7 @@ class AuthLabel extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 12,
+          fontSize: AppText.small,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.8,
           color: AppColors.text,
@@ -121,7 +122,8 @@ class AuthLabel extends StatelessWidget {
   }
 }
 
-/// Orange gradient call-to-action; shows a spinner while [loading].
+/// The sign-in call-to-action: the app's primary button colour (flat, so the
+/// white label keeps its contrast); shows a spinner while [loading].
 class AuthButton extends StatelessWidget {
   const AuthButton({
     super.key,
@@ -142,40 +144,32 @@ class AuthButton extends StatelessWidget {
       width: double.infinity,
       height: 56,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient:
-            LinearGradient(colors: [AppColors.accent, const Color(0xFFFFA000)]),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.accent.withValues(alpha: 0.35),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        color: AppColors.accentStrong,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           onTap: loading ? null : onTap,
           child: Center(
             child: loading
-                ? const SizedBox(
+                ? SizedBox(
                     width: 22,
                     height: 22,
                     child: CircularProgressIndicator(
-                        color: Colors.white, strokeWidth: 2.4),
+                        color: AppColors.onAccent, strokeWidth: 2.4),
                   )
                 : Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(label,
-                          style: const TextStyle(
-                              fontSize: 16.5,
+                          style: TextStyle(
+                              fontSize: AppText.subtitle,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white)),
+                              color: AppColors.onAccent)),
                       const SizedBox(width: 8),
-                      Icon(icon, size: 19, color: Colors.white),
+                      Icon(icon, size: 19, color: AppColors.onAccent),
                     ],
                   ),
           ),
@@ -205,7 +199,7 @@ class AuthModeSwitch extends StatelessWidget {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
@@ -224,26 +218,18 @@ class AuthModeSwitch extends StatelessWidget {
   }
 
   Widget _tab(IconData icon, String label, bool active, VoidCallback? onTap) {
-    final color = active ? Colors.white : AppColors.text;
+    final color = active ? AppColors.onAccent : AppColors.text;
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: active
               ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  gradient: LinearGradient(
-                      colors: [AppColors.accentDark, AppColors.accent]),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.accent.withValues(alpha: 0.35),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  color: AppColors.accentStrong,
                 )
               : null,
           child: Row(

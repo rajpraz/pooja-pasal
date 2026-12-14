@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
@@ -135,7 +136,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                               : tr('Join Pooja Pasal'),
                           style: TextStyle(
                             fontFamily: 'serif',
-                            fontSize: 28,
+                            fontSize: AppText.display,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.6,
                             color: AppColors.primaryDark,
@@ -149,7 +150,8 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                               : tr(
                                   'Create an account for trusted puja essentials'),
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 14, color: AppColors.text),
+                          style: TextStyle(
+                              fontSize: AppText.body, color: AppColors.text),
                         ),
                         const SizedBox(height: 22),
                         AuthCard(child: _form(isSeller)),
@@ -259,13 +261,14 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
             alignment: WrapAlignment.center,
             children: [
               Text(tr('By signing up you agree to our '),
-                  style: TextStyle(color: AppColors.muted, fontSize: 13)),
+                  style: TextStyle(
+                      color: AppColors.muted, fontSize: AppText.bodySmall)),
               GestureDetector(
                 onTap: () => openPrivacyPolicy(context),
                 child: Text(tr('Privacy Policy'),
                     style: TextStyle(
                         color: AppColors.accentStrong,
-                        fontSize: 13,
+                        fontSize: AppText.bodySmall,
                         fontWeight: FontWeight.w600)),
               ),
             ],

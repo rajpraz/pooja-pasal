@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 
@@ -46,7 +47,7 @@ class PujaDateInfo extends StatelessWidget {
                       style: TextStyle(
                           color: color,
                           fontWeight: FontWeight.w600,
-                          fontSize: 13)),
+                          fontSize: AppText.bodySmall)),
                 ),
                 if (tag.isNotEmpty)
                   Container(
@@ -55,12 +56,12 @@ class PujaDateInfo extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
                     ),
                     child: Text(tag,
                         style: TextStyle(
                             color: color,
-                            fontSize: 10,
+                            fontSize: AppText.micro,
                             fontWeight: FontWeight.w700)),
                   ),
               ],
@@ -78,7 +79,7 @@ class PujaDateInfo extends StatelessWidget {
                     child: Text('"${order.buyerNote}"',
                         style: TextStyle(
                             color: AppColors.text,
-                            fontSize: 13,
+                            fontSize: AppText.bodySmall,
                             fontStyle: FontStyle.italic)),
                   ),
                 ],

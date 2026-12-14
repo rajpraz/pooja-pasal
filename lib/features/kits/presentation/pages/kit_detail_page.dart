@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -49,6 +50,9 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
           content: Text(result.summary),
+          // Leaves after a few seconds even with its button (Flutter keeps
+          // snackbars with an action up until dismissed by default).
+          persist: false,
           action: SnackBarAction(
               label: S.of(context).viewCart,
               onPressed: () => context.push(RouteNames.cart)),
@@ -86,7 +90,7 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: SizedBox(
             height: 170,
             child: ProductImage(
@@ -100,7 +104,7 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
         const SizedBox(height: 14),
         Text(kit.name,
             style: TextStyle(
-                fontSize: 22,
+                fontSize: AppText.headline,
                 fontWeight: FontWeight.bold,
                 color: AppColors.text)),
         if (kit.ritual.isNotEmpty || kit.festivalTag.isNotEmpty)
@@ -124,7 +128,8 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
                     size: 14, color: AppColors.muted),
                 const SizedBox(width: 4),
                 Text(s.preparedBy(kit.sellerName),
-                    style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    style: TextStyle(
+                        fontSize: AppText.small, color: AppColors.muted)),
               ]),
             ),
           ),
@@ -143,16 +148,17 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
             Expanded(
               child: Text(s.samagriChecklist,
                   style: TextStyle(
-                      fontSize: 16,
+                      fontSize: AppText.subtitle,
                       fontWeight: FontWeight.bold,
                       color: AppColors.text)),
             ),
             Text(s.selectedCount(selected.length, kit.items.length),
-                style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                style:
+                    TextStyle(fontSize: AppText.small, color: AppColors.muted)),
           ],
         ),
         Text(s.untickHint,
-            style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            style: TextStyle(fontSize: AppText.small, color: AppColors.muted)),
         const SizedBox(height: 8),
         for (final item in kit.items) _itemTile(item, selected),
       ],
@@ -174,7 +180,7 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Row(children: [
@@ -215,7 +221,7 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
                     item.isAvailable ? null : TextDecoration.lineThrough)),
         subtitle: Text(subtitle,
             style: TextStyle(
-                fontSize: 12,
+                fontSize: AppText.small,
                 color: item.isAvailable ? AppColors.muted : AppColors.error)),
         secondary: GestureDetector(
           onTap: () =>
@@ -225,7 +231,7 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
               name: item.name,
               width: 44,
               height: 44,
-              borderRadius: BorderRadius.circular(8)),
+              borderRadius: BorderRadius.circular(AppRadius.sm)),
         ),
       ),
     );
@@ -273,8 +279,8 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
                         ? s.kitUnavailable
                         : s.selectItemsToAdd)
                     : s.addItems(selected.length, s.money(total)),
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                    fontSize: AppText.subtitle, fontWeight: FontWeight.w600),
               ),
             ),
           ),

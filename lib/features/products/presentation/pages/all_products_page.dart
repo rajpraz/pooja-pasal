@@ -94,7 +94,7 @@ class _AllProductsPageState extends ConsumerState<AllProductsPage> {
             child: GridView.builder(
               controller: _scrollController,
               itemCount: visible.length + (list.hasMore ? 1 : 0),
-              gridDelegate: const ProductGridDelegate(),
+              gridDelegate: ProductGridDelegate.of(context),
               itemBuilder: (context, index) {
                 if (index >= visible.length) {
                   return const Center(

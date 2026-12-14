@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 
 /// Small icon+value+label stat tile used on dashboard grids (seller,
 /// admin). Extracted so both dashboards share one implementation instead
@@ -24,20 +25,22 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: colors.border),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-                color: AppColors.card, borderRadius: BorderRadius.circular(10)),
-            child: Icon(icon, color: color ?? AppColors.primary, size: 20),
+                color: colors.card,
+                borderRadius: BorderRadius.circular(AppRadius.sm)),
+            child: Icon(icon, color: color ?? colors.primary, size: 20),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -49,11 +52,12 @@ class StatCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 18,
+                        fontSize: AppText.title,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.text)),
+                        color: colors.text)),
                 Text(label,
-                    style: TextStyle(fontSize: 11, color: AppColors.muted),
+                    style: TextStyle(
+                        fontSize: AppText.caption, color: colors.muted),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
               ],

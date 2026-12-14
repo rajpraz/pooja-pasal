@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/kits/domain/pooja_kit.dart';
@@ -45,11 +46,12 @@ class KitCard extends StatelessWidget {
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                               color: AppColors.accentStrong,
-                              borderRadius: BorderRadius.circular(20)),
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.xl)),
                           child: Text(kit.festivalTag,
                               style: TextStyle(
                                   color: AppColors.onAccent,
-                                  fontSize: 10,
+                                  fontSize: AppText.micro,
                                   fontWeight: FontWeight.w700)),
                         ),
                       ),
@@ -63,11 +65,12 @@ class KitCard extends StatelessWidget {
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                               color: AppColors.success,
-                              borderRadius: BorderRadius.circular(20)),
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.xl)),
                           child: Text('-${s.digits(kit.discountPercent)}%',
                               style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 10,
+                                  fontSize: AppText.micro,
                                   fontWeight: FontWeight.w700)),
                         ),
                       ),
@@ -92,7 +95,8 @@ class KitCard extends StatelessWidget {
                         ].join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                        style: TextStyle(
+                            fontSize: AppText.small, color: AppColors.muted)),
                     const SizedBox(height: 4),
                     Row(children: [
                       Flexible(
@@ -115,7 +119,7 @@ class KitCard extends StatelessWidget {
                         Text(s.money(kit.availablePrice),
                             key: const ValueKey('kit-struck-price'),
                             style: TextStyle(
-                                fontSize: 11,
+                                fontSize: AppText.caption,
                                 color: AppColors.muted,
                                 decoration: TextDecoration.lineThrough)),
                       ],

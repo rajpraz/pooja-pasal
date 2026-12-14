@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/app/theme/appearance_sheet.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
@@ -36,7 +37,9 @@ class AdminDashboardPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       extendBody: true,
-      bottomNavigationBar: const AdminBottomNav(currentIndex: 0),
+      bottomNavigationBar: BottomNavShellScope.hasShell(context)
+          ? null
+          : const AdminBottomNav(currentIndex: 0),
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
@@ -137,13 +140,14 @@ class _Header extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(_greeting(),
-                  style: TextStyle(fontSize: 14, color: AppColors.muted)),
+                  style: TextStyle(
+                      fontSize: AppText.body, color: AppColors.muted)),
               const SizedBox(height: 2),
               Text(name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 26,
+                      fontSize: AppText.display,
                       height: 1.15,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.4,
@@ -182,7 +186,7 @@ class _PeriodTabs extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: AppColors.text.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
@@ -197,11 +201,11 @@ class _PeriodTabs extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: p == value
-                        ? (AppColors.isDark
-                            ? AppColors.text.withValues(alpha: 0.14)
-                            : AppColors.surface)
+                        ? (Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.of(context).text.withValues(alpha: 0.14)
+                            : AppColors.of(context).surface)
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     boxShadow: p == value
                         ? [
                             BoxShadow(
@@ -213,7 +217,7 @@ class _PeriodTabs extends StatelessWidget {
                   ),
                   child: Text(labels[p]!,
                       style: TextStyle(
-                          fontSize: 13,
+                          fontSize: AppText.bodySmall,
                           fontWeight:
                               p == value ? FontWeight.w600 : FontWeight.w500,
                           color:
@@ -267,14 +271,15 @@ class _Revenue extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(tr('Revenue'),
-            style: TextStyle(fontSize: 13, color: AppColors.muted)),
+            style:
+                TextStyle(fontSize: AppText.bodySmall, color: AppColors.muted)),
         const SizedBox(height: 4),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Text(formatRs(data.revenue.value),
               style: TextStyle(
-                  fontSize: 34,
+                  fontSize: AppText.brand,
                   height: 1.1,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.8,
@@ -288,7 +293,8 @@ class _Revenue extends StatelessWidget {
             Flexible(
               child: Text(comparedWith(data.period),
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                  style: TextStyle(
+                      fontSize: AppText.bodySmall, color: AppColors.muted)),
             ),
           ],
         ),
@@ -316,14 +322,15 @@ class _KpiStrip extends StatelessWidget {
                 Text(label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    style: TextStyle(
+                        fontSize: AppText.small, color: AppColors.muted)),
                 const SizedBox(height: 6),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(value,
                       style: TextStyle(
-                          fontSize: 18,
+                          fontSize: AppText.title,
                           fontWeight: FontWeight.w700,
                           color: AppColors.text)),
                 ),
@@ -409,12 +416,12 @@ class _TodoList extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
               color: AppColors.accent.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadius.xl),
             ),
             alignment: Alignment.center,
             child: Text(formatCount(count),
                 style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppText.small,
                     fontWeight: FontWeight.w700,
                     color: AppColors.accentStrong)),
           ),
@@ -468,7 +475,7 @@ class _FestivalRow extends StatelessWidget {
           width: 46,
           height: 50,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(
@@ -476,13 +483,13 @@ class _FestivalRow extends StatelessWidget {
             children: [
               Text(tr(_months[f.date.month - 1]).toUpperCase(),
                   style: TextStyle(
-                      fontSize: 10,
+                      fontSize: AppText.micro,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.5,
                       color: AppColors.accentStrong)),
               Text(formatCount(f.date.day),
                   style: TextStyle(
-                      fontSize: 18,
+                      fontSize: AppText.title,
                       height: 1.1,
                       fontWeight: FontWeight.w700,
                       color: AppColors.text)),
@@ -494,7 +501,7 @@ class _FestivalRow extends StatelessWidget {
         trailing: low > 0
             ? Text(tr('{0} low', [formatCount(low)]),
                 style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppText.small,
                     fontWeight: FontWeight.w600,
                     color: AppColors.error))
             : null,
@@ -543,7 +550,7 @@ class _TopProducts extends StatelessWidget {
             width: 16,
             child: Text(formatCount(i + 1),
                 style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.bodySmall,
                     fontWeight: FontWeight.w600,
                     color: AppColors.muted)),
           ),
@@ -551,7 +558,7 @@ class _TopProducts extends StatelessWidget {
           subtitle: tr('{0} sold', [formatCount(products[i].units)]),
           trailing: Text(formatRs(products[i].revenue),
               style: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w600,
                   color: AppColors.text)),
         ),
@@ -589,11 +596,13 @@ class _Categories extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  fontSize: 13.5, color: AppColors.text)),
+                                  fontSize: AppText.bodySmall,
+                                  color: AppColors.text)),
                         ),
                         Text(formatRs(c.revenue),
                             style: TextStyle(
-                                fontSize: 12.5, color: AppColors.muted)),
+                                fontSize: AppText.small,
+                                color: AppColors.muted)),
                         SizedBox(
                           width: 44,
                           child: Text(
@@ -602,7 +611,7 @@ class _Categories extends StatelessWidget {
                                   : '${formatCount((c.revenue / total * 100).round())}%',
                               textAlign: TextAlign.right,
                               style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: AppText.bodySmall,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.text)),
                         ),

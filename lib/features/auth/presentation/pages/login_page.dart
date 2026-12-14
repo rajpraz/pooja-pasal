@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/security/biometric_lock.dart';
@@ -57,6 +57,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     setState(() => _savedEmail = saved.email);
   }
 
+  /// API error codes that mean the saved login itself no longer works.
+  static const _staleLoginCodes = {
+    'invalid-credentials',
+    'account-disabled',
+    'device-login-revoked',
+  };
+
   Future<void> _biometricLogin() async {
     final saved = await SavedLogin.read();
     if (!mounted) return;
@@ -71,7 +78,21 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     setState(() => _isloading = true);
     final authRepository = ref.read(authRepositoryProvider);
     try {
-      await authRepository.signIn(email: saved.email, password: saved.password);
+      final token = saved.deviceToken;
+      if (token != null) {
+        await authRepository.signInWithDeviceToken(token);
+      } else {
+        // Saved by an older build: sign in with that password once, then
+        // swap it for a device token so the password leaves the phone.
+        await authRepository.signIn(
+            email: saved.email, password: saved.legacyPassword!);
+        try {
+          await SavedLogin.save(
+              saved.email, await authRepository.issueDeviceLogin());
+        } catch (_) {
+          // Try again next time; the old password still works until then.
+        }
+      }
       final user = authRepository.currentUser;
       final appUser =
           user == null ? null : await authRepository.getUserDoc(user.uid);
@@ -83,13 +104,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       }
       _goHome(appUser.role);
     } on AuthException catch (e) {
-      // Most likely the password changed: forget it and ask for the new one.
-      await SavedLogin.clear();
-      if (mounted) {
-        setState(() => _savedEmail = null);
-        _emailController.text = saved.email;
-        showMessage(context, e.message);
+      // Only when the server rejects the login itself (password changed,
+      // token revoked, account disabled) is the saved one useless. Offline, timeouts and
+      // rate limits keep it, so the fingerprint works once they pass.
+      if (_staleLoginCodes.contains(e.code)) {
+        await SavedLogin.clear();
+        if (mounted) {
+          setState(() => _savedEmail = null);
+          _emailController.text = saved.email;
+        }
       }
+      if (mounted) showMessage(context, e.message);
     } catch (_) {
       if (mounted) {
         showMessage(context, tr('Something went wrong. Please try again.'));
@@ -223,12 +248,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       // Fingerprint login: remember the password (turning it on, if that is
       // what was asked), whether or not this page is still showing.
       if (enableBiometric) {
-        await container.read(biometricEnabledProvider.notifier).turnOn(
-            tr('Confirm to turn on biometric unlock'),
-            email: email,
-            password: password);
+        await container
+            .read(biometricEnabledProvider.notifier)
+            .turnOn(tr('Confirm to turn on biometric unlock'), email: email);
       } else {
-        await SavedLogin.refreshIfEnabled(email, password);
+        await SavedLogin.refreshIfEnabled(
+            email, authRepository.issueDeviceLogin);
       }
 
       final user = authRepository.currentUser;
@@ -263,8 +288,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           const AuthBackdrop(),
           SafeArea(
             child: _isloading
-                ? Center(
-                    child: SpinKitCircle(color: AppColors.accent, size: 60))
+                ? const Center(child: CircularProgressIndicator())
                 : Center(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
@@ -280,7 +304,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 tr('Pooja Pasal'),
                                 style: TextStyle(
                                   fontFamily: 'serif',
-                                  fontSize: 30,
+                                  fontSize: AppText.brand,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 0.6,
                                   color: AppColors.primaryDark,
@@ -294,7 +318,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 tr('Pure Puja Essentials Delivered to Your Doorstep'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                    fontSize: 14, color: AppColors.text),
+                                    fontSize: AppText.body,
+                                    color: AppColors.text),
                               ),
                               const SizedBox(height: 24),
                               _formCard(),
@@ -346,7 +371,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   tr('Forgot?'),
                   style: TextStyle(
                       color: AppColors.accentStrong,
-                      fontSize: 12.5,
+                      fontSize: AppText.small,
                       fontWeight: FontWeight.w700),
                 ),
               ),
@@ -373,7 +398,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
           const SizedBox(height: 8),
           InkWell(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             onTap: () => setState(() => _rememberMe = !_rememberMe),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
@@ -392,7 +417,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                   const SizedBox(width: 8),
                   Text(tr('Remember me'),
-                      style: TextStyle(fontSize: 13.5, color: AppColors.text)),
+                      style: TextStyle(
+                          fontSize: AppText.bodySmall, color: AppColors.text)),
                 ],
               ),
             ),
@@ -417,7 +443,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           padding: EdgeInsets.zero,
                           side: BorderSide(color: AppColors.accent, width: 1.5),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16)),
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.lg)),
                         ),
                         child: Icon(Icons.fingerprint,
                             size: 32, color: AppColors.accentStrong),
@@ -437,7 +464,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(_savedEmail!,
-                        style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                        style: TextStyle(
+                            fontSize: AppText.bodySmall,
+                            color: AppColors.muted)),
                     TextButton(
                       key: const ValueKey('different-account'),
                       onPressed: _useDifferentAccount,
@@ -456,7 +485,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 child: Text(
                   tr('OR CONTINUE WITH'),
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: AppText.caption,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
                     color: AppColors.text,
@@ -473,7 +502,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 child: _altButton(
                   icon: Text('G',
                       style: TextStyle(
-                          fontSize: 17,
+                          fontSize: AppText.subtitle,
                           fontWeight: FontWeight.w800,
                           color: AppColors.error)),
                   label: 'Google',
@@ -502,14 +531,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       required VoidCallback onTap}) {
     return Material(
       color: AppColors.background,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: onTap,
         child: Container(
           height: 50,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
           ),
           child: Row(
@@ -519,7 +548,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               const SizedBox(width: 8),
               Text(label,
                   style: TextStyle(
-                      fontSize: 13.5,
+                      fontSize: AppText.bodySmall,
                       fontWeight: FontWeight.w600,
                       color: AppColors.text)),
             ],
@@ -544,7 +573,7 @@ class _TrustRow extends StatelessWidget {
             const SizedBox(width: 4),
             Text(label,
                 style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: AppText.caption,
                     fontWeight: FontWeight.w600,
                     color: AppColors.muted)),
           ],

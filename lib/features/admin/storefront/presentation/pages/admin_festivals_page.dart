@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -84,8 +85,10 @@ class AdminFestivalsPage extends ConsumerWidget {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
                   child: Text(
-                      tr('Festival collections on the home screen, in this order. Tap one to edit it.'),
-                      style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                      tr(
+                          'Festival collections on the home screen, in this order. Tap one to edit it.'),
+                      style: TextStyle(
+                          color: AppColors.muted, fontSize: AppText.small)),
                 );
               }
               final f = festivals[i - 1];
@@ -102,7 +105,7 @@ class AdminFestivalsPage extends ConsumerWidget {
                         clipBehavior: Clip.antiAlias,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
@@ -119,7 +122,7 @@ class AdminFestivalsPage extends ConsumerWidget {
                                     : f.name.trim().characters.first,
                                 style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 22,
+                                    fontSize: AppText.headline,
                                     fontWeight: FontWeight.w800))
                             : Image.network(f.imageUrl,
                                 width: 52,
@@ -154,8 +157,9 @@ class AdminFestivalsPage extends ConsumerWidget {
                             ].join(' • '),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style:
-                                TextStyle(color: AppColors.muted, fontSize: 12),
+                            style: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: AppText.small),
                           ),
                         ],
                       ),
@@ -269,18 +273,19 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(widget.existing == null ? 'New Festival' : 'Edit Festival',
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                style: const TextStyle(
+                    fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             InkWell(
               onTap: _pick,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               child: Container(
                 height: 110,
                 width: double.infinity,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                    color: preview, borderRadius: BorderRadius.circular(12)),
+                    color: preview,
+                    borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: _picked != null
                     ? Image.file(_picked!, fit: BoxFit.cover)
                     : _imageUrl.isNotEmpty

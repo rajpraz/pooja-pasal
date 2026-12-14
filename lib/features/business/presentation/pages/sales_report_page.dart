@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
@@ -147,8 +148,8 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
         if (report.topProducts.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(tr('Best sellers'),
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              style: const TextStyle(
+                  fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
           for (final (name, qty, amount) in report.topProducts)
             ListTile(
               dense: true,

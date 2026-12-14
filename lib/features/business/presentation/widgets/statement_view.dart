@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
@@ -49,12 +50,15 @@ class StatementView extends StatelessWidget {
               Text(rupees(s.balance.abs()),
                   key: const ValueKey('settlement-balance'),
                   style: TextStyle(
-                      fontSize: 30, fontWeight: FontWeight.bold, color: color)),
+                      fontSize: AppText.brand,
+                      fontWeight: FontWeight.bold,
+                      color: color)),
               if (s.pendingEarnings > 0)
                 Text(
                     tr('{0} more once open orders are delivered',
                         [rupees(s.pendingEarnings)]),
-                    style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    style: TextStyle(
+                        fontSize: AppText.small, color: AppColors.muted)),
             ]),
           ),
         ),
@@ -127,7 +131,8 @@ class StatementView extends StatelessWidget {
   Widget _heading(String text) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
         child: Text(text,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            style: const TextStyle(
+                fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
       );
 
   Widget _row(String label, String value, {bool bold = false}) => Padding(

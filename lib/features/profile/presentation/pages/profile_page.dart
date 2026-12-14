@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/app/theme/appearance_sheet.dart';
 import 'package:pooja_pasal/app/theme/theme_mode_provider.dart';
 import 'package:pooja_pasal/core/l10n/app_language.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
+import 'package:pooja_pasal/core/widgets/plain_ui.dart';
 import 'package:pooja_pasal/core/widgets/privacy_policy_link.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/auth/presentation/widgets/biometric_prompts.dart';
@@ -56,13 +58,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         SnackBar(content: Text(tr('Your account has been deleted.'))));
   }
 
-  Widget _tile(IconData icon, String label, VoidCallback onTap,
+  Widget _tile(BuildContext context, IconData icon, String label, VoidCallback onTap,
       {String? trailingText}) {
+    final colors = AppColors.of(context);
     return Column(
       children: [
         ListTile(
-          leading: Icon(icon, color: AppColors.accent),
-          title: Text(label, style: TextStyle(color: AppColors.text)),
+          leading: Icon(icon, color: colors.accent),
+          title: Text(label, style: TextStyle(color: colors.text)),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -70,20 +73,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: Text(trailingText,
-                      style: TextStyle(color: AppColors.muted)),
+                      style: TextStyle(color: colors.muted)),
                 ),
-              Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.muted),
+              Icon(Icons.arrow_forward_ios, size: 14, color: colors.muted),
             ],
           ),
           onTap: onTap,
         ),
-        Divider(height: 1, color: AppColors.border),
+        Divider(height: 1, color: colors.border),
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final userDocAsync = ref.watch(currentUserDocProvider);
     final isLoadingProfile = userDocAsync.isLoading && !userDocAsync.hasValue;
     final userName = userDocAsync.value?.name ?? '';
@@ -91,7 +95,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final userPhotoUrl = userDocAsync.value?.photoUrl ?? '';
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       extendBody: true,
       body: SafeArea(
         bottom: false,
@@ -99,102 +103,124 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           padding: EdgeInsets.fromLTRB(
               16, 16, 16, 16 + CurvyNavBar.clearance(context)),
           children: [
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                gradient: LinearGradient(
-                  colors: [AppColors.accent, AppColors.accentDark],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+            Text(tr('Profile'),
+                style: TextStyle(
+                    fontSize: AppText.headline,
+                    fontWeight: FontWeight.w700,
+                    color: colors.text)),
+            const SizedBox(height: AppSpace.lg),
+            // Who is signed in; tapping it edits the profile.
+            PlainCard(
+              child: InkWell(
+                onTap: _editProfile,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpace.lg),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 28,
+                        backgroundColor:
+                            colors.accent.withValues(alpha: 0.12),
+                        backgroundImage: userPhotoUrl.isNotEmpty
+                            ? NetworkImage(userPhotoUrl)
+                            : null,
+                        child: userPhotoUrl.isEmpty
+                            ? Icon(Icons.person_rounded,
+                                size: 30, color: colors.accentStrong)
+                            : null,
+                      ),
+                      const SizedBox(width: AppSpace.lg),
+                      Expanded(
+                        child: isLoadingProfile
+                            ? const Align(
+                                alignment: Alignment.centerLeft,
+                                child: SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2)),
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                      userName.isEmpty
+                                          ? tr('Your name')
+                                          : userName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                          fontSize: AppText.title,
+                                          fontWeight: FontWeight.w700,
+                                          color: colors.text)),
+                                  const SizedBox(height: AppSpace.xxs),
+                                  Text(
+                                      userPhone.isEmpty
+                                          ? tr('Add a phone number')
+                                          : userPhone,
+                                      style: TextStyle(
+                                          fontSize: AppText.bodySmall,
+                                          color: userPhone.isEmpty
+                                              ? colors.accentStrong
+                                              : colors.muted)),
+                                ],
+                              ),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.edit_outlined,
+                            color: colors.accentStrong),
+                        tooltip: tr('Edit profile'),
+                        onPressed: _editProfile,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              child: Row(
+            ),
+            // Grouped so the list reads at a glance. PlainCard is a
+            // Material, so the rows' tap ripple shows.
+            SectionTitle(tr('Shopping')),
+            PlainCard(
+              child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 32,
-                    backgroundColor: Colors.white,
-                    backgroundImage: userPhotoUrl.isNotEmpty
-                        ? NetworkImage(userPhotoUrl)
-                        : null,
-                    child: userPhotoUrl.isEmpty
-                        ? Icon(Icons.person, size: 34, color: AppColors.accent)
-                        : null,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(tr('Profile'),
-                            style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.85),
-                                fontSize: 12)),
-                        const SizedBox(height: 4),
-                        if (isLoadingProfile)
-                          const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white),
-                          )
-                        else
-                          Text(userName.isEmpty ? tr('Your name') : userName,
-                              style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white)),
-                        const SizedBox(height: 2),
-                        if (!isLoadingProfile)
-                          Text(
-                              userPhone.isEmpty
-                                  ? tr('Add a phone number')
-                                  : userPhone,
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 13)),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.settings_outlined,
-                        color: Colors.white),
-                    tooltip: tr('Edit profile'),
-                    onPressed: _editProfile,
-                  ),
+                  _tile(context, Icons.receipt_long_outlined, tr('My Orders'),
+                      () => context.push(RouteNames.orders)),
+                  _tile(context, Icons.event_repeat_outlined, tr('Repeat orders'),
+                      () => context.push(RouteNames.repeatOrders)),
+                  _tile(context, Icons.temple_hindu_outlined, tr('Festival calendar'),
+                      () => context.push(RouteNames.calendar)),
+                  _tile(context, Icons.favorite_border, tr('Wishlist'),
+                      () => context.push(RouteNames.wishlist)),
+                  _tile(context, Icons.location_on_outlined, tr('Addresses'),
+                      () => context.push(RouteNames.addresses)),
+                  _tile(context, Icons.notifications_none, tr('Notifications'),
+                      () => context.push(RouteNames.notifications)),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-              ),
+            SectionTitle(tr('Settings')),
+            PlainCard(
               child: Column(
                 children: [
-                  _tile(Icons.receipt_long_outlined, tr('My Orders'),
-                      () => context.push(RouteNames.orders)),
-                  _tile(Icons.event_repeat_outlined, tr('Repeat orders'),
-                      () => context.push(RouteNames.repeatOrders)),
-                  _tile(Icons.temple_hindu_outlined, tr('Festival calendar'),
-                      () => context.push(RouteNames.calendar)),
-                  _tile(Icons.favorite_border, tr('Wishlist'),
-                      () => context.push(RouteNames.wishlist)),
-                  _tile(Icons.location_on_outlined, tr('Addresses'),
-                      () => context.push(RouteNames.addresses)),
-                  _tile(Icons.notifications_none, tr('Notifications'),
-                      () => context.push(RouteNames.notifications)),
-                  _tile(Icons.palette_outlined, tr('Appearance'),
+                  _tile(context, Icons.palette_outlined, tr('Appearance'),
                       () => showAppearanceSheet(context, ref),
                       trailingText:
                           themeModeLabel(ref.watch(themeModeProvider))),
                   const BiometricSwitch(),
-                  _tile(
+                  _tile(context,
                       Icons.language_outlined, tr('Language'), _changeLanguage,
                       trailingText: ref.watch(languageProvider).nativeName),
+                ],
+              ),
+            ),
+            SectionTitle(tr('Help')),
+            PlainCard(
+              child: Column(
+                children: [
                   if (userDocAsync.value case final user?
                       when user.role == 'buyer')
                     _tile(
+                      context,
                       Icons.storefront_outlined,
                       tr('Become a Seller'),
                       user.hasPendingSellerApplication
@@ -210,25 +236,32 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         _ => null,
                       },
                     ),
-                  _tile(Icons.help_outline, tr('Help & Support'),
+                  _tile(context, Icons.help_outline, tr('Help & Support'),
                       () => context.push(RouteNames.helpSupport)),
-                  _tile(Icons.privacy_tip_outlined, 'Privacy Policy',
+                  _tile(context, Icons.privacy_tip_outlined, tr('Privacy Policy'),
                       () => openPrivacyPolicy(context)),
+                ],
+              ),
+            ),
+            SectionTitle(tr('Account')),
+            PlainCard(
+              child: Column(
+                children: [
                   ListTile(
-                    leading: Icon(Icons.logout, color: AppColors.accent),
+                    leading: Icon(Icons.logout, color: colors.accent),
                     title: Text(tr('Logout'),
-                        style: TextStyle(color: AppColors.text)),
+                        style: TextStyle(color: colors.text)),
                     onTap: _logout,
                   ),
                   // Admins are kept out of this so the shop can't lose its last one.
                   if (userDocAsync.value case final user?
                       when user.role != 'admin') ...[
-                    Divider(height: 1, color: AppColors.border),
+                    Divider(height: 1, color: colors.border),
                     ListTile(
                       leading: Icon(Icons.delete_forever_outlined,
-                          color: AppColors.error),
+                          color: colors.error),
                       title: Text(tr('Delete account'),
-                          style: TextStyle(color: AppColors.error)),
+                          style: TextStyle(color: colors.error)),
                       onTap: _deleteAccount,
                     ),
                   ],
@@ -238,7 +271,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           ],
         ),
       ),
-      bottomNavigationBar: const AppBottomNav(currentIndex: 4),
+      bottomNavigationBar: BottomNavShellScope.hasShell(context)
+          ? null
+          : const AppBottomNav(currentIndex: 4),
     );
   }
 }

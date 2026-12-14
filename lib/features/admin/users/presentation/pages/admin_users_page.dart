@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/admin/users/presentation/providers/admin_user_providers.dart';
@@ -114,7 +115,8 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  color: AppColors.muted, fontSize: 12.5)),
+                                  color: AppColors.muted,
+                                  fontSize: AppText.small)),
                         ],
                       ),
                     ),

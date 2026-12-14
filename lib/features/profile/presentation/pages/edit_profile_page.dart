@@ -167,10 +167,10 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                               tooltip: tr('Change profile photo'),
                               padding: EdgeInsets.zero,
                               style: IconButton.styleFrom(
-                                  backgroundColor: AppColors.accent,
+                                  backgroundColor: AppColors.accentStrong,
                                   minimumSize: const Size(32, 32)),
-                              icon: const Icon(Icons.camera_alt,
-                                  size: 16, color: Colors.white),
+                              icon: Icon(Icons.camera_alt,
+                                  size: 16, color: AppColors.onAccent),
                             ),
                           ),
                         ),

@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
+import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
 
 /// The buyer's bottom bar (Home / Categories / Cart / Wishlist / Profile).
-/// Self-contained: it knows its own tab→route mapping and navigates via
-/// GoRouter directly, so the pages that host it need no `onTap` of their own.
-class AppBottomNav extends StatelessWidget {
+/// Reads the live cart count when [cartCount] is omitted so the badge stays
+/// visible on every tab, not just Home.
+class AppBottomNav extends ConsumerWidget {
   final int currentIndex;
-  final int cartCount;
+  final int? cartCount;
+  final ValueChanged<int>? onTap;
 
   const AppBottomNav({
     super.key,
     required this.currentIndex,
-    this.cartCount = 0,
+    this.cartCount,
+    this.onTap,
   });
 
   static const _routes = [
@@ -26,13 +31,23 @@ class AppBottomNav extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final s = S.of(context);
+    var resolvedCartCount = cartCount;
+    if (resolvedCartCount == null) {
+      final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
+      resolvedCartCount =
+          uid == null ? 0 : (ref.watch(cartProvider(uid)).value?.length ?? 0);
+    }
     return CurvyNavBar(
       group: 'buyer',
       currentIndex: currentIndex,
       onTap: (index) {
-        if (index != currentIndex) context.go(_routes[index]);
+        if (onTap != null) {
+          onTap!(index);
+        } else if (index != currentIndex) {
+          context.go(_routes[index]);
+        }
       },
       items: [
         CurvyNavItem(
@@ -47,7 +62,7 @@ class AppBottomNav extends StatelessWidget {
             icon: Icons.shopping_cart_outlined,
             selectedIcon: Icons.shopping_cart_rounded,
             label: s.navCart,
-            badge: cartCount),
+            badge: resolvedCartCount),
         CurvyNavItem(
             icon: Icons.favorite_border_rounded,
             selectedIcon: Icons.favorite_rounded,

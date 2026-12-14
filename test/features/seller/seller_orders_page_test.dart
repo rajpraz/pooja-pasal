@@ -68,6 +68,9 @@ void main() {
     expect(find.textContaining('Brass Diya × 2'), findsOneWidget);
     expect(find.textContaining("Someone else's item"), findsNothing);
     expect(find.textContaining('Sita, Thamel, 9800000000'), findsOneWidget);
+    // Plain words, not the API's codes.
+    expect(find.text('Cash on delivery · Pay on delivery'), findsOneWidget);
+    expect(find.text('Waiting to confirm'), findsWidgets);
   });
 
   testWidgets('moves a COD order forward', (tester) async {

@@ -11,8 +11,9 @@ import 'package:pooja_pasal/features/admin/dashboard/presentation/providers/admi
 /// Indexes: 0 Dashboard, 1 Orders, 2 Products, 3 Sellers, 4 More.
 class AdminBottomNav extends ConsumerWidget {
   final int currentIndex;
+  final ValueChanged<int>? onTap;
 
-  const AdminBottomNav({super.key, required this.currentIndex});
+  const AdminBottomNav({super.key, required this.currentIndex, this.onTap});
 
   static const routes = [
     RouteNames.adminDashboard,
@@ -29,7 +30,11 @@ class AdminBottomNav extends ConsumerWidget {
       group: 'admin',
       currentIndex: currentIndex,
       onTap: (i) {
-        if (i != currentIndex) context.go(routes[i]);
+        if (onTap != null) {
+          onTap!(i);
+        } else if (i != currentIndex) {
+          context.go(routes[i]);
+        }
       },
       items: [
         CurvyNavItem(

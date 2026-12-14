@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -12,6 +13,8 @@ import 'package:pooja_pasal/features/business/domain/counter_sale.dart';
 import 'package:pooja_pasal/features/business/presentation/business_providers.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
+import 'package:pooja_pasal/shared/widgets/empty_view.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 String _rs(double v) => tr('Rs.{0}', [amount(v)]);
@@ -61,7 +64,10 @@ class CounterSalesPage extends ConsumerWidget {
       ),
       body: book.when(
         loading: () => const LoadingView(),
-        error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
+        error: (e, _) => ErrorView(
+            title: tr('Could not load counter sales'),
+            error: e,
+            onRetry: () => ref.invalidate(counterBookProvider)),
         data: (data) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
@@ -77,10 +83,13 @@ class CounterSalesPage extends ConsumerWidget {
             const SizedBox(height: 8),
             if (data.sales.isEmpty)
               Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text(
-                    tr('No counter sales yet. Record walk-in sales so your online stock stays correct.'),
-                    textAlign: TextAlign.center),
+                padding: const EdgeInsets.only(top: AppSpace.xxxl),
+                child: EmptyView(
+                  icon: Icons.point_of_sale_outlined,
+                  title: tr('No counter sales yet'),
+                  subtitle: tr(
+                      'Record walk-in sales so your online stock stays correct.'),
+                ),
               ),
             for (final sale in data.sales)
               Card(
@@ -128,8 +137,8 @@ class CounterSalesPage extends ConsumerWidget {
   Widget _total(String label, double value) => Expanded(
         child: Column(children: [
           Text(_rs(value),
-              style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              style: const TextStyle(
+                  fontSize: AppText.number, fontWeight: FontWeight.bold)),
           Text(label, style: TextStyle(color: AppColors.muted)),
         ]),
       );

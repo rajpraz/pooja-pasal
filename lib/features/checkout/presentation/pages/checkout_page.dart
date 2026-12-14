@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -437,7 +439,10 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
 
       switch (method) {
         case PaymentMethod.cod:
-          await _finish(paid: false, totalAmount: order.totalAmount);
+          await _finish(
+              orderId: order.orderId,
+              paid: false,
+              totalAmount: order.totalAmount);
         case PaymentMethod.khalti:
           await _payWithKhalti(order);
         case PaymentMethod.esewa:
@@ -455,7 +460,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
       final paid = await payWithKhalti(context, ref, order.orderId);
       if (!mounted) return;
       if (paid) {
-        await _finish(paid: true);
+        await _finish(orderId: order.orderId, paid: true);
       } else {
         showMessage(context, _notPaidMessage);
       }
@@ -475,7 +480,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
         await context.push<bool>(RouteNames.esewaPaymentPath(order.orderId));
     if (!mounted) return;
     if (paid ?? false) {
-      await _finish(paid: true);
+      await _finish(orderId: order.orderId, paid: true);
     } else {
       showMessage(context, _notPaidMessage);
     }
@@ -483,36 +488,89 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
 
   /// Clears the cart and confirms. [totalAmount] is the server-computed
   /// total, so a COD buyer is told exactly what they'll pay.
-  Future<void> _finish({required bool paid, double? totalAmount}) async {
+  Future<void> _finish(
+      {required String orderId,
+      required bool paid,
+      double? totalAmount}) async {
     final uid = _uid;
     if (uid != null) {
       await ref.read(cartControllerProvider.notifier).clearCart(uid);
     }
     if (!mounted) return;
     // Done: drop the busy overlay before confirming (not after the dialog
-    // closes, or it would spin behind it).
-    setState(() => _placingOrder = false);
+    // closes, or it would spin behind it). The items are gone too, so this
+    // page can't offer "Place Order" for them again.
+    setState(() {
+      _placingOrder = false;
+      _cartItems = [];
+    });
     final s = S.of(context);
     final due = totalAmount ?? _totals.total;
     final dueText = s.isNepali ? s.money(due) : tr('Rs.{0}', [amount(due)]);
+    unawaited(HapticFeedback.mediumImpact());
+    // Only its buttons close it: dismissing it (back, tap outside) would
+    // leave the buyer on this checkout for an order already placed.
     unawaited(showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(s.orderPlaced),
-        content: Text(paid
-            ? s.orderBeingPrepared
-            : _pickup
-                ? s.payAtPickup(dueText)
-                : s.payOnDelivery(dueText)),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              context.go(RouteNames.home);
-            },
-            child: Text(s.continueShopping),
+      barrierDismissible: false,
+      builder: (dialogContext) => PopScope(
+        canPop: false,
+        child: Dialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: AppSpace.xxl),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+                AppSpace.xxl, AppSpace.xxxl, AppSpace.xxl, AppSpace.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const _SuccessMark(),
+                const SizedBox(height: AppSpace.xl),
+                Text(s.orderPlaced,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: AppText.title,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text)),
+                const SizedBox(height: AppSpace.sm),
+                Text(
+                    paid
+                        ? s.orderBeingPrepared
+                        : _pickup
+                            ? s.payAtPickup(dueText)
+                            : s.payOnDelivery(dueText),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: AppText.body,
+                        height: 1.45,
+                        color: AppColors.muted)),
+                const SizedBox(height: AppSpace.xs),
+                Text(tr('The shop will confirm your order soon.'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: AppText.bodySmall, color: AppColors.muted)),
+                const SizedBox(height: AppSpace.xxl),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    key: const ValueKey('success-track'),
+                    onPressed: () {
+                      Navigator.of(dialogContext).pop();
+                      context.go(RouteNames.orderTrackingPath(orderId));
+                    },
+                    child: Text(tr('Track order')),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+                    context.go(RouteNames.home);
+                  },
+                  child: Text(s.continueShopping),
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     ));
   }
@@ -552,7 +610,8 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                     onPressed: _placingOrder ? null : _placeOrder,
                     child: Text(s.placeOrder(totalText),
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w600)),
+                            fontSize: AppText.subtitle,
+                            fontWeight: FontWeight.w600)),
                   ),
                 ),
               ),
@@ -669,6 +728,40 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                   ),
               ],
             ),
+    );
+  }
+}
+
+/// A green check that pops in: the moment the order is placed.
+class _SuccessMark extends StatelessWidget {
+  const _SuccessMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: still ? 1 : 0, end: 1),
+      duration: const Duration(milliseconds: 520),
+      curve: Curves.easeOutBack,
+      builder: (context, t, child) => Transform.scale(scale: t, child: child),
+      child: Container(
+        width: 84,
+        height: 84,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.success.withValues(alpha: 0.12),
+        ),
+        child: Center(
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration:
+                BoxDecoration(shape: BoxShape.circle, color: AppColors.success),
+            child:
+                const Icon(Icons.check_rounded, color: Colors.white, size: 34),
+          ),
+        ),
+      ),
     );
   }
 }

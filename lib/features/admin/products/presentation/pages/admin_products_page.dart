@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
@@ -21,7 +22,10 @@ import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 /// the API lets admins manage any product. Deliberately does NOT support
 /// reassigning a product's seller.
 class AdminProductsPage extends ConsumerStatefulWidget {
-  const AdminProductsPage({super.key});
+  final AdminProductFilter? initialFilter;
+  final String? routeUri;
+
+  const AdminProductsPage({super.key, this.initialFilter, this.routeUri});
 
   @override
   ConsumerState<AdminProductsPage> createState() => _AdminProductsPageState();
@@ -29,6 +33,31 @@ class AdminProductsPage extends ConsumerStatefulWidget {
 
 class _AdminProductsPageState extends ConsumerState<AdminProductsPage> {
   String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _syncInitialFilter();
+  }
+
+  @override
+  void didUpdateWidget(AdminProductsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.routeUri != oldWidget.routeUri) {
+      _syncInitialFilter();
+    }
+  }
+
+  void _syncInitialFilter() {
+    final filter = widget.initialFilter;
+    if (filter != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(adminProductFilterProvider.notifier).set(filter);
+        }
+      });
+    }
+  }
 
   bool _search(Product p) {
     final q = _query.trim().toLowerCase();
@@ -112,8 +141,8 @@ class _AdminProductsPageState extends ConsumerState<AdminProductsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(product.name,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                style: const TextStyle(
+                    fontSize: AppText.title, fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
             Text(
                 tr('Rs.{0} • Stock: {1} • {2}',
@@ -158,7 +187,9 @@ class _AdminProductsPageState extends ConsumerState<AdminProductsPage> {
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(tr('Products'))),
       extendBody: true,
-      bottomNavigationBar: const AdminBottomNav(currentIndex: 2),
+      bottomNavigationBar: BottomNavShellScope.hasShell(context)
+          ? null
+          : const AdminBottomNav(currentIndex: 2),
       body: productsAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(
@@ -243,7 +274,7 @@ class _ProductRow extends StatelessWidget {
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             child: SizedBox(
               width: 60,
               height: 60,
@@ -271,7 +302,8 @@ class _ProductRow extends StatelessWidget {
                     ].join(' • '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                    style: TextStyle(
+                        color: AppColors.muted, fontSize: AppText.small)),
                 const SizedBox(height: 6),
                 Row(
                   children: [
@@ -293,7 +325,7 @@ class _ProductRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                               color: stockColor,
-                              fontSize: 12,
+                              fontSize: AppText.small,
                               fontWeight: FontWeight.w500)),
                     ),
                   ],

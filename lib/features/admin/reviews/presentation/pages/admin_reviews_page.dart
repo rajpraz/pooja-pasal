@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
@@ -93,7 +94,7 @@ class AdminReviewsPage extends ConsumerWidget {
                       Row(
                         children: [
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                             child: SizedBox(
                               width: 44,
                               height: 44,
@@ -145,7 +146,7 @@ class AdminReviewsPage extends ConsumerWidget {
                         const SizedBox(height: 10),
                         Text(review.text,
                             style: TextStyle(
-                                fontSize: 13.5,
+                                fontSize: AppText.bodySmall,
                                 height: 1.4,
                                 color: AppColors.text)),
                       ],
@@ -166,7 +167,8 @@ class AdminReviewsPage extends ConsumerWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  color: AppColors.muted, fontSize: 12),
+                                  color: AppColors.muted,
+                                  fontSize: AppText.small),
                             ),
                           ),
                           if (review.verifiedPurchase)

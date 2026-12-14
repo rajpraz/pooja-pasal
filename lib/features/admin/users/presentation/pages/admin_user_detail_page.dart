@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/admin/sellers/presentation/providers/admin_seller_providers.dart';
@@ -66,7 +67,8 @@ class AdminUserDetailPage extends ConsumerWidget {
           SizedBox(
               width: 90,
               child: Text(label,
-                  style: TextStyle(color: AppColors.muted, fontSize: 12))),
+                  style: TextStyle(
+                      color: AppColors.muted, fontSize: AppText.small))),
           Expanded(child: Text(value.isEmpty ? '—' : value)),
         ],
       ),

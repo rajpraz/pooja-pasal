@@ -52,6 +52,17 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<String> issueDeviceLogin() => _dataSource.issueDeviceLogin();
+
+  @override
+  Future<void> signInWithDeviceToken(String deviceToken) =>
+      _dataSource.signInWithDeviceToken(deviceToken);
+
+  @override
+  Future<void> revokeDeviceLogin(String deviceToken) =>
+      _dataSource.revokeDeviceLogin(deviceToken);
+
+  @override
   Future<String?> rememberedEmail() => _dataSource.rememberedEmail();
 
   @override

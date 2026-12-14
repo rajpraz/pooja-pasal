@@ -24,7 +24,10 @@ String _filterLabel(String? status) => status == null
 /// order number. Tap through to `AdminOrderDetailPage` for full
 /// item/buyer/statusHistory detail and status changes.
 class AdminOrdersPage extends ConsumerStatefulWidget {
-  const AdminOrdersPage({super.key});
+  final String? initialStatus;
+  final String? routeUri;
+
+  const AdminOrdersPage({super.key, this.initialStatus, this.routeUri});
 
   @override
   ConsumerState<AdminOrdersPage> createState() => _AdminOrdersPageState();
@@ -32,6 +35,31 @@ class AdminOrdersPage extends ConsumerStatefulWidget {
 
 class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
   String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _syncInitialFilter();
+  }
+
+  @override
+  void didUpdateWidget(AdminOrdersPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.routeUri != oldWidget.routeUri) {
+      _syncInitialFilter();
+    }
+  }
+
+  void _syncInitialFilter() {
+    final status = widget.initialStatus;
+    if (status != null && adminOrderFilterTabs.contains(status)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(adminOrderStatusFilterProvider.notifier).set(status);
+        }
+      });
+    }
+  }
 
   bool _search(PoojaOrder o) {
     final q = _query.trim().toLowerCase().replaceFirst('#', '');
@@ -50,7 +78,9 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(tr('Orders'))),
       extendBody: true,
-      bottomNavigationBar: const AdminBottomNav(currentIndex: 1),
+      bottomNavigationBar: BottomNavShellScope.hasShell(context)
+          ? null
+          : const AdminBottomNav(currentIndex: 1),
       body: ordersAsync.when(
         loading: () => const LoadingView(),
         error: (err, st) => ErrorView(

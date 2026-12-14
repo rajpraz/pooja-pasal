@@ -17,6 +17,9 @@ class SellerDashboardStats {
   /// Buyers waiting for one of this seller's sold-out products.
   final int restockRequests;
 
+  /// Sales on each of the last 7 days, oldest first (the last is today).
+  final List<double> lastWeekSales;
+
   const SellerDashboardStats({
     this.totalProducts = 0,
     this.lowStockProducts = 0,
@@ -28,5 +31,6 @@ class SellerDashboardStats {
     this.totalSales = 0,
     this.dueSoonOrders = 0,
     this.restockRequests = 0,
+    this.lastWeekSales = const [0, 0, 0, 0, 0, 0, 0],
   });
 }

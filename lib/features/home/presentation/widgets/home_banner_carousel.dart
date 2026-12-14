@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/home_banner.dart';
@@ -92,7 +93,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                       child: ProductImage(
                         url: banner.imageUrl,
                         name: 'Pooja banner',
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
                         iconScale: 0.25,
                       ),
                     ),

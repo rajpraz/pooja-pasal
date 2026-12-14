@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
@@ -79,7 +80,9 @@ class AdminSettlementsPage extends ConsumerWidget {
                       tr(
                           'Online payments come to you, so you owe the shop its earnings. Cash on delivery goes to the shop, so it owes you the commission. Tap a shop to see its statement and record a payment.'),
                       style: TextStyle(
-                          color: AppColors.muted, fontSize: 12, height: 1.4)),
+                          color: AppColors.muted,
+                          fontSize: AppText.small,
+                          height: 1.4)),
                 ),
                 SectionHeader(title: tr('Shops')),
                 for (final shop in sorted) _ShopRow(shop: shop),
@@ -129,7 +132,8 @@ class _TotalTile extends StatelessWidget {
                 child: Text(label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                    style: TextStyle(
+                        color: AppColors.muted, fontSize: AppText.small)),
               ),
             ],
           ),
@@ -139,7 +143,7 @@ class _TotalTile extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(formatRs(amount),
                 style: TextStyle(
-                    fontSize: 20,
+                    fontSize: AppText.number,
                     fontWeight: FontWeight.w800,
                     color: zero ? AppColors.text : color)),
           ),
@@ -189,7 +193,8 @@ class _ShopRow extends StatelessWidget {
                     ].join(' • '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                    style: TextStyle(
+                        color: AppColors.muted, fontSize: AppText.small)),
               ],
             ),
           ),

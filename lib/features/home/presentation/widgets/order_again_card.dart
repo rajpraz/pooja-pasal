@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -51,11 +52,13 @@ class OrderAgainCard extends ConsumerWidget {
                   Text(more > 0 ? tr('{0} and {1} more', [names, more]) : names,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      style: TextStyle(
+                          fontSize: AppText.small, color: AppColors.muted)),
                   Text(
                       s.money(
                           last.subtotal > 0 ? last.subtotal : last.totalAmount),
-                      style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      style: TextStyle(
+                          fontSize: AppText.small, color: AppColors.muted)),
                 ],
               ),
             ),

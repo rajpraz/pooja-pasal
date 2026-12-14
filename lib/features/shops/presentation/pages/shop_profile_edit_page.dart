@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -192,13 +193,14 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
           const SizedBox(height: 10),
           Center(
             child: Text(widget.shop.shopName,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                style: const TextStyle(
+                    fontSize: AppText.title, fontWeight: FontWeight.bold)),
           ),
           Center(
             child: Text(
                 tr('Shop name is set when your application is approved.'),
-                style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                style: TextStyle(
+                    fontSize: AppText.caption, color: AppColors.muted)),
           ),
           const SizedBox(height: 16),
           _field(_tagline, tr('Tagline'),
@@ -215,8 +217,8 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
           _field(_hours, tr('Opening hours'), hint: tr('e.g. Daily 6am – 8pm')),
           const Divider(height: 24),
           Text(tr('Delivery & pickup'),
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              style: const TextStyle(
+                  fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
           SwitchListTile(
             key: const ValueKey('shop-own-fee'),
             contentPadding: EdgeInsets.zero,
@@ -254,7 +256,8 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
               _areas.isEmpty
                   ? tr('Anywhere. Choose cities to limit it.')
                   : tr('Only the cities ticked below.'),
-              style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              style:
+                  TextStyle(fontSize: AppText.small, color: AppColors.muted)),
           Wrap(
             spacing: 6,
             children: [

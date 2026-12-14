@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
@@ -65,7 +66,7 @@ class _ProductFilterSheetState extends ConsumerState<_ProductFilterSheet> {
               children: [
                 Text(tr('Filter & Sort'),
                     style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.bold)),
+                        fontSize: AppText.title, fontWeight: FontWeight.bold)),
                 TextButton(
                   onPressed: () => setState(() {
                     _draft = const ProductFilter();
@@ -146,6 +147,7 @@ class _ProductFilterSheetState extends ConsumerState<_ProductFilterSheet> {
               children: [
                 for (int stars = 1; stars <= 5; stars++)
                   IconButton(
+                    tooltip: tr('{0} stars and up', [stars]),
                     onPressed: () => setState(() => _draft = _draft.copyWith(
                         minRating:
                             _draft.minRating == stars ? null : stars.toDouble(),

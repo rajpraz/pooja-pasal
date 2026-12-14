@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/app/theme/appearance_sheet.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
@@ -52,7 +53,9 @@ class AdminMorePage extends ConsumerWidget {
       backgroundColor: AppColors.background,
       extendBody: true,
       appBar: AppBar(title: Text(tr('More'))),
-      bottomNavigationBar: const AdminBottomNav(currentIndex: 4),
+      bottomNavigationBar: BottomNavShellScope.hasShell(context)
+          ? null
+          : const AdminBottomNav(currentIndex: 4),
       body: ListView(
         padding:
             EdgeInsets.fromLTRB(16, 8, 16, 24 + CurvyNavBar.clearance(context)),
@@ -70,15 +73,16 @@ class AdminMorePage extends ConsumerWidget {
                     children: [
                       Text(name,
                           style: TextStyle(
-                              fontSize: 17,
+                              fontSize: AppText.subtitle,
                               fontWeight: FontWeight.w700,
                               color: AppColors.text)),
                       const SizedBox(height: 2),
                       Text(user?.email ?? '',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              TextStyle(fontSize: 13, color: AppColors.muted)),
+                          style: TextStyle(
+                              fontSize: AppText.bodySmall,
+                              color: AppColors.muted)),
                     ],
                   ),
                 ),
@@ -170,7 +174,7 @@ class _Total extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(value,
                   style: TextStyle(
-                      fontSize: 18,
+                      fontSize: AppText.title,
                       fontWeight: FontWeight.w800,
                       color: AppColors.text)),
             ),
@@ -178,7 +182,8 @@ class _Total extends StatelessWidget {
             Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                style: TextStyle(
+                    fontSize: AppText.caption, color: AppColors.muted)),
           ],
         ),
       ),
@@ -213,7 +218,7 @@ class _Group extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
           child: Text(title.toUpperCase(),
               style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: AppText.caption,
                   letterSpacing: 0.8,
                   fontWeight: FontWeight.w700,
                   color: AppColors.muted)),
@@ -248,7 +253,7 @@ class _Group extends StatelessWidget {
               height: 36,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Icon(item.icon, size: 19, color: color),
             ),
@@ -265,7 +270,8 @@ class _Group extends StatelessWidget {
                     Text(item.subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                        style: TextStyle(
+                            fontSize: AppText.small, color: AppColors.muted)),
                 ],
               ),
             ),

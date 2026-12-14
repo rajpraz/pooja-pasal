@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import 'package:pooja_pasal/app/theme/theme_mode_provider.dart';
 import 'package:pooja_pasal/core/l10n/app_language.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/security/lock_screen.dart';
+import 'package:pooja_pasal/core/services/crash_reporting.dart';
 import 'package:pooja_pasal/core/services/push_notification_service.dart';
 import 'package:pooja_pasal/core/widgets/responsive_frame.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -21,6 +24,17 @@ class App extends ConsumerStatefulWidget {
 }
 
 class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
+  (bool, AppLanguage)? _lastAppearance;
+
+  void _repaintTree() {
+    if (!mounted) return;
+    void visit(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(visit);
+    }
+
+    (context as Element).visitChildren(visit);
+  }
   @override
   void initState() {
     super.initState();
@@ -50,6 +64,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
     // Register for push whenever someone signs in (including a restored
     // session at launch).
     ref.listen(authStateProvider, (previous, next) {
+      unawaited(CrashReporting.setUser(next.value?.uid));
       final wasSignedIn = previous?.value != null;
       if (next.value != null && !wasSignedIn) {
         ref.read(pushNotificationServiceProvider).onSignedIn();
@@ -67,17 +82,21 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
             Brightness.dark;
     final dark =
         mode == ThemeMode.dark || (mode == ThemeMode.system && platformDark);
-    // Widgets read AppColors directly, so the palette is switched here and
-    // the app below is rebuilt from scratch (the key) when it changes. The
-    // router keeps its location across that rebuild.
     AppColors.use(dark ? AppPalette.dark : AppPalette.light);
 
     final router = ref.watch(goRouterProvider);
     final language = ref.watch(languageProvider);
-    // As with the colours: switched here, and the tree rebuilt by the key.
     L10n.nepali = language == AppLanguage.ne;
+
+    // Repaint existing widgets in place on theme/language changes without
+    // destroying MaterialApp/Navigator/scroll state via a root ValueKey.
+    final appearance = (dark, language);
+    if (_lastAppearance != null && _lastAppearance != appearance) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _repaintTree());
+    }
+    _lastAppearance = appearance;
+
     return MaterialApp.router(
-      key: ValueKey((dark, language)),
       // Material widgets (date picker, dialogs) follow the app language;
       // our own text comes from tr() and S.of(context).
       locale: language.locale,

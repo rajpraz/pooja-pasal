@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/admin/sellers/presentation/providers/admin_seller_providers.dart';
@@ -96,7 +97,7 @@ class AdminSellerDetailPage extends ConsumerWidget {
               children: [
                 Text(user.name.isEmpty ? user.email : user.name,
                     style: const TextStyle(
-                        fontSize: 20, fontWeight: FontWeight.bold)),
+                        fontSize: AppText.number, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Text(user.email, style: TextStyle(color: AppColors.muted)),
                 if (user.phone.isNotEmpty)
@@ -110,7 +111,7 @@ class AdminSellerDetailPage extends ConsumerWidget {
                             ? AppColors.success
                             : AppColors.muted)
                         .withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
                   ),
                   child: Text(
                       user.role == 'seller'
@@ -122,7 +123,7 @@ class AdminSellerDetailPage extends ConsumerWidget {
                               ? AppColors.success
                               : AppColors.muted,
                           fontWeight: FontWeight.w600,
-                          fontSize: 11)),
+                          fontSize: AppText.caption)),
                 ),
                 const SizedBox(height: 20),
                 Row(
@@ -135,11 +136,12 @@ class AdminSellerDetailPage extends ConsumerWidget {
                             children: [
                               Text('${productsAsync.value?.length ?? 0}',
                                   style: const TextStyle(
-                                      fontSize: 20,
+                                      fontSize: AppText.number,
                                       fontWeight: FontWeight.bold)),
                               Text(tr('Products'),
                                   style: TextStyle(
-                                      color: AppColors.muted, fontSize: 12)),
+                                      color: AppColors.muted,
+                                      fontSize: AppText.small)),
                             ],
                           ),
                         ),
@@ -154,11 +156,12 @@ class AdminSellerDetailPage extends ConsumerWidget {
                             children: [
                               Text('${ordersAsync.value?.length ?? 0}',
                                   style: const TextStyle(
-                                      fontSize: 20,
+                                      fontSize: AppText.number,
                                       fontWeight: FontWeight.bold)),
                               Text(tr('Orders'),
                                   style: TextStyle(
-                                      color: AppColors.muted, fontSize: 12)),
+                                      color: AppColors.muted,
+                                      fontSize: AppText.small)),
                             ],
                           ),
                         ),

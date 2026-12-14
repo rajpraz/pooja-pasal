@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -245,7 +246,8 @@ class _KitFormState extends ConsumerState<_KitForm> {
             child: Text(
                 tr('Buyers save {0}% on this kit\'s items. Your shop pays for the discount; commission is charged after it.',
                     [_discount]),
-                style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                style:
+                    TextStyle(fontSize: AppText.small, color: AppColors.muted)),
           ),
       ],
     );
@@ -265,7 +267,7 @@ class _KitFormState extends ConsumerState<_KitForm> {
             GestureDetector(
               onTap: _pickImage,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 child: SizedBox(
                   height: 140,
                   child: _newImage != null
@@ -339,7 +341,8 @@ class _KitFormState extends ConsumerState<_KitForm> {
                 Expanded(
                   child: Text(tr('Items ({0})', [_items.length]),
                       style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold)),
+                          fontSize: AppText.subtitle,
+                          fontWeight: FontWeight.bold)),
                 ),
                 Text(tr('Rs.{0}', [amount(_total)]),
                     style: TextStyle(
@@ -386,7 +389,7 @@ class _KitFormState extends ConsumerState<_KitForm> {
                     name: item.name,
                     width: 40,
                     height: 40,
-                    borderRadius: BorderRadius.circular(8)),
+                    borderRadius: BorderRadius.circular(AppRadius.sm)),
                 const SizedBox(width: 10),
                 Expanded(
                     child: Text(item.name,

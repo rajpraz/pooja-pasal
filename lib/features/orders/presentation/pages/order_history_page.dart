@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
@@ -80,125 +82,137 @@ class OrderHistoryPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(tr('My Orders'))),
-      body: ordersAsync.when(
-        loading: () => const LoadingView(),
-        error: (err, st) => ErrorView(
-            title: tr('Could not load orders'),
-            error: err,
-            onRetry: () => ref.invalidate(buyerOrdersProvider(uid))),
-        data: (orders) {
-          if (orders.isEmpty) {
-            return EmptyView(
-              icon: Icons.receipt_long_outlined,
-              title: tr('No orders yet'),
-              subtitle: tr('Orders you place will show up here.'),
-            );
-          }
+      body: Refreshable(
+          onRefresh: () async {
+            ref.invalidate(buyerOrdersProvider(uid));
+          },
+          child: ordersAsync.when(
+            loading: () => const LoadingView(),
+            error: (err, st) => ErrorView(
+                title: tr('Could not load orders'),
+                error: err,
+                onRetry: () => ref.invalidate(buyerOrdersProvider(uid))),
+            data: (orders) {
+              if (orders.isEmpty) {
+                return EmptyView(
+                  icon: Icons.receipt_long_outlined,
+                  title: tr('No orders yet'),
+                  subtitle: tr('Orders you place will show up here.'),
+                );
+              }
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: orders.length,
-            itemBuilder: (context, index) {
-              final order = orders[index];
-              final first = order.items.isEmpty ? null : order.items.first;
-              final more = order.items.length - 1;
-              final statusColor = _statusColor(order.status);
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Material(
-                  color: AppColors.surface,
-                  clipBehavior: Clip.antiAlias,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: BorderSide(color: AppColors.border),
-                  ),
-                  child: InkWell(
-                    onTap: () =>
-                        context.push(RouteNames.orderTrackingPath(order.id)),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+              return ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: orders.length,
+                itemBuilder: (context, index) {
+                  final order = orders[index];
+                  final first = order.items.isEmpty ? null : order.items.first;
+                  final more = order.items.length - 1;
+                  final statusColor = _statusColor(order.status);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Material(
+                      color: AppColors.surface,
+                      clipBehavior: Clip.antiAlias,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        side: BorderSide(color: AppColors.border),
+                      ),
+                      child: InkWell(
+                        onTap: () => context
+                            .push(RouteNames.orderTrackingPath(order.id)),
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _Thumbnails(items: order.items),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                        first == null
-                                            ? tr('Order #{0}',
-                                                [shortOrderId(order.id)])
-                                            : more > 0
-                                                ? tr('{0} + {1} more',
-                                                    [first.name, more])
-                                                : first.name,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
+                              Row(
+                                children: [
+                                  _Thumbnails(items: order.items),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                            first == null
+                                                ? tr('Order #{0}',
+                                                    [shortOrderId(order.id)])
+                                                : more > 0
+                                                    ? tr('{0} + {1} more',
+                                                        [first.name, more])
+                                                    : first.name,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                                fontSize: AppText.body,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.text)),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                            '${formatRs(order.totalAmount)} · ${_formatDate(order.createdAt)}',
+                                            style: TextStyle(
+                                                fontSize: AppText.small,
+                                                color: AppColors.muted)),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          statusColor.withValues(alpha: 0.12),
+                                      borderRadius:
+                                          BorderRadius.circular(AppRadius.xl),
+                                    ),
+                                    child: Text(
+                                        S.of(context).status(order.status,
+                                            pickup: order.isPickup),
                                         style: TextStyle(
-                                            fontSize: 14.5,
+                                            color: statusColor,
                                             fontWeight: FontWeight.w600,
-                                            color: AppColors.text)),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                        '${formatRs(order.totalAmount)} · ${_formatDate(order.createdAt)}',
-                                        style: TextStyle(
-                                            fontSize: 12.5,
-                                            color: AppColors.muted)),
-                                  ],
-                                ),
+                                            fontSize: AppText.small)),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                      tr('Order #{0}',
+                                          [shortOrderId(order.id)]),
+                                      style: TextStyle(
+                                          color: AppColors.muted,
+                                          fontSize: AppText.small)),
+                                  const Spacer(),
+                                  Icon(Icons.circle,
+                                      size: 6,
+                                      color:
+                                          _paymentColor(order.paymentStatus)),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                      _capitalised(trCode(order.paymentStatus)
+                                          .replaceAll('_', ' ')),
+                                      style: TextStyle(
+                                          color: _paymentColor(
+                                              order.paymentStatus),
+                                          fontSize: AppText.small,
+                                          fontWeight: FontWeight.w600)),
+                                ],
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: statusColor.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                    S.of(context).status(order.status,
-                                        pickup: order.isPickup),
-                                    style: TextStyle(
-                                        color: statusColor,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 12)),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(tr('Order #{0}', [shortOrderId(order.id)]),
-                                  style: TextStyle(
-                                      color: AppColors.muted, fontSize: 12)),
-                              const Spacer(),
-                              Icon(Icons.circle,
-                                  size: 6,
-                                  color: _paymentColor(order.paymentStatus)),
-                              const SizedBox(width: 4),
-                              Text(
-                                  _capitalised(trCode(order.paymentStatus)
-                                      .replaceAll('_', ' ')),
-                                  style: TextStyle(
-                                      color: _paymentColor(order.paymentStatus),
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600)),
-                            ],
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               );
             },
-          );
-        },
-      ),
+          )),
     );
   }
 }
@@ -219,7 +233,7 @@ class _Thumbnails extends StatelessWidget {
         height: 52,
         decoration: BoxDecoration(
           color: AppColors.card,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Icon(Icons.receipt_long_outlined, color: AppColors.muted),
       );
@@ -234,7 +248,7 @@ class _Thumbnails extends StatelessWidget {
               left: i * 14.0,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: AppColors.surface, width: 2),
                 ),
                 child: ProductImage(
@@ -242,7 +256,7 @@ class _Thumbnails extends StatelessWidget {
                   name: shown[i].name,
                   width: 48,
                   height: 48,
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
               ),
             ),

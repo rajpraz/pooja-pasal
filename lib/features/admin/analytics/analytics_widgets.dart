@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/features/admin/analytics/admin_analytics.dart';
@@ -43,7 +44,14 @@ class SalesChart extends StatelessWidget {
       return SizedBox(
         height: 160,
         child: Center(
-          child: Text(tr('No sales in this period yet.'),
+          // Revenue only counts paid orders, so orders can exist with no
+          // revenue yet (cash on delivery not collected): say which.
+          child: Text(
+              data.orders.value > 0
+                  ? tr(
+                      'No paid orders yet. Cash on delivery counts once collected.')
+                  : tr('No sales in this period yet.'),
+              textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.muted)),
         ),
       );
@@ -85,7 +93,8 @@ class SalesChart extends StatelessWidget {
                 getTitlesWidget: (value, meta) => SideTitleWidget(
                   meta: meta,
                   child: Text(formatCompact(value),
-                      style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                      style: TextStyle(
+                          fontSize: AppText.micro, color: AppColors.muted)),
                 ),
               ),
             ),
@@ -107,7 +116,8 @@ class SalesChart extends StatelessWidget {
                     meta: meta,
                     fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
                     child: Text(_bucketLabel(points[i].start),
-                        style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                        style: TextStyle(
+                            fontSize: AppText.micro, color: AppColors.muted)),
                   );
                 },
               ),
@@ -116,7 +126,7 @@ class SalesChart extends StatelessWidget {
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(
               getTooltipColor: (_) => AppColors.text,
-              tooltipBorderRadius: BorderRadius.circular(10),
+              tooltipBorderRadius: BorderRadius.circular(AppRadius.sm),
               fitInsideHorizontally: true,
               fitInsideVertically: true,
               getTooltipItems: (spots) => [
@@ -125,14 +135,14 @@ class SalesChart extends StatelessWidget {
                     '${_bucketLabel(points[s.x.toInt()].start, long: true)}\n',
                     TextStyle(
                         color: AppColors.background.withValues(alpha: 0.75),
-                        fontSize: 11),
+                        fontSize: AppText.caption),
                     children: [
                       TextSpan(
                         text: formatRs(points[s.x.toInt()].revenue),
                         style: TextStyle(
                             color: AppColors.background,
                             fontWeight: FontWeight.w700,
-                            fontSize: 13),
+                            fontSize: AppText.bodySmall),
                       ),
                       TextSpan(
                         text: '  •  ${tr('{0} orders', [
@@ -140,7 +150,7 @@ class SalesChart extends StatelessWidget {
                             ])}',
                         style: TextStyle(
                             color: AppColors.background.withValues(alpha: 0.75),
-                            fontSize: 11),
+                            fontSize: AppText.caption),
                       ),
                     ],
                   ),

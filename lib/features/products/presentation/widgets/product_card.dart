@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
@@ -19,7 +23,15 @@ import 'package:pooja_pasal/features/wishlist/presentation/providers/wishlist_pr
 class ProductGridDelegate extends SliverGridDelegate {
   static const double spacing = 12;
 
-  const ProductGridDelegate();
+  /// The phone's text size (MediaQuery's text scale), so the tiles grow
+  /// with larger fonts. Use [ProductGridDelegate.of].
+  final double textScale;
+
+  const ProductGridDelegate({this.textScale = 1});
+
+  /// A delegate sized for [context]'s text scale.
+  factory ProductGridDelegate.of(BuildContext context) =>
+      ProductGridDelegate(textScale: MediaQuery.textScalerOf(context).scale(1));
 
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) {
@@ -30,12 +42,13 @@ class ProductGridDelegate extends SliverGridDelegate {
       crossAxisCount: columns,
       mainAxisSpacing: spacing,
       crossAxisSpacing: spacing,
-      mainAxisExtent: ProductCard.heightFor(tileWidth),
+      mainAxisExtent: ProductCard.heightFor(tileWidth, textScale: textScale),
     ).getLayout(constraints);
   }
 
   @override
-  bool shouldRelayout(covariant SliverGridDelegate oldDelegate) => false;
+  bool shouldRelayout(covariant ProductGridDelegate oldDelegate) =>
+      oldDelegate.textScale != textScale;
 }
 
 /// Shared product grid tile — used by Home's featured section, the full
@@ -47,14 +60,23 @@ class ProductCard extends ConsumerWidget {
 
   const ProductCard({super.key, required this.product});
 
-  /// Height of the text block under the image.
-  static double get _infoHeight => L10n.nepali ? 126 : 112;
+  /// The largest text size inside a card: above it the grid would turn
+  /// into one card per screen, so the card stops growing there (the rest
+  /// of the app keeps scaling).
+  static const maxTextScale = 1.5;
 
-  /// Total card height for a tile [width] wide: a near-square image plus
-  /// the text block. The image is the flexible part, so larger system
-  /// fonts shrink it rather than overflowing the card.
-  static double heightFor(double width) =>
-      (width - 16) * 0.92 + _infoHeight + 16;
+  /// Height of the text block under the image at [textScale]: the text
+  /// (about 80 of the base height) grows with the font, the button doesn't.
+  static double infoHeight({double textScale = 1}) {
+    final base = L10n.nepali ? 126.0 : 112.0;
+    final scale = textScale.clamp(1.0, maxTextScale);
+    return base + 80 * (scale - 1);
+  }
+
+  /// Total card height for a tile [width] wide at [textScale]: a near-square
+  /// image plus the text block.
+  static double heightFor(double width, {double textScale = 1}) =>
+      (width - 16) * 0.92 + infoHeight(textScale: textScale) + 16;
 
   Future<void> _addToCart(BuildContext context, WidgetRef ref) async {
     final uid = ref.read(authRepositoryProvider).currentUser?.uid;
@@ -62,8 +84,18 @@ class ProductCard extends ConsumerWidget {
     try {
       await ref.read(cartControllerProvider.notifier).addToCart(uid, product);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('{0} added to cart', [product.name]))));
+      unawaited(HapticFeedback.lightImpact());
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(tr('{0} added to cart', [product.name])),
+          // Leaves after a few seconds even with its button (Flutter keeps
+          // snackbars with an action up until dismissed by default).
+          persist: false,
+          action: SnackBarAction(
+              label: tr('View cart'),
+              onPressed: () => context.push(RouteNames.cart)),
+        ));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -74,182 +106,195 @@ class ProductCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = AppColors.of(context);
     final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
     final saved = uid == null
         ? false
         : ref.watch(wishlistProvider(uid).select((state) =>
             state.value?.any((e) => e.productId == product.id) ?? false));
     final soldOut = product.isOutOfStock;
+    final textScale =
+        MediaQuery.textScalerOf(context).scale(1).clamp(1.0, maxTextScale);
 
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push(RouteNames.productDetailPath(product.id)),
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    ProductImage(
-                        url: product.image,
-                        category: product.category,
-                        name: product.name),
-                    if (soldOut)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: ColoredBox(
-                          color: Colors.black.withValues(alpha: 0.45),
-                          child: Center(
-                            child: Text(tr('Sold out'),
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.5)),
-                          ),
-                        ),
-                      ),
-                    if (product.festivalTag.isNotEmpty)
-                      Positioned(
-                        left: 6,
-                        top: 6,
-                        child: _Badge(
-                            label: product.festivalTag, color: AppColors.brand),
-                      ),
-                    if (product.isLowStock)
-                      Positioned(
-                        left: 6,
-                        bottom: 6,
-                        child: _Badge(
-                            label: tr('Only {0} left', [product.stock]),
-                            color: AppColors.accentStrong),
-                      ),
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      child: IconButton(
-                        onPressed: () {
-                          if (uid == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                content:
-                                    Text(tr('Please sign in to save items.'))));
-                            return;
-                          }
-                          ref
-                              .read(wishlistControllerProvider.notifier)
-                              .toggle(uid, product.id);
-                        },
-                        tooltip: saved
-                            ? tr('Remove from wishlist')
-                            : tr('Add to wishlist'),
-                        // 44px tap area (the minimum for a thumb) around a
-                        // smaller visible circle.
-                        style: IconButton.styleFrom(
-                          minimumSize: const Size(44, 44),
-                          fixedSize: const Size(44, 44),
-                          padding: EdgeInsets.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        icon: Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.surface.withValues(alpha: 0.92),
-                          ),
-                          child: Icon(
-                              saved ? Icons.favorite : Icons.favorite_border,
-                              size: 18,
-                              color: AppColors.accentStrong),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(
-                height: _infoHeight,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    // Text inside the card grows with the phone's setting up to
+    // [maxTextScale], matching the height the grid gives the tile.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: maxTextScale,
+      child: Material(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(RouteNames.productDetailPath(product.id)),
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: colors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Text(product.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.text)),
-                      const SizedBox(height: 2),
-                      Text(
-                          product.sellerName.isEmpty
-                              ? product.category
-                              : tr('by {0}', [product.sellerName]),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              TextStyle(fontSize: 11, color: AppColors.muted)),
-                      const SizedBox(height: 3),
-                      if (product.ratingCount > 0)
-                        Row(
-                          children: [
-                            Icon(Icons.star_rounded,
-                                size: 14, color: AppColors.accent),
-                            const SizedBox(width: 2),
-                            Text(
-                                '${product.ratingAverage.toStringAsFixed(1)} · ${product.ratingCount}',
-                                style: TextStyle(
-                                    fontSize: 11, color: AppColors.muted)),
-                          ],
-                        )
-                      else
-                        const SizedBox(height: 14),
-                      const Spacer(),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(tr('Rs.{0}', [amount(product.price)]),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.primary)),
-                          ),
-                          IconButton.filled(
-                            onPressed:
-                                soldOut ? null : () => _addToCart(context, ref),
-                            tooltip:
-                                soldOut ? tr('Sold out') : tr('Add to cart'),
-                            style: IconButton.styleFrom(
-                              backgroundColor: AppColors.accentStrong,
-                              foregroundColor: AppColors.onAccent,
-                              disabledBackgroundColor: AppColors.border,
-                              minimumSize: const Size(44, 44),
-                              fixedSize: const Size(44, 44),
-                              padding: EdgeInsets.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ProductImage(
+                          url: product.image,
+                          category: product.category,
+                          name: product.name),
+                      if (soldOut)
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          child: ColoredBox(
+                            color: Colors.black.withValues(alpha: 0.45),
+                            child: Center(
+                              child: Text(tr('Sold out'),
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.5)),
                             ),
-                            icon: const Icon(Icons.add_shopping_cart_rounded,
-                                size: 18),
                           ),
-                        ],
+                        ),
+                      if (product.festivalTag.isNotEmpty)
+                        Positioned(
+                          left: 6,
+                          top: 6,
+                          child: _Badge(
+                              label: product.festivalTag,
+                              color: AppColors.brand),
+                        ),
+                      if (product.isLowStock)
+                        Positioned(
+                          left: 6,
+                          bottom: 6,
+                          child: _Badge(
+                              label: tr('Only {0} left', [product.stock]),
+                              color: colors.accentStrong),
+                        ),
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: IconButton(
+                          onPressed: () {
+                            if (uid == null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                      content: Text(tr(
+                                          'Please sign in to save items.'))));
+                              return;
+                            }
+                            ref
+                                .read(wishlistControllerProvider.notifier)
+                                .toggle(uid, product.id);
+                          },
+                          tooltip: saved
+                              ? tr('Remove from wishlist')
+                              : tr('Add to wishlist'),
+                          // 44px tap area (the minimum for a thumb) around a
+                          // smaller visible circle.
+                          style: IconButton.styleFrom(
+                            minimumSize: const Size(44, 44),
+                            fixedSize: const Size(44, 44),
+                            padding: EdgeInsets.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          icon: Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: colors.surface.withValues(alpha: 0.92),
+                            ),
+                            child: Icon(
+                                saved ? Icons.favorite : Icons.favorite_border,
+                                size: 18,
+                                color: colors.accentStrong),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+                SizedBox(
+                  height: infoHeight(textScale: textScale),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(product.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: AppText.bodySmall,
+                                fontWeight: FontWeight.w600,
+                                color: colors.text)),
+                        const SizedBox(height: 2),
+                        Text(
+                            product.sellerName.isEmpty
+                                ? product.category
+                                : tr('by {0}', [product.sellerName]),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: AppText.caption,
+                                color: colors.muted)),
+                        const SizedBox(height: 3),
+                        if (product.ratingCount > 0)
+                          Row(
+                            children: [
+                              Icon(Icons.star_rounded,
+                                  size: 14, color: colors.accent),
+                              const SizedBox(width: 2),
+                              Text(
+                                  '${product.ratingAverage.toStringAsFixed(1)} · ${product.ratingCount}',
+                                  style: TextStyle(
+                                      fontSize: AppText.caption,
+                                      color: colors.muted)),
+                            ],
+                          )
+                        else
+                          const SizedBox(height: 14),
+                        const Spacer(),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(tr('Rs.{0}', [amount(product.price)]),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      fontSize: AppText.body,
+                                      fontWeight: FontWeight.w700,
+                                      color: colors.primary)),
+                            ),
+                            IconButton.filled(
+                              onPressed: soldOut
+                                  ? null
+                                  : () => _addToCart(context, ref),
+                              tooltip:
+                                  soldOut ? tr('Sold out') : tr('Add to cart'),
+                              style: IconButton.styleFrom(
+                                backgroundColor: colors.accentStrong,
+                                foregroundColor: colors.onAccent,
+                                disabledBackgroundColor: colors.border,
+                                minimumSize: const Size(44, 44),
+                                fixedSize: const Size(44, 44),
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              icon: const Icon(Icons.add_shopping_cart_rounded,
+                                  size: 18),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -267,11 +312,13 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration:
-          BoxDecoration(color: color, borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(
+          color: color, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Text(label,
           style: const TextStyle(
-              color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
+              color: Colors.white,
+              fontSize: AppText.micro,
+              fontWeight: FontWeight.w600)),
     );
   }
 }

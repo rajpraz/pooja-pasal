@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -91,7 +92,8 @@ class CalendarPage extends ConsumerWidget {
   }
 }
 
-/// Home page nudge for the next festival within a month.
+/// Home's hero: the next festival within two months, counted down, with
+/// one tap to shop for it. The app's reason to open it in a festival season.
 class FestivalBanner extends ConsumerWidget {
   const FestivalBanner({super.key});
 
@@ -100,24 +102,98 @@ class FestivalBanner extends ConsumerWidget {
     final events = ref.watch(calendarProvider).value ?? const [];
     final today = DateTime.now();
     final next = events
-        .where((e) => e.isFestival && e.daysFrom(today) <= 30)
+        .where((e) => e.isFestival && e.daysFrom(today) <= 60)
         .firstOrNull;
     if (next == null) return const SizedBox.shrink();
+    final days = next.daysFrom(today);
+    const cream = Color(0xFFFFF3DC);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 22),
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: ListTile(
-          key: const ValueKey('festival-banner'),
+      padding: const EdgeInsets.only(bottom: AppSpace.xxl),
+      child: Material(
+        key: const ValueKey('festival-banner'),
+        color: AppColors.brand,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
           onTap: () => context.push(RouteNames.calendar),
-          leading: Icon(Icons.event, color: AppColors.accent),
-          title: Text(
-              '${next.shownName} · ${daysAwayLabel(next.daysFrom(today))}',
-              style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text(S.of(context).day(next.date)),
-          trailing: TextButton(
-              onPressed: () => _shopFor(context, next),
-              child: Text(tr('Shop'))),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.lg),
+            child: Row(
+              children: [
+                // The countdown.
+                Container(
+                  width: 68,
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                          days <= 0
+                              ? tr('Today')
+                              : S.of(context).digits('$days'),
+                          maxLines: 1,
+                          style: TextStyle(
+                              fontSize: days <= 0
+                                  ? AppText.subtitle
+                                  : AppText.display,
+                              height: 1.1,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white)),
+                      if (days > 0)
+                        Text(days == 1 ? tr('day') : tr('days'),
+                            style: const TextStyle(
+                                fontSize: AppText.caption, color: cream)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpace.lg),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(tr('Coming up').toUpperCase(),
+                          style: const TextStyle(
+                              fontSize: AppText.caption,
+                              letterSpacing: 1.2,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFFE0A030))),
+                      const SizedBox(height: AppSpace.xxs),
+                      Text(next.shownName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: AppText.title,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white)),
+                      Text(S.of(context).day(next.date),
+                          style: const TextStyle(
+                              fontSize: AppText.small, color: cream)),
+                      const SizedBox(height: AppSpace.sm),
+                      SizedBox(
+                        height: 36,
+                        child: FilledButton(
+                          onPressed: () => _shopFor(context, next),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: AppColors.brand,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpace.lg),
+                            textStyle: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: AppText.bodySmall),
+                          ),
+                          child: Text(tr('Shop now')),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

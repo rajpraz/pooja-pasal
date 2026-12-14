@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/support_info.dart';
@@ -66,8 +67,8 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
       children: [
         if (info.faqs.isNotEmpty) ...[
           Text(tr('Frequently Asked Questions'),
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              style: const TextStyle(
+                  fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           if (info.faqs.length > 4) ...[
             TextField(
@@ -95,13 +96,14 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
                     color: AppColors.surface,
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       side: BorderSide(color: AppColors.border),
                     ),
                     child: ExpansionTile(
                       title: Text(faq.question,
                           style: const TextStyle(
-                              fontWeight: FontWeight.w600, fontSize: 14)),
+                              fontWeight: FontWeight.w600,
+                              fontSize: AppText.body)),
                       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                       expandedCrossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -116,19 +118,20 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
         ],
         if (hasContact) ...[
           Text(tr('Contact Us'),
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              style: const TextStyle(
+                  fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
           if (info.hours.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(info.hours,
-                style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                style:
+                    TextStyle(color: AppColors.muted, fontSize: AppText.small)),
           ],
           const SizedBox(height: 12),
           Material(
             color: AppColors.surface,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               side: BorderSide(color: AppColors.border),
             ),
             child: Column(

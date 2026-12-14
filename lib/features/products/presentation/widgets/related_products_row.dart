@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
@@ -34,12 +35,13 @@ class RelatedProductsRow extends ConsumerWidget {
           children: [
             Text(tr('You may also like'),
                 style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppText.subtitle,
                     fontWeight: FontWeight.bold,
                     color: AppColors.text)),
             const SizedBox(height: 10),
             SizedBox(
-              height: ProductCard.heightFor(150),
+              height: ProductCard.heightFor(150,
+                  textScale: MediaQuery.textScalerOf(context).scale(1)),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: related.length,

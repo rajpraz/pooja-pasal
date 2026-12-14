@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/open_link.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/business/presentation/business_providers.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
+import 'package:pooja_pasal/features/orders/domain/order_labels.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/puja_date_info.dart';
 import 'package:pooja_pasal/features/payments/presentation/providers/payment_providers.dart';
@@ -72,24 +78,6 @@ bool _matches(PoojaOrder order, String? filter, DateTime today) =>
 class SellerOrdersPage extends ConsumerWidget {
   const SellerOrdersPage({super.key});
 
-  Color _statusColor(String status) {
-    switch (status) {
-      case 'confirmed':
-      case 'processing':
-        return AppColors.khaltiPurple;
-      case 'shipped':
-        return AppColors.fonepayBlue;
-      case 'delivered':
-        return AppColors.success;
-      case 'cancelled':
-      case 'returned':
-      case 'refunded':
-        return AppColors.error;
-      default:
-        return AppColors.accent;
-    }
-  }
-
   String? _nextStatus(String status) {
     switch (status) {
       case 'pending':
@@ -129,8 +117,11 @@ class SellerOrdersPage extends ConsumerWidget {
           .read(orderControllerProvider.notifier)
           .updateStatus(orderId: order.id, status: next);
       if (!context.mounted) return;
+      unawaited(HapticFeedback.selectionClick());
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Order marked as {0}', [next]))),
+        SnackBar(
+            content: Text(tr('Order marked as {0}',
+                [orderStatusLabel(next, pickup: order.isPickup)]))),
       );
     } catch (e) {
       if (!context.mounted) return;
@@ -251,204 +242,290 @@ class SellerOrdersPage extends ConsumerWidget {
                             selected ? AppColors.accentStrong : AppColors.muted,
                         fontWeight:
                             selected ? FontWeight.w600 : FontWeight.normal,
-                        fontSize: 12),
+                        fontSize: AppText.small),
                   );
                 },
               ),
             ),
             Expanded(
-              child: orders.isEmpty
-                  ? EmptyView(
-                      icon: Icons.filter_list_off,
-                      title: tr('No {0} orders',
-                          [_filterLabel(activeFilter).toLowerCase()]),
-                      subtitle: tr('Try a different filter.'),
-                    )
-                  : ListView.builder(
-                      // The host page's bottom bar floats over this list.
-                      padding: EdgeInsets.fromLTRB(16, 16, 16,
-                          16 + MediaQuery.paddingOf(context).bottom),
-                      itemCount: orders.length,
-                      itemBuilder: (context, index) {
-                        final order = orders[index];
-                        final myItems = order.items
-                            .where((item) => item.sellerId == uid)
-                            .toList();
-                        // An unpaid Khalti/eSewa order is confirmed by its
-                        // payment verification, not by the seller.
-                        final awaitingPayment =
-                            (order.paymentMethod == 'khalti' ||
-                                    order.paymentMethod == 'esewa') &&
-                                order.paymentStatus != 'paid';
-                        final next =
-                            awaitingPayment && order.status == 'pending'
-                                ? null
-                                : _nextStatus(order.status);
-                        final canCancel = _canCancel(order.status);
-                        final needsCodConfirmation =
-                            order.paymentMethod == 'cod' &&
-                                order.status == 'delivered' &&
-                                order.paymentStatus != 'paid';
+              child: Refreshable(
+                  onRefresh: () async {
+                    ref.invalidate(sellerOrdersProvider(uid));
+                  },
+                  child: orders.isEmpty
+                      ? EmptyView(
+                          icon: Icons.filter_list_off,
+                          title: tr('No {0} orders',
+                              [_filterLabel(activeFilter).toLowerCase()]),
+                          subtitle: tr('Try a different filter.'),
+                        )
+                      : ListView.builder(
+                          // The host page's bottom bar floats over this list.
+                          padding: EdgeInsets.fromLTRB(16, 16, 16,
+                              16 + MediaQuery.paddingOf(context).bottom),
+                          itemCount: orders.length,
+                          itemBuilder: (context, index) {
+                            final order = orders[index];
+                            final myItems = order.items
+                                .where((item) => item.sellerId == uid)
+                                .toList();
+                            // An unpaid Khalti/eSewa order is confirmed by its
+                            // payment verification, not by the seller.
+                            final awaitingPayment =
+                                (order.paymentMethod == 'khalti' ||
+                                        order.paymentMethod == 'esewa') &&
+                                    order.paymentStatus != 'paid';
+                            final next =
+                                awaitingPayment && order.status == 'pending'
+                                    ? null
+                                    : _nextStatus(order.status);
+                            final canCancel = _canCancel(order.status);
+                            final needsCodConfirmation =
+                                order.paymentMethod == 'cod' &&
+                                    order.status == 'delivered' &&
+                                    order.paymentStatus != 'paid';
 
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          child: Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                          tr('Order #{0}',
-                                              [shortOrderId(order.id)]),
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.bold)),
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: _statusColor(order.status)
-                                            .withValues(alpha: 0.15),
-                                        borderRadius: BorderRadius.circular(20),
+                            final part = order.shops.firstOrNull;
+                            final collectCash = part != null &&
+                                order.paymentMethod == 'cod' &&
+                                !part.cashCollected &&
+                                order.isOpen;
+                            Widget info(IconData icon, String text,
+                                    {Color? color, FontWeight? weight}) =>
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.only(top: AppSpace.xs),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Icon(icon,
+                                          size: 16,
+                                          color: color ?? AppColors.muted),
+                                      const SizedBox(width: AppSpace.sm),
+                                      Expanded(
+                                        child: Text(text,
+                                            style: TextStyle(
+                                                fontSize: AppText.bodySmall,
+                                                fontWeight: weight,
+                                                color:
+                                                    color ?? AppColors.text)),
                                       ),
-                                      child: Text(
-                                          trCode(order.status).toUpperCase(),
-                                          style: TextStyle(
-                                              color: _statusColor(order.status),
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 11)),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                for (final item in myItems)
-                                  Padding(
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 2),
-                                    child: Text(tr('{0} × {1} — Rs.{2}', [
-                                      item.name,
-                                      item.qty,
-                                      amount(item.price * item.qty)
-                                    ])),
+                                    ],
                                   ),
-                                const SizedBox(height: 6),
-                                if (order.isPickup)
+                                );
+
+                            return Container(
+                              margin:
+                                  const EdgeInsets.only(bottom: AppSpace.md),
+                              decoration: AppCard.decoration(),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
                                   Padding(
-                                    padding: const EdgeInsets.only(bottom: 2),
-                                    child: Row(children: [
-                                      Icon(Icons.storefront_outlined,
-                                          size: 14, color: AppColors.accent),
-                                      const SizedBox(width: 4),
-                                      Text(tr('Buyer collects from your shop'),
-                                          style: TextStyle(
+                                    padding: const EdgeInsets.fromLTRB(
+                                        AppSpace.lg,
+                                        AppSpace.lg,
+                                        AppSpace.lg,
+                                        AppSpace.md),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        // Which order, and where it is.
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                  tr('Order #{0}',
+                                                      [shortOrderId(order.id)]),
+                                                  style: TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: AppColors.text)),
+                                            ),
+                                            StatusChip(
+                                                label: orderStatusLabel(
+                                                    order.status,
+                                                    pickup: order.isPickup),
+                                                color: orderStatusTone(
+                                                    order.status)),
+                                          ],
+                                        ),
+                                        const SizedBox(height: AppSpace.sm),
+                                        // What to pack.
+                                        for (final item in myItems)
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: AppSpace.xxs),
+                                            child: Text(
+                                                tr('{0} × {1} — Rs.{2}', [
+                                                  item.name,
+                                                  item.qty,
+                                                  amount(item.price * item.qty)
+                                                ]),
+                                                style: TextStyle(
+                                                    fontSize: AppText.body,
+                                                    color: AppColors.text)),
+                                          ),
+                                        const SizedBox(height: AppSpace.xs),
+                                        // Where it goes and how it's paid.
+                                        if (order.isPickup)
+                                          info(Icons.storefront_outlined,
+                                              tr('Buyer collects from your shop'),
                                               color: AppColors.accentStrong,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600)),
-                                    ]),
-                                  )
-                                else
-                                  Text(
-                                      tr('Ship to: {0}',
-                                          [order.shippingAddress]),
-                                      style: TextStyle(
-                                          color: AppColors.muted,
-                                          fontSize: 12)),
-                                if (order.shops.firstOrNull?.earning
-                                    case final earning?)
-                                  Text(
-                                      tr('You earn Rs.{0} after commission',
-                                          [amount(earning)]),
-                                      style: TextStyle(
-                                          color: AppColors.muted,
-                                          fontSize: 12)),
-                                PujaDateInfo(order: order, today: today),
-                                Text(
-                                    tr('Payment: {0} • {1}', [
-                                      trCode(order.paymentMethod).toUpperCase(),
-                                      trCode(order.paymentStatus).toUpperCase()
-                                    ]),
-                                    style: TextStyle(
-                                        color: AppColors.muted, fontSize: 12)),
-                                if (order.shops.firstOrNull
-                                    case final part?) ...[
-                                  if (order.paymentMethod == 'cod' &&
-                                      !part.cashCollected &&
-                                      order.isOpen)
-                                    Text(
-                                        tr('Collect Rs.{0} in cash',
-                                            [amount(part.payable)]),
-                                        style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600)),
-                                  if (part.billReady)
-                                    TextButton.icon(
-                                      onPressed: () => openPrintable(
-                                          context,
-                                          ref,
-                                          () => ref
-                                              .read(businessDataSourceProvider)
-                                              .orderBillUrl(order.id)),
-                                      icon: const Icon(Icons.receipt_outlined,
-                                          size: 18),
-                                      label: Text(tr('Bill')),
+                                              weight: FontWeight.w600)
+                                        else
+                                          info(
+                                              Icons.location_on_outlined,
+                                              tr('Ship to: {0}',
+                                                  [order.shippingAddress])),
+                                        info(
+                                            Icons.payments_outlined,
+                                            '${paymentMethodLabel(order.paymentMethod)} · '
+                                            '${paymentStatusLabel(order.paymentMethod, order.paymentStatus)}'),
+                                        PujaDateInfo(
+                                            order: order, today: today),
+                                      ],
                                     ),
-                                ],
-                                if (next != null) ...[
-                                  const SizedBox(height: 10),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: OutlinedButton(
-                                      onPressed: isBusy
-                                          ? null
-                                          : () => _advanceStatus(
-                                              context, ref, order),
-                                      child: Text(tr('Mark as {0}', [
-                                        _statusLabel(next,
-                                            pickup: order.isPickup)
-                                      ])),
+                                  ),
+                                  // What the seller gets: the number they care
+                                  // about most, given its own band.
+                                  if (part?.earning != null || collectCash)
+                                    Container(
+                                      key: const ValueKey('seller-earning'),
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: AppSpace.lg,
+                                          vertical: AppSpace.md),
+                                      color: AppColors.success
+                                          .withValues(alpha: 0.07),
+                                      child: Row(
+                                        children: [
+                                          if (part?.earning case final earning?)
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(tr('You earn'),
+                                                      style: TextStyle(
+                                                          fontSize:
+                                                              AppText.small,
+                                                          color:
+                                                              AppColors.muted)),
+                                                  Text(
+                                                      tr('Rs.{0}',
+                                                          [amount(earning)]),
+                                                      style: TextStyle(
+                                                          fontSize:
+                                                              AppText.number,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                          color: AppColors
+                                                              .success)),
+                                                  Text(tr('after commission'),
+                                                      style: TextStyle(
+                                                          fontSize:
+                                                              AppText.caption,
+                                                          color:
+                                                              AppColors.muted)),
+                                                ],
+                                              ),
+                                            ),
+                                          if (collectCash)
+                                            Flexible(
+                                              child: Text(
+                                                  tr('Collect Rs.{0} in cash',
+                                                      [amount(part.payable)]),
+                                                  textAlign: TextAlign.end,
+                                                  style: TextStyle(
+                                                      fontSize:
+                                                          AppText.bodySmall,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: AppColors.text)),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  // One main action; the rest are quiet.
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                        AppSpace.lg,
+                                        AppSpace.md,
+                                        AppSpace.lg,
+                                        AppSpace.sm),
+                                    child: Column(
+                                      children: [
+                                        if (next != null)
+                                          SizedBox(
+                                            width: double.infinity,
+                                            child: ElevatedButton(
+                                              onPressed: isBusy
+                                                  ? null
+                                                  : () => _advanceStatus(
+                                                      context, ref, order),
+                                              child: Text(tr('Mark as {0}', [
+                                                _statusLabel(next,
+                                                    pickup: order.isPickup)
+                                              ])),
+                                            ),
+                                          )
+                                        else if (needsCodConfirmation)
+                                          SizedBox(
+                                            width: double.infinity,
+                                            child: ElevatedButton(
+                                              onPressed: isBusy
+                                                  ? null
+                                                  : () => _confirmCodPayment(
+                                                      context, ref, order),
+                                              child: Text(tr(
+                                                  'Confirm Cash Payment Collected')),
+                                            ),
+                                          ),
+                                        if (canCancel ||
+                                            (part?.billReady ?? false))
+                                          Row(
+                                            children: [
+                                              if (part?.billReady ?? false)
+                                                TextButton.icon(
+                                                  onPressed: () => openPrintable(
+                                                      context,
+                                                      ref,
+                                                      () => ref
+                                                          .read(
+                                                              businessDataSourceProvider)
+                                                          .orderBillUrl(
+                                                              order.id)),
+                                                  icon: const Icon(
+                                                      Icons.receipt_outlined,
+                                                      size: 18),
+                                                  label: Text(tr('Bill')),
+                                                ),
+                                              const Spacer(),
+                                              if (canCancel)
+                                                TextButton(
+                                                  onPressed: isBusy
+                                                      ? null
+                                                      : () => _confirmCancel(
+                                                          context, ref, order),
+                                                  style: TextButton.styleFrom(
+                                                      foregroundColor:
+                                                          AppColors.error),
+                                                  child:
+                                                      Text(tr('Cancel Order')),
+                                                ),
+                                            ],
+                                          ),
+                                      ],
                                     ),
                                   ),
                                 ],
-                                if (needsCodConfirmation) ...[
-                                  const SizedBox(height: 10),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: OutlinedButton(
-                                      onPressed: isBusy
-                                          ? null
-                                          : () => _confirmCodPayment(
-                                              context, ref, order),
-                                      child: Text(
-                                          tr('Confirm Cash Payment Collected')),
-                                    ),
-                                  ),
-                                ],
-                                if (canCancel) ...[
-                                  const SizedBox(height: 8),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: TextButton(
-                                      onPressed: isBusy
-                                          ? null
-                                          : () => _confirmCancel(
-                                              context, ref, order),
-                                      style: TextButton.styleFrom(
-                                          foregroundColor: AppColors.error),
-                                      child: Text(tr('Cancel Order')),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                              ),
+                            );
+                          },
+                        )),
             ),
           ],
         );

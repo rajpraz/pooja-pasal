@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
@@ -131,7 +132,8 @@ class AdminOrderDetailPage extends ConsumerWidget {
                 children: [
                   Text(tr('Order #{0}', [shortOrderId(order.id)]),
                       style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold)),
+                          fontSize: AppText.title,
+                          fontWeight: FontWeight.bold)),
                   StatusPill(
                       label: trCode(order.status).toUpperCase(),
                       color: orderStatusColor(order.status)),
@@ -154,7 +156,8 @@ class AdminOrderDetailPage extends ConsumerWidget {
                             if (order.customerPhone.isNotEmpty)
                               Text(order.customerPhone,
                                   style: TextStyle(
-                                      color: AppColors.muted, fontSize: 13)),
+                                      color: AppColors.muted,
+                                      fontSize: AppText.bodySmall)),
                           ],
                         ),
                       ),
@@ -190,8 +193,8 @@ class AdminOrderDetailPage extends ConsumerWidget {
                           tr('Placed: {0}', [
                             order.createdAt?.toString().substring(0, 16) ?? '—'
                           ]),
-                          style:
-                              TextStyle(color: AppColors.muted, fontSize: 12)),
+                          style: TextStyle(
+                              color: AppColors.muted, fontSize: AppText.small)),
                       const SizedBox(height: 8),
                       Text(tr('Shipping to: {0}', [order.shippingAddress]),
                           style: TextStyle(color: AppColors.muted)),
@@ -243,13 +246,15 @@ class AdminOrderDetailPage extends ConsumerWidget {
                               if (entry.note.isNotEmpty)
                                 Text(entry.note,
                                     style: TextStyle(
-                                        color: AppColors.muted, fontSize: 12)),
+                                        color: AppColors.muted,
+                                        fontSize: AppText.small)),
                             ],
                           ),
                         ),
                         Text(entry.timestamp?.toString().substring(0, 16) ?? '',
                             style: TextStyle(
-                                color: AppColors.muted, fontSize: 11)),
+                                color: AppColors.muted,
+                                fontSize: AppText.caption)),
                       ],
                     ),
                   ),
@@ -265,7 +270,8 @@ class AdminOrderDetailPage extends ConsumerWidget {
                           order.status,
                           trCode(order.paymentMethod).toUpperCase()
                         ]),
-                    style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                    style: TextStyle(
+                        color: AppColors.muted, fontSize: AppText.small)),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: isBusy

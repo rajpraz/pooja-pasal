@@ -96,6 +96,9 @@ void main() {
     final router = GoRouter(routes: [
       GoRoute(path: '/', builder: (_, __) => const CheckoutPage(price: 1000)),
       GoRoute(path: '/home', builder: (_, __) => const Text('Home')),
+      GoRoute(
+          path: '/orders/:id',
+          builder: (_, s) => Text('TRACK ${s.pathParameters['id']}')),
     ]);
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -162,6 +165,41 @@ void main() {
     expect(find.text('Order placed successfully'), findsOneWidget);
     expect(find.textContaining('Pay Rs.1,080 on delivery'), findsOneWidget,
         reason: "the server's total, not the preview");
+  });
+
+  testWidgets('after ordering, only "Continue shopping" leaves the dialog',
+      (tester) async {
+    await pumpCheckout(tester);
+    await tester.tap(find.text('Cash on Delivery'));
+    await tester.pump();
+    await tester.tap(find.textContaining('Place Order'));
+    await tester.pumpAndSettle();
+
+    // Tapping outside or going back must not drop the buyer onto a checkout
+    // for an order that's already placed.
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Order placed successfully'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Order placed successfully'), findsOneWidget);
+
+    // The checkout behind it has nothing left to order again.
+    await tester.tap(find.text('Continue shopping'));
+    await tester.pumpAndSettle();
+    expect(orders.placed, hasLength(1));
+  });
+
+  testWidgets('after ordering, "Track order" opens the new order',
+      (tester) async {
+    await pumpCheckout(tester);
+    await tester.tap(find.text('Cash on Delivery'));
+    await tester.pump();
+    await tester.tap(find.textContaining('Place Order'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('success-track')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('TRACK '), findsOneWidget);
   });
 
   testWidgets('sends the puja date and a note to the shop with the order',
@@ -300,6 +338,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('डेलिभरीमा नगद'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fits a 320pt-wide phone, payment section included',
+      (tester) async {
+    await pumpCheckout(tester, size: const Size(320, 568));
+    await tester.scrollUntilVisible(find.text('Cash on Delivery'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Cash on Delivery'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Items in your order'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 

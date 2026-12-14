@@ -406,6 +406,30 @@ void main() {
           ? 'Set API_E2E_BASE_URL to run against a live API'
           : false);
 
+  test('fingerprint login: a device token signs in, and revoking stops it',
+      () async {
+    final buyer = await _Actor.signIn('buyer@poojapasal.test');
+    final token = await buyer.auth.issueDeviceLogin();
+    expect(token, contains('|'));
+
+    // A fresh phone with only the device token.
+    final phone = AuthRemoteDataSource(
+        ApiClient(baseUrl: _baseUrl, tokenStore: _MemoryTokenStore()));
+    await phone.signInWithDeviceToken(token);
+    expect(phone.currentUser?.uid, buyer.uid);
+
+    await buyer.auth.revokeDeviceLogin(token);
+    final again = AuthRemoteDataSource(
+        ApiClient(baseUrl: _baseUrl, tokenStore: _MemoryTokenStore()));
+    await expectLater(
+        again.signInWithDeviceToken(token),
+        throwsA(isA<AuthException>()
+            .having((e) => e.code, 'code', 'device-login-revoked')));
+  },
+      skip: _baseUrl.isEmpty
+          ? 'Set API_E2E_BASE_URL to run against a live API'
+          : false);
+
   test('eSewa checkout gets signed form fields from the API', () async {
     final buyer = await _Actor.signIn('buyer@poojapasal.test');
     final product =

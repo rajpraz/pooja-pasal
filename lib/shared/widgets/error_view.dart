@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/shared/widgets/state_badge.dart';
 
 /// Load-failure state: what failed, why (in words a shopper understands,
 /// never a raw exception), and a "Try again" button when [onRetry] is given.
@@ -34,6 +36,7 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final message = friendlyErrorMessage(error);
     final retry = onRetry == null
         ? null
@@ -52,7 +55,7 @@ class ErrorView extends StatelessWidget {
             const SizedBox(height: 4),
             Text(message,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.muted)),
+                style: TextStyle(color: colors.muted)),
             if (retry != null) ...[const SizedBox(height: 8), retry],
           ],
         ),
@@ -64,19 +67,20 @@ class ErrorView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-              _isOffline ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
-              size: 56,
-              color: AppColors.muted),
+          StateBadge(
+              icon: _isOffline
+                  ? Icons.wifi_off_rounded
+                  : Icons.error_outline_rounded,
+              color: colors.muted),
           const SizedBox(height: 16),
           Text(title,
               textAlign: TextAlign.center,
-              style:
-                  const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+              style: const TextStyle(
+                  fontSize: AppText.title, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Text(message,
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.muted)),
+              style: TextStyle(color: colors.muted)),
           if (retry != null) ...[const SizedBox(height: 20), retry],
         ],
       ),

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
+import 'package:pooja_pasal/features/orders/domain/order_labels.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/puja_date_info.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/reorder_action.dart';
@@ -110,19 +113,23 @@ class TrackOrderPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(tr('Order Tracking'))),
-      body: orderAsync.when(
-        loading: () => const LoadingView(),
-        error: (err, st) => ErrorView(
-            title: tr('Could not load order'),
-            error: err,
-            onRetry: () => ref.invalidate(orderProvider(orderId))),
-        data: (order) {
-          if (order == null) {
-            return Center(child: Text(tr('Order not found')));
-          }
-          return _OrderTrackBody(order: order);
-        },
-      ),
+      body: Refreshable(
+          onRefresh: () async {
+            ref.invalidate(orderProvider(orderId));
+          },
+          child: orderAsync.when(
+            loading: () => const LoadingView(),
+            error: (err, st) => ErrorView(
+                title: tr('Could not load order'),
+                error: err,
+                onRetry: () => ref.invalidate(orderProvider(orderId))),
+            data: (order) {
+              if (order == null) {
+                return Center(child: Text(tr('Order not found')));
+              }
+              return _OrderTrackBody(order: order);
+            },
+          )),
     );
   }
 }
@@ -238,116 +245,186 @@ class _OrderTrackBody extends ConsumerWidget {
     // buyer `delivered → returned` only).
     final canReturn = order.status == 'delivered';
 
-    return Padding(
-      padding: const EdgeInsets.all(20.0),
-      child: ListView(
-        children: [
-          Text(tr('Order ID: #{0}', [shortOrderId(order.id)]),
-              style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.text)),
-          const SizedBox(height: 4),
-          Text(placedOn,
-              style: TextStyle(color: AppColors.muted, fontSize: 13)),
-          const SizedBox(height: 8),
-          Text(
-              tr('Rs.{0} • {1} item(s)',
-                  [amount(order.amountDue), order.items.length]),
-              style: const TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
-          // How the total adds up, so a coupon or delivery fee is never a surprise.
-          Text(
-              [
-                tr('Items Rs.{0}', [amount(order.subtotal)]),
-                if (order.bundleDiscount > 0)
-                  tr('Kit discount −Rs.{0}', [amount(order.bundleDiscount)]),
-                if (order.discount > 0)
-                  tr('{0} −Rs.{1}', [
-                    order.couponCode == null
-                        ? tr('Discount')
-                        : tr('Coupon {0}', [order.couponCode]),
-                    amount(order.discount)
-                  ]),
-                order.isPickup
-                    ? tr('Store pickup (free)')
-                    : tr('Delivery Rs.{0}', [amount(order.deliveryFee)]),
-              ].join(' • '),
-              style: TextStyle(color: AppColors.muted, fontSize: 13)),
-          const SizedBox(height: 4),
-          Text(
-              tr('Payment: {0} • {1}', [
-                trCode(order.paymentMethod).toUpperCase(),
-                trCode(order.paymentStatus).toUpperCase()
-              ]),
-              style: TextStyle(color: AppColors.muted, fontSize: 13)),
-          const SizedBox(height: 8),
-          Text(tr('Shipping to: {0}', [order.shippingAddress]),
-              style: TextStyle(color: AppColors.muted, fontSize: 13)),
-          PujaDateInfo(order: order),
-          const SizedBox(height: 26),
-          for (int i = 0; i < steps.length; i++)
-            _buildStep(steps[i], i == steps.length - 1),
-          const SizedBox(height: 12),
-          if (isStuckOnlinePayment(order)) ...[
-            RetryPaymentButton(order: order),
-            const SizedBox(height: 10),
-          ],
-          Row(
+    Widget detail(String label, String value, {bool strong = false}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (canCancel)
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => _confirmCancel(context, ref),
-                    style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.error),
-                    child: Text(tr('Cancel Order')),
-                  ),
-                ),
-              if (canCancel) const SizedBox(width: 10),
-              if (canReturn)
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => _requestReturn(context, ref),
-                    child: Text(tr('Request Return')),
-                  ),
-                ),
-              if (canReturn) const SizedBox(width: 10),
+              SizedBox(
+                width: 96,
+                child: Text(label,
+                    style: TextStyle(
+                        fontSize: AppText.bodySmall, color: AppColors.muted)),
+              ),
               Expanded(
-                child: OutlinedButton(
-                  onPressed: () => reorder(context, ref, order),
-                  child: Text(tr('Reorder')),
-                ),
+                child: Text(value,
+                    style: TextStyle(
+                        fontSize: AppText.bodySmall,
+                        fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
+                        color: AppColors.text)),
               ),
             ],
           ),
-          if (order.shops.isNotEmpty) ShopPartsCard(order: order),
-          const SizedBox(height: 20),
-          Text(tr('Items'),
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          for (final item in order.items)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        );
+    final tone = orderStatusTone(order.status);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+          AppSpace.page, AppSpace.lg, AppSpace.page, AppSpace.xxxl),
+      children: [
+        // ---- Where it is, in words.
+        Container(
+          key: const ValueKey('order-status-card'),
+          padding: const EdgeInsets.all(AppSpace.lg),
+          decoration: AppCard.decoration(
+              color: tone.withValues(alpha: 0.08),
+              borderColor: tone.withValues(alpha: 0.25)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Expanded(child: Text('${item.name} × ${item.qty}')),
-                  Text(tr('Rs.{0}', [amount(item.price * item.qty)])),
-                  if (_delivered(item)) ...[
-                    const SizedBox(width: 8),
-                    TextButton(
-                      onPressed: () => showReviewDialog(context, ref,
-                          orderId: order.id, item: item),
-                      child: Text(tr('Review')),
-                    ),
-                  ],
+                  Expanded(
+                    child: Text(tr('Order #{0}', [shortOrderId(order.id)]),
+                        style: TextStyle(
+                            fontSize: AppText.small,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.muted)),
+                  ),
+                  StatusChip(
+                      label: orderStatusLabel(order.status,
+                          pickup: order.isPickup),
+                      color: tone),
                 ],
               ),
-            ),
+              const SizedBox(height: AppSpace.sm),
+              Text(orderStatusMessage(order.status, pickup: order.isPickup),
+                  style: TextStyle(
+                      fontSize: AppText.title,
+                      height: 1.3,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.text)),
+              if (placedOn.isNotEmpty) ...[
+                const SizedBox(height: AppSpace.xs),
+                Text(placedOn,
+                    style: TextStyle(
+                        color: AppColors.muted, fontSize: AppText.small)),
+              ],
+            ],
+          ),
+        ),
+        PujaDateInfo(order: order),
+        const SizedBox(height: AppSpace.lg),
+
+        // ---- The steps.
+        Container(
+          padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg, AppSpace.xl, AppSpace.lg, AppSpace.xs),
+          decoration: AppCard.decoration(),
+          child: Column(
+            children: [
+              for (int i = 0; i < steps.length; i++)
+                _buildStep(steps[i], i == steps.length - 1),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.lg),
+
+        // ---- Money and address.
+        Container(
+          padding: const EdgeInsets.all(AppSpace.lg),
+          decoration: AppCard.decoration(),
+          child: Column(
+            children: [
+              detail(tr('Total'), tr('Rs.{0}', [amount(order.amountDue)]),
+                  strong: true),
+              // How the total adds up, so a fee is never a surprise.
+              detail(
+                  tr('Made of'),
+                  [
+                    tr('Items Rs.{0}', [amount(order.subtotal)]),
+                    if (order.bundleDiscount > 0)
+                      tr('Kit discount −Rs.{0}',
+                          [amount(order.bundleDiscount)]),
+                    if (order.discount > 0)
+                      tr('{0} −Rs.{1}', [
+                        order.couponCode == null
+                            ? tr('Discount')
+                            : tr('Coupon {0}', [order.couponCode]),
+                        amount(order.discount)
+                      ]),
+                    order.isPickup
+                        ? tr('Store pickup (free)')
+                        : tr('Delivery Rs.{0}', [amount(order.deliveryFee)]),
+                  ].join(' · ')),
+              detail(
+                  tr('Payment'),
+                  '${paymentMethodLabel(order.paymentMethod)} · '
+                  '${paymentStatusLabel(order.paymentMethod, order.paymentStatus)}'),
+              detail(order.isPickup ? tr('Pickup') : tr('Deliver to'),
+                  order.isPickup ? tr('From the shop') : order.shippingAddress),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (isStuckOnlinePayment(order)) ...[
+          RetryPaymentButton(order: order),
+          const SizedBox(height: 10),
         ],
-      ),
+        Row(
+          children: [
+            if (canCancel)
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _confirmCancel(context, ref),
+                  style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.error),
+                  child: Text(tr('Cancel Order')),
+                ),
+              ),
+            if (canCancel) const SizedBox(width: 10),
+            if (canReturn)
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _requestReturn(context, ref),
+                  child: Text(tr('Request Return')),
+                ),
+              ),
+            if (canReturn) const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () => reorder(context, ref, order),
+                child: Text(tr('Reorder')),
+              ),
+            ),
+          ],
+        ),
+        if (order.shops.isNotEmpty) ShopPartsCard(order: order),
+        const SizedBox(height: 20),
+        Text(tr('Items'),
+            style: const TextStyle(
+                fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        for (final item in order.items)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(child: Text('${item.name} × ${item.qty}')),
+                Text(tr('Rs.{0}', [amount(item.price * item.qty)])),
+                if (_delivered(item)) ...[
+                  const SizedBox(width: 8),
+                  TextButton(
+                    onPressed: () => showReviewDialog(context, ref,
+                        orderId: order.id, item: item),
+                    child: Text(tr('Review')),
+                  ),
+                ],
+              ],
+            ),
+          ),
+      ],
     );
   }
 
@@ -394,7 +471,7 @@ class _OrderTrackBody extends ConsumerWidget {
                 Text(
                   step.title,
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w600,
                     color: step.done ? AppColors.text : AppColors.muted,
                   ),
@@ -403,7 +480,8 @@ class _OrderTrackBody extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(_formatTime(step.timestamp),
-                        style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                        style: TextStyle(
+                            fontSize: AppText.caption, color: AppColors.muted)),
                   ),
               ],
             ),

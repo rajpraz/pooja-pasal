@@ -44,6 +44,9 @@ class _Auth extends FakeAuthRepository {
   int signOuts = 0;
   final signIns = <String>[];
   bool wrongPassword = false;
+
+  /// Makes sign-in fail with this API error code instead.
+  String? signInError;
   void Function()? afterSignIn;
 
   @override
@@ -52,12 +55,48 @@ class _Auth extends FakeAuthRepository {
       required String password,
       bool rememberMe = true}) async {
     if (wrongPassword) {
-      throw const AuthException('wrong-password', 'Wrong password');
+      throw const AuthException(
+          'invalid-credentials', 'Incorrect email or password.');
+    }
+    if (signInError != null) {
+      throw AuthException(signInError!, 'Could not connect.');
     }
     signIns.add('$email/$password');
     // The router leaves the login page as soon as someone is signed in.
     afterSignIn?.call();
   }
+
+  /// Device tokens the server handed out, and the ones it has revoked.
+  final issued = <String>[];
+  final revoked = <String>{};
+  bool issueFails = false;
+
+  @override
+  Future<String> issueDeviceLogin() async {
+    if (issueFails) {
+      throw const AuthException('unavailable', 'Could not connect.');
+    }
+    final token = 'tok${issued.length + 1}';
+    issued.add(token);
+    return token;
+  }
+
+  @override
+  Future<void> signInWithDeviceToken(String deviceToken) async {
+    if (revoked.contains(deviceToken)) {
+      throw const AuthException('device-login-revoked',
+          'This phone is no longer set up for fingerprint login.');
+    }
+    if (signInError != null) {
+      throw AuthException(signInError!, 'Could not connect.');
+    }
+    signIns.add('device:$deviceToken');
+    afterSignIn?.call();
+  }
+
+  @override
+  Future<void> revokeDeviceLogin(String deviceToken) async =>
+      revoked.add(deviceToken);
 
   @override
   Future<AppUser?> getUserDoc(String uid) async => const AppUser(
@@ -79,9 +118,9 @@ class _AlreadyChecked extends StartupCheckedController {
 
 const _session = AuthSession(uid: 'u1', email: 'a@b.c');
 
-/// What turning biometric on leaves behind.
+/// What turning biometric on leaves behind: a device token, no password.
 Future<void> _turnedOn() async {
-  await SavedLogin.save('a@b.c', 'secret1');
+  await SavedLogin.save('a@b.c', 'tok-saved');
   await BiometricSettings.setEnabled(true);
 }
 
@@ -120,54 +159,58 @@ void main() {
   }
 
   group('settings', () {
-    Future<void> flip(WidgetTester tester,
-        {String password = 'pw12345'}) async {
+    Future<void> flip(WidgetTester tester) async {
       await tester.tap(find.byKey(const ValueKey('biometric-switch')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-          find.byKey(const ValueKey('save-login-password')), password);
-      await tester.tap(find.byKey(const ValueKey('save-login-confirm')));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('turning it on needs the password and the phone to accept',
+    testWidgets('turning it on needs the phone to accept, then keeps a token',
         (tester) async {
       final bio = FakeBiometrics(passes: false);
-      await pump(tester, const Scaffold(body: BiometricSwitch()), bio: bio);
+      final auth = _Auth(_session);
+      await pump(tester, const Scaffold(body: BiometricSwitch()),
+          bio: bio, auth: auth);
       await tester.pumpAndSettle();
 
       await flip(tester);
       expect(await BiometricSettings.isEnabled(), isFalse,
           reason: 'a failed check must not turn it on');
-      expect(await SavedLogin.read(), isNull,
-          reason: 'and must not keep the password');
+      expect(await SavedLogin.read(), isNull);
+      expect(auth.issued, isEmpty, reason: 'no token before the check');
 
       bio.passes = true;
       await flip(tester);
       expect(await BiometricSettings.isEnabled(), isTrue);
-      expect((await SavedLogin.read())?.password, 'pw12345');
+      final saved = await SavedLogin.read();
+      expect(saved?.deviceToken, 'tok1');
+      expect(saved?.legacyPassword, isNull);
+      expect(find.byKey(const ValueKey('save-login-password')), findsNothing,
+          reason: 'no password is asked for, or kept');
     });
 
-    testWidgets('a wrong password is refused, not saved', (tester) async {
-      final auth = _Auth(_session)..wrongPassword = true;
+    testWidgets('if the server can\'t issue a token, it stays off',
+        (tester) async {
+      final auth = _Auth(_session)..issueFails = true;
       await pump(tester, const Scaffold(body: BiometricSwitch()),
           bio: FakeBiometrics(), auth: auth);
       await tester.pumpAndSettle();
-      await flip(tester, password: 'oops');
+      await flip(tester);
       expect(await BiometricSettings.isEnabled(), isFalse);
       expect(await SavedLogin.read(), isNull);
-      expect(find.text('Wrong password'), findsOneWidget);
+      expect(find.text('Could not turn on biometric unlock'), findsOneWidget);
     });
 
-    testWidgets('turning it off forgets the saved password', (tester) async {
+    testWidgets('turning it off forgets the token and revokes it',
+        (tester) async {
       await _turnedOn();
+      final auth = _Auth(_session);
       await pump(tester, const Scaffold(body: BiometricSwitch()),
-          bio: FakeBiometrics());
+          bio: FakeBiometrics(), auth: auth);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('biometric-switch')));
-      await tester.pumpAndSettle();
+      await flip(tester);
       expect(await BiometricSettings.isEnabled(), isFalse);
       expect(await SavedLogin.read(), isNull);
+      expect(auth.revoked, {'tok-saved'});
     });
 
     test('"on" without a saved login is not on, and is reset', () async {
@@ -297,7 +340,8 @@ void main() {
       expect(await BiometricSettings.isEnabled(), isTrue);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('biometric_unlock'), isNull);
-      expect((await SavedLogin.read())?.password, 'secret1');
+      expect((await SavedLogin.read())?.legacyPassword, 'secret1',
+          reason: 'kept until the next fingerprint login swaps it');
     });
 
     test('a fresh install drops the password a previous install left',
@@ -376,8 +420,7 @@ void main() {
     testWidgets('hides the app in the app switcher, shows it on return',
         (tester) async {
       await openGate(tester);
-      tester.binding
-          .handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await tester.pump();
       expect(find.byKey(const ValueKey('privacy-cover')), findsOneWidget);
 
@@ -389,8 +432,7 @@ void main() {
 
     testWidgets('no cover when the setting is off', (tester) async {
       await openGate(tester, enabled: false);
-      tester.binding
-          .handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await tester.pump();
       expect(find.byKey(const ValueKey('privacy-cover')), findsNothing);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -452,14 +494,14 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('biometric-login')));
       await tester.pumpAndSettle();
       expect(bio.prompts, 1);
-      expect(auth.signIns, ['a@b.c/secret1']);
+      expect(auth.signIns, ['device:tok-saved'],
+          reason: 'signs in with the device token, not a password');
       expect(find.text('HOME PAGE'), findsOneWidget);
     });
 
     testWidgets('a failed check just leaves the button to try again',
         (tester) async {
       await _turnedOn();
-      await SavedLogin.save('a@b.c', 'secret1');
       final auth = _Auth(_session);
       final bio = FakeBiometrics(passes: false);
       await pump(tester, const LoginPage(),
@@ -489,7 +531,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));
       expect(auth.signIns, ['a@b.c/pw12345']);
-      expect((await SavedLogin.read())?.password, 'pw12345');
+      final saved = await SavedLogin.read();
+      expect(saved?.deviceToken, 'tok1');
+      expect(saved?.legacyPassword, isNull, reason: 'the password is not kept');
       expect(await BiometricSettings.isEnabled(), isTrue);
     });
 
@@ -518,8 +562,80 @@ void main() {
       await tester.pumpAndSettle();
       expect(bio.prompts, 1, reason: 'asked once, not again');
       expect(await BiometricSettings.isEnabled(), isTrue);
-      expect((await SavedLogin.read())?.password, 'pw12345');
+      expect((await SavedLogin.read())?.deviceToken, 'tok1');
     });
+
+    testWidgets('a revoked token (password changed) is forgotten',
+        (tester) async {
+      await _turnedOn();
+      final auth = _Auth(_session)..revoked.add('tok-saved');
+      await pump(tester, const LoginPage(),
+          size: const Size(900, 1600), bio: FakeBiometrics(), auth: auth);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('biometric-login')));
+      await tester.pumpAndSettle();
+      expect(await SavedLogin.read(), isNull);
+      expect(find.textContaining('no longer set up'), findsOneWidget);
+    });
+
+    testWidgets('a password saved by an older build is swapped for a token',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({'biometric_unlock': true});
+      FlutterSecureStorage.setMockInitialValues({
+        'biometric_login_email': 'a@b.c',
+        'biometric_login_password': 'secret1',
+      });
+      final auth = _Auth(_session);
+      await pump(tester, const LoginPage(),
+          size: const Size(900, 1600), bio: FakeBiometrics(), auth: auth);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('biometric-login')));
+      await tester.pumpAndSettle();
+      expect(auth.signIns, ['a@b.c/secret1']);
+      final saved = await SavedLogin.read();
+      expect(saved?.deviceToken, 'tok1');
+      expect(
+          await const FlutterSecureStorage()
+              .read(key: 'biometric_login_password'),
+          isNull,
+          reason: 'the password leaves the phone');
+    });
+
+    testWidgets('an older build\'s password that changed is forgotten',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({'biometric_unlock': true});
+      FlutterSecureStorage.setMockInitialValues({
+        'biometric_login_email': 'a@b.c',
+        'biometric_login_password': 'old',
+      });
+      final auth = _Auth(_session)..wrongPassword = true;
+      await pump(tester, const LoginPage(),
+          size: const Size(900, 1600), bio: FakeBiometrics(), auth: auth);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('biometric-login')));
+      await tester.pumpAndSettle();
+      expect(await SavedLogin.read(), isNull);
+    });
+
+    for (final code in [
+      'unavailable',
+      'deadline-exceeded',
+      'resource-exhausted'
+    ]) {
+      testWidgets('no connection ($code) keeps the saved login',
+          (tester) async {
+        await _turnedOn();
+        final auth = _Auth(_session)..signInError = code;
+        await pump(tester, const LoginPage(),
+            size: const Size(900, 1600), bio: FakeBiometrics(), auth: auth);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('biometric-login')));
+        await tester.pumpAndSettle();
+        expect((await SavedLogin.read())?.deviceToken, 'tok-saved');
+        expect(await BiometricSettings.isEnabled(), isTrue);
+        expect(find.byKey(const ValueKey('biometric-login')), findsOneWidget);
+      });
+    }
 
     testWidgets('a phone with no screen lock has no button', (tester) async {
       await pump(tester, const LoginPage(),
@@ -530,7 +646,6 @@ void main() {
 
     testWidgets('"use a different account" forgets it', (tester) async {
       await _turnedOn();
-      await SavedLogin.save('a@b.c', 'secret1');
       await pump(tester, const LoginPage(),
           size: const Size(900, 1600), bio: FakeBiometrics(passes: false));
       await tester.pumpAndSettle();
@@ -561,7 +676,7 @@ void main() {
           reason: 'only turned on by choice');
     });
 
-    testWidgets('a password login keeps a saved login up to date',
+    testWidgets('a password login gets a fresh token (the old may be revoked)',
         (tester) async {
       await _turnedOn();
       final auth = _Auth(_session);
@@ -572,7 +687,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField).at(1), 'newpw99');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
-      expect((await SavedLogin.read())?.password, 'newpw99');
+      expect((await SavedLogin.read())?.deviceToken, 'tok1');
     });
   });
 

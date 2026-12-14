@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
 
 /// Gives its [Skeleton] children one shared gentle pulse. With the phone's
@@ -55,7 +56,7 @@ class Skeleton extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-            color: AppColors.border,
+            color: AppColors.of(context).border,
             borderRadius: BorderRadius.circular(radius)),
       );
 }
@@ -69,18 +70,19 @@ class SkeletonGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return SkeletonPulse(
       child: GridView.builder(
         key: const ValueKey('skeleton-grid'),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: count,
-        gridDelegate: const ProductGridDelegate(),
+        gridDelegate: ProductGridDelegate.of(context),
         itemBuilder: (context, _) => Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: colors.border),
           ),
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,

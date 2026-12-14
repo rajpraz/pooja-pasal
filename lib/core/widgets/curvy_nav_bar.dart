@@ -5,6 +5,19 @@ import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 
+/// Marks a subtree whose [StatefulShellRoute] already hosts the shared bottom
+/// navigation bar, so individual tab pages omit their own bar while still
+/// working standalone in tests.
+class BottomNavShellScope extends InheritedWidget {
+  const BottomNavShellScope({super.key, required super.child});
+
+  static bool hasShell(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<BottomNavShellScope>() != null;
+
+  @override
+  bool updateShouldNotify(BottomNavShellScope oldWidget) => false;
+}
+
 /// One tab of a [CurvyNavBar].
 class CurvyNavItem {
   final IconData icon;
@@ -77,22 +90,32 @@ class CurvyNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final from = (_lastIndex[group] ?? currentIndex).toDouble();
     _lastIndex[group] = currentIndex;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final colors = AppColors.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     return SizedBox(
       height: clearance(context),
       child: Stack(
         children: [
-          // The strip under the bar (round the home indicator and beside
-          // its round ends) is frosted glass too: content scrolling past
-          // shows through blurred, never sharp.
+          // Single frosted-glass pass across both the ribbon and the strip
+          // below it so scrolling only composites one BackdropFilter layer.
+          Positioned.fill(
+            child: ClipPath(
+              clipper: const _GlassRegionClipper(margin: _margin),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+          // Soft tint only under the ribbon (home-indicator strip), without a
+          // second blur pass.
           Positioned.fill(
             child: ClipPath(
               clipper: const _BelowClipper(margin: _margin),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
-                child: ColoredBox(
-                  color: AppColors.background.withValues(alpha: 0.2),
-                ),
+              child: ColoredBox(
+                color: colors.background.withValues(alpha: 0.2),
               ),
             ),
           ),
@@ -112,27 +135,18 @@ class CurvyNavBar extends StatelessWidget {
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  // Frosted glass: blur whatever scrolls behind the bar.
-                  Positioned.fill(
-                    child: ClipPath(
-                      clipper: _RibbonClipper(g),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
-                        child: const SizedBox.expand(),
-                      ),
-                    ),
-                  ),
                   Positioned.fill(
                     child: CustomPaint(
-                      painter:
-                          _RibbonPainter(geometry: g, dark: AppColors.isDark),
+                      painter: _RibbonPainter(geometry: g, dark: dark),
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
                           TweenAnimationBuilder<double>(
                             tween: Tween(
                                 begin: from, end: currentIndex.toDouble()),
-                            duration: const Duration(milliseconds: 450),
+                            duration: reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 450),
                             curve: Curves.easeOutCubic,
                             builder: (context, t, _) {
                               final cx = pillCentre(slot * (t + 0.5));
@@ -151,21 +165,23 @@ class CurvyNavBar extends StatelessWidget {
                                       gradient: LinearGradient(
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
-                                        colors: AppColors.isDark
-                                            ? const [
-                                                Color(0xFF7A7A80),
-                                                Color(0xFF5E5E63)
+                                        colors: dark
+                                            ? [
+                                                colors.accent,
+                                                colors.accentDark,
                                               ]
-                                            : const [
-                                                Color(0xFF9A9AA0),
-                                                Color(0xFF85858B),
+                                            : [
+                                                colors.primary,
+                                                colors.primaryDark,
                                               ],
                                       ),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: Colors.black
-                                              .withValues(alpha: 0.12),
-                                          blurRadius: 6,
+                                          color: (dark
+                                                  ? colors.accentDark
+                                                  : colors.primaryDark)
+                                              .withValues(alpha: 0.28),
+                                          blurRadius: 8,
                                           offset: const Offset(0, 2),
                                         ),
                                       ],
@@ -184,6 +200,7 @@ class CurvyNavBar extends StatelessWidget {
                               child: _Tab(
                                 item: items[i],
                                 selected: i == currentIndex,
+                                reduceMotion: reduceMotion,
                                 // On the end tabs the pill is pushed inwards; move the
                                 // chosen icon with it so it stays centred.
                                 shift: pillCentre(slot * (i + 0.5)) -
@@ -244,6 +261,7 @@ class _Arch {
 class _Tab extends StatelessWidget {
   final CurvyNavItem item;
   final bool selected;
+  final bool reduceMotion;
   final double shift;
   final double angle;
   final VoidCallback onTap;
@@ -251,6 +269,7 @@ class _Tab extends StatelessWidget {
   const _Tab({
     required this.item,
     required this.selected,
+    required this.reduceMotion,
     required this.shift,
     required this.angle,
     required this.onTap,
@@ -258,24 +277,25 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     Widget icon = AnimatedSwitcher(
-      duration: const Duration(milliseconds: 200),
+      duration:
+          reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
       child: Icon(
         selected ? (item.selectedIcon ?? item.icon) : item.icon,
         key: ValueKey(selected),
         size: 25,
         color: selected
-            ? Colors.white
-            : (AppColors.isDark
-                ? const Color(0xFFB8B8BE)
-                : const Color(0xFF55555A)),
+            ? (dark ? colors.onAccent : Colors.white)
+            : colors.text.withValues(alpha: dark ? 0.72 : 0.68),
       ),
     );
     if (item.badge > 0) {
       icon = Badge(
         label: Text(formatCount(item.badge > 99 ? 99 : item.badge)),
-        backgroundColor: AppColors.accentStrong,
-        textColor: AppColors.onAccent,
+        backgroundColor: colors.accentStrong,
+        textColor: colors.onAccent,
         child: icon,
       );
     }
@@ -328,6 +348,23 @@ Path _ribbonPath(_Arch g, Size size) {
   return path..close();
 }
 
+/// Union of the ribbon and the strip below its centre line, so one
+/// `BackdropFilter` blurs both regions together.
+class _GlassRegionClipper extends CustomClipper<Path> {
+  final double margin;
+
+  const _GlassRegionClipper({required this.margin});
+
+  @override
+  Path getClip(Size size) {
+    final (below, bar) = _belowAndBarPaths(size, margin);
+    return Path.combine(PathOperation.union, below, bar);
+  }
+
+  @override
+  bool shouldReclip(_GlassRegionClipper old) => old.margin != margin;
+}
+
 /// Everything under the bar's centre line, across the full width, except
 /// the bar itself: the bar's own glass covers that.
 class _BelowClipper extends CustomClipper<Path> {
@@ -337,24 +374,7 @@ class _BelowClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size size) {
-    final w = size.width - 2 * margin;
-    final g = _Arch(
-        width: w,
-        arch: CurvyNavBar._arch,
-        thickness: CurvyNavBar._thickness,
-        flare: CurvyNavBar._flare);
-    final below = Path()..moveTo(0, size.height);
-    below.lineTo(0, g.middle(0));
-    const steps = 48;
-    for (var i = 0; i <= steps; i++) {
-      final x = w * i / steps;
-      below.lineTo(x + margin, g.middle(x));
-    }
-    below
-      ..lineTo(size.width, g.middle(w))
-      ..lineTo(size.width, size.height)
-      ..close();
-    final bar = _ribbonPath(g, Size(w, size.height)).shift(Offset(margin, 0));
+    final (below, bar) = _belowAndBarPaths(size, margin);
     return Path.combine(PathOperation.difference, below, bar);
   }
 
@@ -362,16 +382,26 @@ class _BelowClipper extends CustomClipper<Path> {
   bool shouldReclip(_BelowClipper old) => old.margin != margin;
 }
 
-class _RibbonClipper extends CustomClipper<Path> {
-  final _Arch geometry;
-
-  const _RibbonClipper(this.geometry);
-
-  @override
-  Path getClip(Size size) => _ribbonPath(geometry, size);
-
-  @override
-  bool shouldReclip(_RibbonClipper old) => old.geometry.width != geometry.width;
+(Path, Path) _belowAndBarPaths(Size size, double margin) {
+  final w = size.width - 2 * margin;
+  final g = _Arch(
+      width: w,
+      arch: CurvyNavBar._arch,
+      thickness: CurvyNavBar._thickness,
+      flare: CurvyNavBar._flare);
+  final below = Path()..moveTo(0, size.height);
+  below.lineTo(0, g.middle(0));
+  const steps = 48;
+  for (var i = 0; i <= steps; i++) {
+    final x = w * i / steps;
+    below.lineTo(x + margin, g.middle(x));
+  }
+  below
+    ..lineTo(size.width, g.middle(w))
+    ..lineTo(size.width, size.height)
+    ..close();
+  final bar = _ribbonPath(g, Size(w, size.height)).shift(Offset(margin, 0));
+  return (below, bar);
 }
 
 /// The ribbon: both edges follow [_Arch], each end is a semicircle. It is
@@ -409,8 +439,8 @@ class _RibbonPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: dark
-              ? const [Color(0x8C34343A), Color(0x8C26262B)]
-              : const [Color(0x8CFFFFFF), Color(0x80EDEDF0)],
+              ? const [Color(0xA62A1F19), Color(0x991E1612)]
+              : const [Color(0xB3FFFBF6), Color(0xA6F5EAE0)],
         ).createShader(bounds),
     );
 

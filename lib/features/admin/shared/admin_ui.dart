@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
+import 'package:pooja_pasal/core/widgets/plain_ui.dart';
 
 /// Space to leave under the last row of a list that has a floating action
 /// button, so the button never covers that row's controls.
@@ -41,7 +43,7 @@ class StatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.13),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -54,7 +56,7 @@ class StatusPill extends StatelessWidget {
               style: TextStyle(
                   color: color,
                   fontWeight: FontWeight.w700,
-                  fontSize: 10.5,
+                  fontSize: AppText.micro,
                   letterSpacing: 0.3)),
         ],
       ),
@@ -120,6 +122,8 @@ class InitialAvatar extends StatelessWidget {
 }
 
 /// A bold section title with an optional trailing action ("See all").
+/// Delegates to the shared [SectionTitle] so section typography and tap
+/// targets stay consistent across buyer, seller, and admin.
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? actionLabel;
@@ -129,35 +133,12 @@ class SectionHeader extends StatelessWidget {
       {super.key, required this.title, this.actionLabel, this.onAction});
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 22, bottom: 10),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(title,
-                style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.text)),
-          ),
-          if (actionLabel != null)
-            InkWell(
-              onTap: onAction,
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                child: Text(actionLabel!,
-                    style: TextStyle(
-                        color: AppColors.accentStrong,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13)),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SectionTitle(
+        title,
+        action: actionLabel,
+        onAction: onAction,
+        padding: const EdgeInsets.only(top: 22, bottom: 10),
+      );
 }
 
 /// The admin's card: surface colour, soft border, ink ripple on tap.
@@ -178,7 +159,7 @@ class AdminCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       side: BorderSide(color: AppColors.border),
     );
     return Padding(
@@ -272,7 +253,7 @@ class AdminFilterChips<T> extends StatelessWidget {
               labelStyle: TextStyle(
                   color: isSelected ? Colors.white : AppColors.text,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                  fontSize: 12.5),
+                  fontSize: AppText.small),
             );
           },
         ),

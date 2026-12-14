@@ -47,6 +47,10 @@ class ProductRepositoryImpl implements ProductRepository {
       _dataSource.updateProduct(productId, updates);
 
   @override
+  Future<void> adjustStock(String productId, int delta) =>
+      _dataSource.adjustStock(productId, delta);
+
+  @override
   Future<void> deleteProduct(String productId) =>
       _dataSource.deleteProduct(productId);
 }

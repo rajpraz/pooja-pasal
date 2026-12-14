@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
@@ -30,7 +31,9 @@ class AdminSellersPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         extendBody: true,
-        bottomNavigationBar: const AdminBottomNav(currentIndex: 3),
+        bottomNavigationBar: BottomNavShellScope.hasShell(context)
+            ? null
+            : const AdminBottomNav(currentIndex: 3),
         appBar: AppBar(
           title: Text(tr('Sellers')),
           bottom: TabBar(tabs: [
@@ -96,7 +99,8 @@ class _AllSellersTab extends ConsumerWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                color: AppColors.muted, fontSize: 12.5)),
+                                color: AppColors.muted,
+                                fontSize: AppText.small)),
                       ],
                     ),
                   ),
@@ -236,12 +240,13 @@ class _PendingApplicationsTab extends ConsumerWidget {
                             Text(app.shopName,
                                 style: TextStyle(
                                     fontWeight: FontWeight.w700,
-                                    fontSize: 16,
+                                    fontSize: AppText.subtitle,
                                     color: AppColors.text)),
                             if (app.createdAt != null)
                               Text(tr('Applied {0}', [timeAgo(app.createdAt)]),
                                   style: TextStyle(
-                                      color: AppColors.muted, fontSize: 12)),
+                                      color: AppColors.muted,
+                                      fontSize: AppText.small)),
                           ],
                         ),
                       ),
@@ -262,12 +267,12 @@ class _PendingApplicationsTab extends ConsumerWidget {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: AppColors.background,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       child: Text('"${app.reason}"',
                           style: TextStyle(
                               color: AppColors.text,
-                              fontSize: 13,
+                              fontSize: AppText.bodySmall,
                               height: 1.4,
                               fontStyle: FontStyle.italic)),
                     ),
@@ -327,7 +332,8 @@ class _InfoLine extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(text,
-                style: TextStyle(color: AppColors.text, fontSize: 13.5)),
+                style: TextStyle(
+                    color: AppColors.text, fontSize: AppText.bodySmall)),
           ),
         ],
       ),

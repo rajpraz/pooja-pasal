@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
@@ -27,8 +28,8 @@ class CheckoutSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              style: const TextStyle(
+                  fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
           child,
         ],
@@ -55,7 +56,7 @@ class _CheckoutCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: borderColor ?? AppColors.border),
       ),
       child: child,
@@ -108,7 +109,11 @@ class DeliveryAddressCard extends StatelessWidget {
                               height: 14,
                               child: CircularProgressIndicator(strokeWidth: 2)),
                           const SizedBox(width: 10),
-                          Text(tr('Detecting your location...')),
+                          // Shrinks on narrow phones next to "Change".
+                          Flexible(
+                            child: Text(tr('Detecting your location...'),
+                                maxLines: 1, overflow: TextOverflow.ellipsis),
+                          ),
                         ],
                       )
                     : Column(
@@ -117,7 +122,7 @@ class DeliveryAddressCard extends StatelessWidget {
                           if (label != null && label!.isNotEmpty)
                             Text(tr(label!),
                                 style: TextStyle(
-                                    fontSize: 11,
+                                    fontSize: AppText.caption,
                                     fontWeight: FontWeight.bold,
                                     color: AppColors.accentStrong)),
                           Text(
@@ -360,7 +365,8 @@ class PujaDateCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(
                 daysAway == 0 ? s.pujaToday : s.pujaTomorrow,
-                style: TextStyle(fontSize: 12, color: AppColors.error),
+                style:
+                    TextStyle(fontSize: AppText.small, color: AppColors.error),
               ),
             ),
           TextField(
@@ -467,7 +473,7 @@ class PaymentMethodTile extends StatelessWidget {
         child: Material(
           color: AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             side: BorderSide(
                 color: selected ? AppColors.accent : AppColors.border,
                 width: 1.4),
@@ -483,7 +489,7 @@ class PaymentMethodTile extends StatelessWidget {
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                         color: color.withAlpha(30),
-                        borderRadius: BorderRadius.circular(8)),
+                        borderRadius: BorderRadius.circular(AppRadius.sm)),
                     child: Icon(icon, color: color, size: 20),
                   ),
                   const SizedBox(width: 12),
@@ -550,8 +556,8 @@ class OrderSummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(s.orderSummary,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              style: const TextStyle(
+                  fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           _row(s.subtotal, money2(totals.subtotal)),
           if (totals.bundleDiscount > 0)
@@ -592,7 +598,7 @@ class CheckoutItemTile extends StatelessWidget {
             name: item.name,
             width: 48,
             height: 48,
-            borderRadius: BorderRadius.circular(8)),
+            borderRadius: BorderRadius.circular(AppRadius.sm)),
         title: Text(item.name),
         subtitle: Text(tr('Qty: {0}', [item.qty])),
         trailing: Text(tr('Rs.{0}', [amount(item.subtotal)])),

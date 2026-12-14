@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Asks the phone to check the user's fingerprint or face. An interface so
@@ -130,26 +131,40 @@ class BiometricEnabledController extends AsyncNotifier<bool> {
   @override
   Future<bool> build() => BiometricSettings.isEnabled();
 
-  /// Turning it on needs the login to remember, and proves the user can pass
-  /// the check first, so they can't lock themselves out. The login is saved
-  /// before the setting is set. Returns whether it is now on.
-  Future<bool> turnOn(String reason,
-      {required String email, required String password}) async {
+  /// Needs someone signed in. Proves the user can pass the phone's check
+  /// first (so they can't lock themselves out), then gets this phone a
+  /// device token from the server and saves it before the setting is set.
+  /// Returns whether it is now on.
+  Future<bool> turnOn(String reason, {required String email}) async {
     final auth = ref.read(biometricAuthenticatorProvider);
     if (!await auth.isAvailable() || !await auth.authenticate(reason)) {
       return state.value ?? false;
     }
-    if (!await SavedLogin.save(email, password)) return false;
+    try {
+      final token = await ref.read(authRepositoryProvider).issueDeviceLogin();
+      if (!await SavedLogin.save(email, token)) return false;
+    } catch (_) {
+      return false;
+    }
     await BiometricSettings.setEnabled(true);
     state = const AsyncData(true);
     return true;
   }
 
-  /// Off also forgets the saved password.
+  /// Off also forgets the device token, and tells the server (if it can) so
+  /// the token can't be used even if it was copied.
   Future<void> turnOff() async {
+    final token = (await SavedLogin.read())?.deviceToken;
     await BiometricSettings.setEnabled(false);
     await SavedLogin.clear();
     state = const AsyncData(false);
+    if (token != null) {
+      try {
+        await ref.read(authRepositoryProvider).revokeDeviceLogin(token);
+      } catch (_) {
+        // Signed out or offline: it stops working when the password changes.
+      }
+    }
   }
 }
 
@@ -186,34 +201,38 @@ class StartupCheckedController extends Notifier<bool> {
 /// How long the app may be away before it asks again.
 const biometricGracePeriod = Duration(minutes: 1);
 
-/// The email and password to sign in with after a fingerprint/face check,
-/// kept in the phone's secure storage (Keychain / Keystore) on this device
-/// only. Only written when the user turned biometric login on.
+/// What fingerprint/face login signs in with: the account's email (to show)
+/// and this phone's device token from the server, kept in the phone's secure
+/// storage (Keychain / Keystore) on this device only. Never the password:
+/// the token can be revoked on its own, and changing the password revokes
+/// it. Builds before device tokens kept the password; [legacyPassword]
+/// carries one until the next fingerprint login swaps it for a token.
 class SavedLogin {
   static const _storage = FlutterSecureStorage(
     iOptions: IOSOptions(
         accessibility: KeychainAccessibility.first_unlock_this_device),
   );
   static const _emailKey = 'biometric_login_email';
-  static const _passwordKey = 'biometric_login_password';
+  static const _tokenKey = 'biometric_login_device_token';
+  static const _legacyPasswordKey = 'biometric_login_password';
 
-  /// Whether it was stored (read back to be sure).
-  static Future<bool> save(String email, String password) async {
+  /// Whether it was stored (read back to be sure). Drops any old password.
+  static Future<bool> save(String email, String deviceToken) async {
     try {
       await BiometricSettings._forgetPreviousInstall();
       await _storage.write(key: _emailKey, value: email);
-      await _storage.write(key: _passwordKey, value: password);
-      final stored = await read();
-      debugPrint('SavedLogin: ${stored == null ? 'NOT stored' : 'stored'}');
-      return stored != null;
+      await _storage.write(key: _tokenKey, value: deviceToken);
+      await _storage.delete(key: _legacyPasswordKey);
+      return (await read())?.deviceToken == deviceToken;
     } catch (e) {
       debugPrint('SavedLogin: could not save: $e');
       return false;
     }
   }
 
-  /// (email, password), or null when nothing is saved.
-  static Future<({String email, String password})?> read() async {
+  /// The saved login, or null when nothing usable is saved.
+  static Future<({String email, String? deviceToken, String? legacyPassword})?>
+      read() async {
     try {
       await BiometricSettings._forgetPreviousInstall();
       return await _readOrThrow();
@@ -222,11 +241,14 @@ class SavedLogin {
     }
   }
 
-  static Future<({String email, String password})?> _readOrThrow() async {
+  static Future<({String email, String? deviceToken, String? legacyPassword})?>
+      _readOrThrow() async {
     final email = await _storage.read(key: _emailKey);
-    final password = await _storage.read(key: _passwordKey);
-    if (email == null || password == null) return null;
-    return (email: email, password: password);
+    final token = await _storage.read(key: _tokenKey);
+    final password =
+        token == null ? await _storage.read(key: _legacyPasswordKey) : null;
+    if (email == null || (token == null && password == null)) return null;
+    return (email: email, deviceToken: token, legacyPassword: password);
   }
 
   static Future<void> clear() async {
@@ -237,11 +259,19 @@ class SavedLogin {
 
   static Future<void> _wipe() async {
     await _storage.delete(key: _emailKey);
-    await _storage.delete(key: _passwordKey);
+    await _storage.delete(key: _tokenKey);
+    await _storage.delete(key: _legacyPasswordKey);
   }
 
-  /// After a password sign-in: keep the details fresh if biometric login is on.
-  static Future<void> refreshIfEnabled(String email, String password) async {
-    if (await BiometricSettings.isEnabled()) await save(email, password);
+  /// After a password sign-in with fingerprint login on: the old token may
+  /// have been revoked (password changed), so get a fresh one.
+  static Future<void> refreshIfEnabled(
+      String email, Future<String> Function() issueDeviceLogin) async {
+    if (!await BiometricSettings.isEnabled()) return;
+    try {
+      await save(email, await issueDeviceLogin());
+    } catch (_) {
+      // Keeps the old one; a failed fingerprint login asks for the password.
+    }
   }
 }

@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/plain_ui.dart';
 import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/search_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
+import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
@@ -18,7 +20,12 @@ class SearchPage extends ConsumerStatefulWidget {
   ConsumerState<SearchPage> createState() => _SearchPageState();
 }
 
+enum _Sort { relevance, priceLow, priceHigh }
+
 class _SearchPageState extends ConsumerState<SearchPage> {
+  _Sort _sort = _Sort.relevance;
+  bool _inStockOnly = false;
+
   final _controller = TextEditingController();
 
   @override
@@ -38,7 +45,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         title: DecoratedBox(
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
           ),
           child: TextField(
@@ -59,6 +66,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               suffixIcon: rawQuery.isEmpty
                   ? null
                   : IconButton(
+                      tooltip: tr('Clear search'),
                       icon: const Icon(Icons.close, size: 18),
                       onPressed: () {
                         _controller.clear();
@@ -105,7 +113,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               Expanded(
                 child: Text(text,
                     style: TextStyle(
-                        fontSize: 15,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.text)),
               ),
@@ -157,9 +165,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 leading: Icon(Icons.grid_view_rounded,
                     size: 20, color: AppColors.muted),
                 title: tr(c.name),
-                subtitle: c.productCount == null
-                    ? null
-                    : tr('{0} items', [c.productCount]),
+                subtitle: switch (c.productCount) {
+                  null => null,
+                  1 => tr('1 item'),
+                  final n => tr('{0} items', [n]),
+                },
                 onTap: () =>
                     context.push(RouteNames.categoryProductsPath(c.name)),
               ),
@@ -177,34 +187,109 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           title: tr('Could not search'),
           error: err,
           onRetry: () => ref.invalidate(searchResultsProvider)),
-      data: (results) {
-        if (results.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+      data: (all) {
+        if (all.isEmpty) {
+          // Nothing matched: offer the categories instead of a dead end.
+          final categories = ref.watch(categoriesProvider).value ?? const [];
+          return ListView(
+            padding: const EdgeInsets.all(AppSpace.xxl),
+            children: [
+              const SizedBox(height: AppSpace.xxl),
+              EmptyView(
+                icon: Icons.search_off_rounded,
+                title: tr('No results for "{0}"', [query]),
+                subtitle: tr('Try a different keyword, or browse a category.'),
+              ),
+              const SizedBox(height: AppSpace.lg),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpace.sm,
+                runSpacing: AppSpace.sm,
                 children: [
-                  Icon(Icons.search_off, size: 56, color: AppColors.muted),
-                  const SizedBox(height: 12),
-                  Text(tr('No results for "{0}"', [query]),
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
-                  Text(tr('Try a different keyword.'),
-                      style: TextStyle(color: AppColors.muted)),
+                  for (final c in categories)
+                    ActionChip(
+                      label: Text(tr(c.name)),
+                      onPressed: () =>
+                          context.push(RouteNames.categoryProductsPath(c.name)),
+                    ),
+                ],
+              ),
+            ],
+          );
+        }
+        final results = [
+          for (final p in all)
+            if (!_inStockOnly || !p.isOutOfStock) p,
+        ];
+        switch (_sort) {
+          case _Sort.priceLow:
+            results.sort((a, b) => a.price.compareTo(b.price));
+          case _Sort.priceHigh:
+            results.sort((a, b) => b.price.compareTo(a.price));
+          case _Sort.relevance:
+            break;
+        }
+        Widget sortChip(_Sort value, String label) => ChoiceChip(
+              key: ValueKey('sort-${value.name}'),
+              label: Text(label),
+              selected: _sort == value,
+              showCheckmark: false,
+              onSelected: (_) => setState(() => _sort = value),
+            );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Sort and filter, one swipeable row.
+            SizedBox(
+              height: 52,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpace.page, AppSpace.sm, AppSpace.page, 0),
+                children: [
+                  sortChip(_Sort.relevance, tr('Best match')),
+                  const SizedBox(width: AppSpace.sm),
+                  sortChip(_Sort.priceLow, tr('Price: low to high')),
+                  const SizedBox(width: AppSpace.sm),
+                  sortChip(_Sort.priceHigh, tr('Price: high to low')),
+                  const SizedBox(width: AppSpace.sm),
+                  FilterChip(
+                    key: const ValueKey('filter-in-stock'),
+                    label: Text(tr('In stock')),
+                    selected: _inStockOnly,
+                    onSelected: (v) => setState(() => _inStockOnly = v),
+                  ),
                 ],
               ),
             ),
-          );
-        }
-        return Padding(
-          padding: const EdgeInsets.all(16),
-          child: GridView.builder(
-            itemCount: results.length,
-            gridDelegate: const ProductGridDelegate(),
-            itemBuilder: (context, index) =>
-                ProductCard(product: results[index]),
-          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpace.page, AppSpace.sm, AppSpace.page, 0),
+              child: Text(
+                  results.length == 1
+                      ? tr('1 result')
+                      : tr('{0} results', [results.length]),
+                  style: TextStyle(
+                      fontSize: AppText.small, color: AppColors.muted)),
+            ),
+            Expanded(
+              child: results.isEmpty
+                  ? EmptyView(
+                      icon: Icons.inventory_2_outlined,
+                      title: tr('Nothing in stock for this search'),
+                      action: TextButton(
+                          onPressed: () => setState(() => _inStockOnly = false),
+                          child: Text(tr('Show all results'))),
+                    )
+                  : GridView.builder(
+                      padding: const EdgeInsets.all(AppSpace.page),
+                      itemCount: results.length,
+                      gridDelegate: ProductGridDelegate.of(context),
+                      itemBuilder: (context, index) =>
+                          ProductCard(product: results[index]),
+                    ),
+            ),
+          ],
         );
       },
     );

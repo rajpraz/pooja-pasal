@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/reviews/presentation/providers/review_providers.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
@@ -57,7 +58,7 @@ class ReviewList extends ConsumerWidget {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(color: AppColors.border),
                     ),
                     child: Column(
@@ -85,21 +86,25 @@ class ReviewList extends ConsumerWidget {
                                 decoration: BoxDecoration(
                                     color: AppColors.success
                                         .withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(6)),
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadius.xs)),
                                 child: Text(tr('Verified Purchase'),
                                     style: TextStyle(
-                                        fontSize: 10,
+                                        fontSize: AppText.micro,
                                         color: AppColors.success)),
                               ),
                             ],
                             const Spacer(),
                             Text(_timeAgo(review.createdAt),
                                 style: TextStyle(
-                                    fontSize: 11, color: AppColors.muted)),
+                                    fontSize: AppText.caption,
+                                    color: AppColors.muted)),
                           ],
                         ),
                         const SizedBox(height: 6),
-                        Text(review.text, style: const TextStyle(fontSize: 13)),
+                        Text(review.text,
+                            style:
+                                const TextStyle(fontSize: AppText.bodySmall)),
                       ],
                     ),
                   ))

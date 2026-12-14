@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -77,7 +78,8 @@ class RepeatOrdersPage extends ConsumerWidget {
                                     tr('About {0} at today\'s prices',
                                         [s.money(order.itemsTotal)]),
                                     style: TextStyle(
-                                        fontSize: 12, color: AppColors.muted)),
+                                        fontSize: AppText.small,
+                                        color: AppColors.muted)),
                               ),
                               TextButton(
                                 onPressed: () => _run(

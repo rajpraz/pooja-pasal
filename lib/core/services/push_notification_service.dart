@@ -45,6 +45,9 @@ class PushNotificationService {
 
   static bool _firebaseReady = false;
 
+  /// Whether Firebase started (crash reporting needs it too).
+  static bool get firebaseReady => _firebaseReady;
+
   static bool get isSupported =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||

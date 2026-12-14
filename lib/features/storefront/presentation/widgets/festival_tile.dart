@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/festival.dart';
 
@@ -23,13 +24,13 @@ class FestivalTile extends StatelessWidget {
       button: true,
       label: tr('{0} collection, {1} items', [festival.name, count]),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: () =>
             context.push(RouteNames.festivalCollectionPath(festival.name)),
         child: Ink(
           width: width,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             gradient: LinearGradient(
               colors: [color, Color.lerp(color, Colors.black, 0.25)!],
               begin: Alignment.topLeft,
@@ -37,7 +38,7 @@ class FestivalTile extends StatelessWidget {
             ),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             child: Stack(
               fit: StackFit.expand,
               children: [

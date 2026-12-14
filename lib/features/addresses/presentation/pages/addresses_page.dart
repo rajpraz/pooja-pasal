@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/city_dropdown.dart';
@@ -48,7 +49,8 @@ class AddressesPage extends ConsumerWidget {
                         ? tr('Add new address')
                         : tr('Edit address'),
                     style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold)),
+                        fontSize: AppText.subtitle,
+                        fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -246,7 +248,7 @@ class AddressesPage extends ConsumerWidget {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(
                       color: address.isDefault
                           ? AppColors.accent
@@ -276,12 +278,12 @@ class AddressesPage extends ConsumerWidget {
                                           horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
                                           color: AppColors.accent,
-                                          borderRadius:
-                                              BorderRadius.circular(6)),
+                                          borderRadius: BorderRadius.circular(
+                                              AppRadius.xs)),
                                       child: Text(tr('DEFAULT'),
                                           style: const TextStyle(
                                               color: Colors.white,
-                                              fontSize: 9,
+                                              fontSize: AppText.micro,
                                               fontWeight: FontWeight.w600)),
                                     ),
                                   ],

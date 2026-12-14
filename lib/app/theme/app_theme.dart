@@ -39,6 +39,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
+      extensions: [p],
       scaffoldBackgroundColor: p.background,
       canvasColor: p.background,
       dividerColor: p.border,
@@ -199,11 +200,20 @@ class AppTheme {
       // more line spacing than English or it looks cramped and can clip.
       textTheme: TextTheme(
         headlineSmall: TextStyle(
-            color: p.text, fontWeight: FontWeight.w700, height: lineHeight),
+            color: p.text,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.3,
+            height: lineHeight),
         titleLarge: TextStyle(
-            color: p.text, fontWeight: FontWeight.w700, height: lineHeight),
+            color: p.text,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
+            height: lineHeight),
         titleMedium: TextStyle(
-            color: p.text, fontWeight: FontWeight.w600, height: lineHeight),
+            color: p.text,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.1,
+            height: lineHeight),
         bodyLarge: TextStyle(color: p.text, height: lineHeight),
         bodyMedium: TextStyle(color: p.text, height: lineHeight),
         bodySmall: TextStyle(color: p.muted, height: lineHeight),

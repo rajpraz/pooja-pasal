@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/shops/domain/shop.dart';
@@ -49,7 +50,7 @@ class ProductDeliveryInfo extends ConsumerWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,7 +62,8 @@ class ProductDeliveryInfo extends ConsumerWidget {
                 Icon(icon, size: 16, color: AppColors.primary),
                 const SizedBox(width: 8),
                 Expanded(
-                    child: Text(text, style: const TextStyle(fontSize: 13))),
+                    child: Text(text,
+                        style: const TextStyle(fontSize: AppText.bodySmall))),
               ]),
             ),
         ],

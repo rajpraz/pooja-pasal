@@ -46,6 +46,15 @@ class FakeAuthRepository implements AuthRepository {
       bool rememberMe = true}) async {}
 
   @override
+  Future<String> issueDeviceLogin() async => 'device-token';
+
+  @override
+  Future<void> signInWithDeviceToken(String deviceToken) async {}
+
+  @override
+  Future<void> revokeDeviceLogin(String deviceToken) async {}
+
+  @override
   Future<String?> rememberedEmail() async => null;
 
   @override

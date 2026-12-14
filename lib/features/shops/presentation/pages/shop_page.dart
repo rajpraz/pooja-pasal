@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/kits/presentation/kit_providers.dart';
 import 'package:pooja_pasal/features/kits/presentation/widgets/kit_card.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
@@ -28,15 +30,19 @@ class ShopPage extends ConsumerWidget {
     final shopAsync = ref.watch(shopProvider(sellerId));
     return Scaffold(
       appBar: AppBar(title: Text(shopAsync.value?.shopName ?? tr('Shop'))),
-      body: shopAsync.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => Center(
-            child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(friendlyErrorMessage(e),
-                    textAlign: TextAlign.center))),
-        data: (shop) => _ShopBody(shop: shop),
-      ),
+      body: Refreshable(
+          onRefresh: () async {
+            ref.invalidate(shopProvider(sellerId));
+          },
+          child: shopAsync.when(
+            loading: () => const LoadingView(),
+            error: (e, _) => Center(
+                child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(friendlyErrorMessage(e),
+                        textAlign: TextAlign.center))),
+            data: (shop) => _ShopBody(shop: shop),
+          )),
     );
   }
 }
@@ -72,7 +78,7 @@ class _ShopBody extends ConsumerWidget {
                 name: shop.shopName,
                 width: 64,
                 height: 64,
-                borderRadius: BorderRadius.circular(32)),
+                borderRadius: BorderRadius.circular(AppRadius.xxl)),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -80,7 +86,7 @@ class _ShopBody extends ConsumerWidget {
                 children: [
                   Text(shop.shopName,
                       style: TextStyle(
-                          fontSize: 20,
+                          fontSize: AppText.number,
                           fontWeight: FontWeight.bold,
                           color: AppColors.text)),
                   if (shop.tagline.isNotEmpty)
@@ -177,7 +183,7 @@ class _ShopBody extends ConsumerWidget {
               : GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const ProductGridDelegate(),
+                  gridDelegate: ProductGridDelegate.of(context),
                   itemCount: products.length,
                   itemBuilder: (context, i) =>
                       ProductCard(product: products[i]),
@@ -189,18 +195,22 @@ class _ShopBody extends ConsumerWidget {
 
   Widget _heading(String text) => Text(text,
       style: TextStyle(
-          fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.text));
+          fontSize: AppText.title,
+          fontWeight: FontWeight.w800,
+          color: AppColors.text));
 
   Widget _chip(IconData icon, String label) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-            color: AppColors.card, borderRadius: BorderRadius.circular(20)),
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(AppRadius.xl)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 14, color: AppColors.accent),
           const SizedBox(width: 4),
           Flexible(
               child: Text(label,
-                  style: TextStyle(fontSize: 12, color: AppColors.text))),
+                  style: TextStyle(
+                      fontSize: AppText.small, color: AppColors.text))),
         ]),
       );
 }

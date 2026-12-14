@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/errors/app_exception.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
@@ -110,7 +111,7 @@ class _OtpLoginPageState extends ConsumerState<OtpLoginPage> {
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(AppRadius.xxl),
                   boxShadow: [
                     BoxShadow(
                       color: AppColors.accent.withValues(alpha: 0.16),
@@ -129,7 +130,7 @@ class _OtpLoginPageState extends ConsumerState<OtpLoginPage> {
                     Text(
                         _codeSent ? tr('Enter the code') : tr('Login with OTP'),
                         style: TextStyle(
-                            fontSize: 24,
+                            fontSize: AppText.headline,
                             fontWeight: FontWeight.w800,
                             color: AppColors.primary)),
                     const SizedBox(height: 6),
@@ -167,7 +168,8 @@ class _OtpLoginPageState extends ConsumerState<OtpLoginPage> {
                           FilteringTextInputFormatter.digitsOnly
                         ],
                         onFieldSubmitted: (_) => _verify(),
-                        style: const TextStyle(fontSize: 22, letterSpacing: 8),
+                        style: const TextStyle(
+                            fontSize: AppText.headline, letterSpacing: 8),
                         decoration: InputDecoration(
                           prefixIcon:
                               Icon(Icons.pin_outlined, color: AppColors.accent),
@@ -217,7 +219,8 @@ class _OtpLoginPageState extends ConsumerState<OtpLoginPage> {
                                     ? tr('Verify & Login')
                                     : tr('Send code'),
                                 style: const TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.w700)),
+                                    fontSize: AppText.subtitle,
+                                    fontWeight: FontWeight.w700)),
                       ),
                     ),
                   ],

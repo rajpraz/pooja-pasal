@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/cart/domain/cart_groups.dart';
@@ -30,14 +31,14 @@ class CartShopHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w700)),
+                      fontSize: AppText.body, fontWeight: FontWeight.w700)),
             ),
             Text(
                 shop.deliveryFee == 0
                     ? tr('Free delivery')
                     : tr('Delivery {0}', [s.money(shop.deliveryFee)]),
                 style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppText.small,
                     fontWeight: FontWeight.w600,
                     color: shop.deliveryFee == 0
                         ? AppColors.success
@@ -57,7 +58,8 @@ class CartShopHeader extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(tr('Add {0} more for free delivery', [s.money(away)]),
-                style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                style:
+                    TextStyle(fontSize: AppText.small, color: AppColors.muted)),
           ] else if (group.freeDeliveryEarned) ...[
             const SizedBox(height: 4),
             Row(children: [
@@ -65,7 +67,8 @@ class CartShopHeader extends StatelessWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(tr('You got free delivery from this shop'),
-                    style: TextStyle(fontSize: 12, color: AppColors.success)),
+                    style: TextStyle(
+                        fontSize: AppText.small, color: AppColors.success)),
               ),
             ]),
           ],

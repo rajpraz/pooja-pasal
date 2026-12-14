@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/security/biometric_lock.dart';
 import 'package:pooja_pasal/core/security/lock_screen.dart';
@@ -62,7 +63,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
   }
 
   Future<void> _resolveDestination() async {
-    final minSplash = Future<void>.delayed(const Duration(milliseconds: 2200));
+    final minSplash = Future<void>.delayed(const Duration(milliseconds: 1600));
     final authRepository = ref.read(authRepositoryProvider);
     // The saved session is restored asynchronously (a `/auth/me` call), so
     // wait for it rather than reading `currentUser` too early.
@@ -126,49 +127,68 @@ class _SplashPageState extends ConsumerState<SplashPage>
     Animation<double> step(double from, double to) => CurvedAnimation(
         parent: _intro, curve: Interval(from, to, curve: Curves.easeOutCubic));
     final logo = step(0.0, 0.55);
-    final name = step(0.45, 0.85);
+    final words = step(0.4, 0.9);
+
+    Widget rise(Animation<double> a, Widget child) => FadeTransition(
+          opacity: a,
+          child: SlideTransition(
+            position:
+                Tween<Offset>(begin: const Offset(0, 0.25), end: Offset.zero)
+                    .animate(a),
+            child: child,
+          ),
+        );
 
     return Scaffold(
       backgroundColor: _maroon,
-      body: DecoratedBox(
+      // Expanded to the whole screen: the body's constraints are loose, and
+      // without this the backdrop (and everything on it) shrank to the
+      // logo's width and sat left of centre.
+      body: SizedBox.expand(
+          child: DecoratedBox(
+        // One soft pool of light behind the logo; the edges stay deep.
         decoration: const BoxDecoration(
           gradient: RadialGradient(
-            center: Alignment(0, -0.2),
-            radius: 1.1,
-            colors: [Color(0xFF9A2A2A), _maroon, Color(0xFF3F0D0D)],
-            stops: [0, 0.55, 1],
+            center: Alignment(0, -0.12),
+            radius: 0.95,
+            colors: [Color(0xFF8E2626), _maroon, Color(0xFF4A1111)],
+            stops: [0, 0.5, 1],
           ),
         ),
         child: SafeArea(
           child: Column(
             children: [
-              Expanded(
+              const Spacer(flex: 5),
+              // Logo with the bell-like rings around it.
+              SizedBox(
+                width: 300,
+                height: 300,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    // Gold rings spreading out like the sound of a temple bell.
                     Positioned.fill(child: _Ripples(_ripples)),
                     FadeTransition(
                       opacity: logo,
                       child: ScaleTransition(
-                        scale: Tween<double>(begin: 0.7, end: 1).animate(logo),
+                        scale: Tween<double>(begin: 0.85, end: 1).animate(logo),
                         child: Container(
-                          width: 236,
-                          height: 236,
+                          width: 176,
+                          height: 176,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: Colors.white,
-                            border: Border.all(color: _gold, width: 3),
+                            border: Border.all(
+                                color: _gold.withValues(alpha: 0.9), width: 2),
                             boxShadow: [
                               BoxShadow(
-                                  color: _gold.withValues(alpha: 0.35),
-                                  blurRadius: 40,
-                                  spreadRadius: 4),
+                                  color: _gold.withValues(alpha: 0.22),
+                                  blurRadius: 36,
+                                  spreadRadius: 2),
                             ],
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: Padding(
-                            padding: const EdgeInsets.all(14),
+                            padding: const EdgeInsets.all(12),
                             child: Image.asset('assests/icon.png',
                                 fit: BoxFit.contain,
                                 semanticLabel: tr('Pooja Pasal')),
@@ -179,44 +199,44 @@ class _SplashPageState extends ConsumerState<SplashPage>
                   ],
                 ),
               ),
-              FadeTransition(
-                opacity: name,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                          begin: const Offset(0, 0.3), end: Offset.zero)
-                      .animate(name),
-                  child: Text(tr('Namaste \u{1F64F}'),
-                      style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 1.5,
-                          color: Color(0xFFFFE2A8))),
-                ),
+              const SizedBox(height: AppSpace.sm),
+              rise(
+                words,
+                Text(tr('Namaste').toUpperCase(),
+                    style: const TextStyle(
+                        fontSize: AppText.small,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 4,
+                        color: _gold)),
               ),
-              const SizedBox(height: 10),
-              FadeTransition(
-                opacity: name,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
+              const SizedBox(height: AppSpace.sm),
+              rise(
+                words,
+                ConstrainedBox(
+                  // Narrow enough to break into two balanced lines.
+                  constraints: const BoxConstraints(maxWidth: 260),
                   child: Text(
                       tr('Everything for your puja, delivered with devotion'),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                          fontSize: 14, color: Color(0xCCFFFFFF))),
+                          fontSize: AppText.subtitle,
+                          height: 1.4,
+                          color: Color(0xE6FFF3DC))),
                 ),
               ),
-              const SizedBox(height: 36),
-              const _GoldDots(),
-              const SizedBox(height: 44),
+              const Spacer(flex: 6),
+              const _LoadingLine(),
+              const SizedBox(height: AppSpace.xxxl),
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }
 
-/// Soft gold rings that grow and fade from the centre, one after another.
+/// Two soft gold rings that grow out from the logo and fade, like the sound
+/// of a temple bell.
 class _Ripples extends StatelessWidget {
   final Animation<double> progress;
   const _Ripples(this.progress);
@@ -236,14 +256,14 @@ class _RipplePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final centre = size.center(Offset.zero);
-    const rings = 3;
+    const rings = 2;
     for (var i = 0; i < rings; i++) {
       final phase = (t + i / rings) % 1;
-      final radius = 118 + phase * 150;
+      final radius = 90 + phase * 60;
       final paint = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..color = _gold.withValues(alpha: 0.5 * (1 - phase));
+        ..strokeWidth = 1.2
+        ..color = _gold.withValues(alpha: 0.45 * (1 - phase));
       canvas.drawCircle(centre, radius, paint);
     }
   }
@@ -252,62 +272,29 @@ class _RipplePainter extends CustomPainter {
   bool shouldRepaint(_RipplePainter old) => old.t != t;
 }
 
-/// Three gold dots that light up one after another: "loading".
-class _GoldDots extends StatefulWidget {
-  const _GoldDots();
-
-  @override
-  State<_GoldDots> createState() => _GoldDotsState();
-}
-
-class _GoldDotsState extends State<_GoldDots>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1200));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
-      _c.stop();
-      _c.value = 0.5;
-    } else if (!_c.isAnimating) {
-      _c.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
+/// A short gold line that sweeps while the app gets ready: quieter than a
+/// spinner, and the one sign of "loading" on the splash.
+class _LoadingLine extends StatelessWidget {
+  const _LoadingLine();
 
   @override
   Widget build(BuildContext context) {
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Semantics(
       label: tr('Loading'),
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (context, _) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < 3; i++)
-              Container(
-                width: 9,
-                height: 9,
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _gold.withValues(
-                      alpha: 0.25 + 0.75 * _glow((_c.value - i / 3) % 1)),
-                ),
-              ),
-          ],
+      child: SizedBox(
+        width: 72,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          child: LinearProgressIndicator(
+            // With "reduce motion" on: a still, half-filled line.
+            value: still ? 0.5 : null,
+            minHeight: 3,
+            color: _gold,
+            backgroundColor: Colors.white.withValues(alpha: 0.14),
+          ),
         ),
       ),
     );
   }
-
-  /// 1 at the dot's turn, fading to 0 after it.
-  double _glow(double t) => t < 0.35 ? 1 - t / 0.35 : 0;
 }

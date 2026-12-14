@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
-import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
@@ -80,7 +79,6 @@ class _RetryPaymentButtonState extends ConsumerState<RetryPaymentButton> {
                 child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.payment),
         label: Text(_busy ? tr('Confirming...') : tr('Complete Payment')),
-        style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent),
       ),
     );
   }

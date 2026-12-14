@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
@@ -68,7 +69,7 @@ class FestivalCollectionPage extends ConsumerWidget {
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                         sliver: SliverGrid(
-                          gridDelegate: const ProductGridDelegate(),
+                          gridDelegate: ProductGridDelegate.of(context),
                           delegate: SliverChildBuilderDelegate(
                             (context, i) => ProductCard(product: items[i]),
                             childCount: items.length,
@@ -97,7 +98,7 @@ class _FestivalHero extends StatelessWidget {
       height: 130,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         gradient: LinearGradient(
           colors: [color, Color.lerp(color, Colors.black, 0.25)!],
           begin: Alignment.topLeft,
@@ -129,15 +130,15 @@ class _FestivalHero extends StatelessWidget {
                 Text(festival.name,
                     style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 22,
+                        fontSize: AppText.headline,
                         fontWeight: FontWeight.bold)),
                 if (festival.tagline.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(festival.tagline,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style:
-                          const TextStyle(color: Colors.white70, fontSize: 13)),
+                      style: const TextStyle(
+                          color: Colors.white70, fontSize: AppText.bodySmall)),
                 ],
               ],
             ),

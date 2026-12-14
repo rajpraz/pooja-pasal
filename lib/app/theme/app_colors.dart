@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// One set of the app's colors. [light] is the original warm-cream Pooja
 /// Pasal design; [dark] keeps the same saffron/maroon character on a deep
 /// brown so the brand still reads at night.
-class AppPalette {
+class AppPalette extends ThemeExtension<AppPalette> {
   final Color primary; // deep maroon: headings, icons, nav
   final Color primaryDark;
   final Color accent; // vivid saffron-orange: CTAs
@@ -50,6 +50,79 @@ class AppPalette {
     required this.festivalRose,
     required this.shadow,
   });
+
+  @override
+  AppPalette copyWith({
+    Color? primary,
+    Color? primaryDark,
+    Color? accent,
+    Color? accentDark,
+    Color? accentLight,
+    Color? accentStrong,
+    Color? onAccent,
+    Color? background,
+    Color? surface,
+    Color? card,
+    Color? text,
+    Color? muted,
+    Color? border,
+    Color? success,
+    Color? error,
+    Color? khaltiPurple,
+    Color? fonepayBlue,
+    Color? festivalSlate,
+    Color? festivalRose,
+    Color? shadow,
+  }) =>
+      AppPalette(
+        primary: primary ?? this.primary,
+        primaryDark: primaryDark ?? this.primaryDark,
+        accent: accent ?? this.accent,
+        accentDark: accentDark ?? this.accentDark,
+        accentLight: accentLight ?? this.accentLight,
+        accentStrong: accentStrong ?? this.accentStrong,
+        onAccent: onAccent ?? this.onAccent,
+        background: background ?? this.background,
+        surface: surface ?? this.surface,
+        card: card ?? this.card,
+        text: text ?? this.text,
+        muted: muted ?? this.muted,
+        border: border ?? this.border,
+        success: success ?? this.success,
+        error: error ?? this.error,
+        khaltiPurple: khaltiPurple ?? this.khaltiPurple,
+        fonepayBlue: fonepayBlue ?? this.fonepayBlue,
+        festivalSlate: festivalSlate ?? this.festivalSlate,
+        festivalRose: festivalRose ?? this.festivalRose,
+        shadow: shadow ?? this.shadow,
+      );
+
+  @override
+  AppPalette lerp(ThemeExtension<AppPalette>? other, double t) {
+    if (other is! AppPalette) return this;
+    return AppPalette(
+      primary: Color.lerp(primary, other.primary, t)!,
+      primaryDark: Color.lerp(primaryDark, other.primaryDark, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
+      accentDark: Color.lerp(accentDark, other.accentDark, t)!,
+      accentLight: Color.lerp(accentLight, other.accentLight, t)!,
+      accentStrong: Color.lerp(accentStrong, other.accentStrong, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
+      background: Color.lerp(background, other.background, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      card: Color.lerp(card, other.card, t)!,
+      text: Color.lerp(text, other.text, t)!,
+      muted: Color.lerp(muted, other.muted, t)!,
+      border: Color.lerp(border, other.border, t)!,
+      success: Color.lerp(success, other.success, t)!,
+      error: Color.lerp(error, other.error, t)!,
+      khaltiPurple: Color.lerp(khaltiPurple, other.khaltiPurple, t)!,
+      fonepayBlue: Color.lerp(fonepayBlue, other.fonepayBlue, t)!,
+      festivalSlate: Color.lerp(festivalSlate, other.festivalSlate, t)!,
+      festivalRose: Color.lerp(festivalRose, other.festivalRose, t)!,
+      shadow: Color.lerp(shadow, other.shadow, t)!,
+    );
+  }
 
   static const light = AppPalette(
     primary: Color(0xFF7A1E1E),
@@ -110,6 +183,9 @@ class AppColors {
   static const Color saffron = Color(0xFFE8590C);
 
   static AppPalette _palette = AppPalette.light;
+
+  static AppPalette of(BuildContext context) =>
+      Theme.of(context).extension<AppPalette>() ?? _palette;
 
   static AppPalette get palette => _palette;
 

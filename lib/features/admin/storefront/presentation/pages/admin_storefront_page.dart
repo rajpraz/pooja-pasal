@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -185,7 +186,8 @@ class _BannersTabState extends ConsumerState<_BannersTab> {
                           aspectRatio: 2.2,
                           child: ProductImage(
                               url: b.imageUrl,
-                              borderRadius: BorderRadius.circular(10)),
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.sm)),
                         ),
                         const SizedBox(height: 8),
                         Row(
@@ -329,11 +331,12 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
         padding: const EdgeInsets.all(16),
         children: [
           Text(tr('Contact'),
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              style: const TextStyle(
+                  fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           Text(tr('Leave a field blank to hide it.'),
-              style: TextStyle(color: AppColors.muted, fontSize: 12)),
+              style:
+                  TextStyle(color: AppColors.muted, fontSize: AppText.small)),
           const SizedBox(height: 12),
           TextField(
             controller: _phone,
@@ -361,7 +364,8 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
               Expanded(
                   child: Text(tr('FAQs'),
                       style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold))),
+                          fontSize: AppText.subtitle,
+                          fontWeight: FontWeight.bold))),
               TextButton.icon(
                 onPressed: _editFaq,
                 icon: const Icon(Icons.add),

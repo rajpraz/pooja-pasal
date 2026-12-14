@@ -34,6 +34,19 @@ abstract class AuthRepository {
     bool rememberMe = true,
   });
 
+  /// Fingerprint/face login: sets this phone up (while signed in) and
+  /// returns its device token, to keep in secure storage instead of the
+  /// password. Shown only once by the server.
+  Future<String> issueDeviceLogin();
+
+  /// Signs in with this phone's device token (after the phone's own
+  /// fingerprint/face check). Throws [AuthException] with code
+  /// `device-login-revoked` when the token no longer works.
+  Future<void> signInWithDeviceToken(String deviceToken);
+
+  /// This phone turned fingerprint/face login off.
+  Future<void> revokeDeviceLogin(String deviceToken);
+
   /// The email saved by the last "Remember me" sign-in, to pre-fill the form.
   Future<String?> rememberedEmail();
 

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -269,13 +270,13 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                         label: tr('Add product image'),
                         child: InkWell(
                           onTap: _pickImages,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                           child: Container(
                             width: 84,
                             height: 84,
                             decoration: BoxDecoration(
                               color: AppColors.card,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                               border: Border.all(color: AppColors.border),
                             ),
                             child: Icon(Icons.add_a_photo_outlined,
@@ -357,7 +358,8 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   Text(tr('Feature this product on a festival collection page'),
-                      style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                      style: TextStyle(
+                          color: AppColors.muted, fontSize: AppText.small)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -414,7 +416,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
       clipBehavior: Clip.none,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           child: SizedBox(width: 84, height: 84, child: child),
         ),
         Positioned(

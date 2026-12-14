@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 
 /// Look of a product family: an icon and a two-tone gradient. Used for
 /// category tiles and for product artwork when a product has no photo, so
@@ -86,7 +86,7 @@ class ProductImage extends StatelessWidget {
     this.name = '',
     this.width,
     this.height,
-    this.borderRadius = const BorderRadius.all(Radius.circular(12)),
+    this.borderRadius = const BorderRadius.all(Radius.circular(AppRadius.md)),
     this.iconScale = 0.36,
   });
 
@@ -122,7 +122,8 @@ class _Artwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Softer in dark mode so the tiles don't glare against the page.
-    final alpha = AppColors.isDark ? 0.72 : 0.9;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final alpha = isDark ? 0.72 : 0.9;
     return LayoutBuilder(
       builder: (context, constraints) {
         final side = constraints.biggest.shortestSide.isFinite
@@ -170,8 +171,9 @@ class _Artwork extends StatelessWidget {
   }
 }
 
-/// A category's icon on its gradient, as a rounded tile (home quick links,
-/// the categories grid).
+/// A category's icon as a flat, softly tinted tile in that family's colour
+/// (home quick links, the categories grid). Quiet on purpose: the hue tells
+/// families apart without a gradient or glow competing with the page.
 class CategoryBadge extends StatelessWidget {
   final String category;
   final double size;
@@ -183,24 +185,20 @@ class CategoryBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final visual = CategoryVisual.of(category);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * 0.32),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [visual.from, visual.to],
-        ),
-        boxShadow: [
-          BoxShadow(
-              color: visual.to.withValues(alpha: 0.28),
-              blurRadius: 10,
-              offset: const Offset(0, 4)),
-        ],
+        borderRadius: BorderRadius.circular(size * 0.3),
+        color: visual.to.withValues(alpha: isDark ? 0.22 : 0.12),
       ),
-      child: Icon(icon ?? visual.icon, color: Colors.white, size: size * 0.48),
+      child: Icon(icon ?? visual.icon,
+          // The family's deep tone; lifted in dark mode to stay readable.
+          color: isDark
+              ? Color.lerp(visual.to, Colors.white, 0.35)
+              : visual.to,
+          size: size * 0.5),
     );
   }
 }

@@ -191,6 +191,18 @@ class AdminOrderDetailPage extends ConsumerWidget {
                                 order.paymentMethod, order.paymentStatus)
                           ]),
                           style: TextStyle(color: AppColors.muted)),
+                      if (order.buyerRiskLevel != 'ok') ...[
+                        const SizedBox(height: 4),
+                        Text(
+                            key: const ValueKey('admin-buyer-risk'),
+                            tr('This buyer refused {0} cash on delivery orders before',
+                                [order.buyerRefusedCod]),
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: order.buyerRiskLevel == 'high'
+                                    ? AppColors.error
+                                    : AppColors.accentStrong)),
+                      ],
                       const SizedBox(height: 4),
                       Text(
                           tr('Placed: {0}', [

@@ -51,6 +51,7 @@ import 'package:pooja_pasal/features/notifications/presentation/pages/notificati
 import 'package:pooja_pasal/features/orders/presentation/pages/order_history_page.dart';
 import 'package:pooja_pasal/features/orders/presentation/pages/track_order_page.dart';
 import 'package:pooja_pasal/features/payments/presentation/pages/esewa_payment_page.dart';
+import 'package:pooja_pasal/features/planner/build_thali_page.dart';
 import 'package:pooja_pasal/features/planner/planner_pages.dart';
 import 'package:pooja_pasal/features/products/domain/product_preview.dart';
 import 'package:pooja_pasal/features/products/presentation/pages/all_products_page.dart';
@@ -60,10 +61,13 @@ import 'package:pooja_pasal/features/products/presentation/pages/search_page.dar
 import 'package:pooja_pasal/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:pooja_pasal/features/profile/presentation/pages/help_support_page.dart';
 import 'package:pooja_pasal/features/profile/presentation/pages/profile_page.dart';
+import 'package:pooja_pasal/features/puja_dates/puja_dates_page.dart';
+import 'package:pooja_pasal/features/questions/product_questions.dart';
 import 'package:pooja_pasal/features/referral/referral_page.dart';
 import 'package:pooja_pasal/features/repeat_orders/new_repeat_order_page.dart';
 import 'package:pooja_pasal/features/repeat_orders/repeat_orders_page.dart';
 import 'package:pooja_pasal/features/seller/dashboard/presentation/pages/seller_dashboard_page.dart';
+import 'package:pooja_pasal/features/seller/insights/seller_insights_page.dart';
 import 'package:pooja_pasal/features/seller/products/presentation/pages/add_product_page.dart';
 import 'package:pooja_pasal/features/seller/products/presentation/pages/product_import_page.dart';
 import 'package:pooja_pasal/features/shops/presentation/pages/shop_page.dart';
@@ -201,6 +205,18 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: RouteNames.referral,
           builder: (context, state) => const ReferralPage()),
+      GoRoute(
+          path: RouteNames.pujaDates,
+          builder: (context, state) => const PujaDatesPage()),
+      GoRoute(
+          path: RouteNames.buildThali,
+          builder: (context, state) => const BuildThaliPage()),
+      GoRoute(
+          path: RouteNames.sellerQuestions,
+          builder: (context, state) => const SellerQuestionsPage()),
+      GoRoute(
+          path: RouteNames.sellerInsights,
+          builder: (context, state) => const SellerInsightsPage()),
       GoRoute(
           path: RouteNames.sellerDashboard,
           builder: (context, state) => const SellerDashboardPage()),

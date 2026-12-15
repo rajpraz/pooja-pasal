@@ -607,12 +607,16 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
               () => context.push(RouteNames.sellerKits)),
           tile(Icons.local_offer_outlined, tr('Coupons'),
               () => context.push(RouteNames.sellerCoupons)),
+          tile(Icons.forum_outlined, tr('Buyer questions'),
+              () => context.push(RouteNames.sellerQuestions)),
         ]),
         group(tr('Money'), [
           tile(Icons.account_balance_wallet_outlined, tr('Payouts'),
               () => context.push(RouteNames.sellerSettlement)),
           tile(Icons.bar_chart_outlined, tr('Sales report'),
               () => context.push(RouteNames.sellerReports)),
+          tile(Icons.insights_outlined, tr('Insights'),
+              () => context.push(RouteNames.sellerInsights)),
         ]),
         group(tr('My shop'), [
           tile(Icons.edit_note_outlined, tr('Shop profile'),

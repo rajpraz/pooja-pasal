@@ -79,6 +79,11 @@ class BusinessRemoteDataSource {
               .get('/orders/$orderId/bill', query: {'sellerId': sellerId}))
           .str('url');
 
+  /// Printable packing slip and address label for this shop's part.
+  Future<String> packingSlipUrl(String orderId) async =>
+      asJsonMap(await _api.get('/seller/orders/$orderId/packing-slip'))
+          .str('url');
+
   Future<String> saleBillUrl(String saleId) async =>
       asJsonMap(await _api.get('/seller/counter-sales/$saleId/bill'))
           .str('url');
@@ -113,6 +118,12 @@ class BusinessRemoteDataSource {
         () async => SettlementStatement.fromJson(
             asJsonMap(await _api.get('/admin/settlements/$sellerId'))),
       );
+
+  /// Spreadsheet link: every shop's balance, or one shop's statement.
+  Future<String> settlementsCsvUrl({String? sellerId}) async =>
+      asJsonMap(await _api.get('/admin/settlements/export',
+              query: {if (sellerId != null) 'sellerId': sellerId}))
+          .str('csvUrl');
 
   Future<void> recordPayout(
     String sellerId, {

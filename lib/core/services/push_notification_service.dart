@@ -208,8 +208,9 @@ class PushNotificationService {
           .markRead(uid, notificationId)
           .catchError((_) {}));
     }
-    unawaited(_pushWhenRouterReady(
-        routeForPush(data['type'] ?? '', data['orderId'] ?? '')));
+    unawaited(_pushWhenRouterReady(routeForPush(
+        data['type'] ?? '', data['orderId'] ?? '',
+        productId: data['productId'] ?? '')));
   }
 
   /// A tap can cold-start the app; wait until splash/sign-in redirects are
@@ -240,8 +241,20 @@ class PushNotificationService {
 }
 
 /// Where tapping a notification of [type] goes.
-String routeForPush(String type, String orderId) {
+String routeForPush(String type, String orderId, {String productId = ''}) {
   switch (type) {
+    case 'puja_date':
+      return RouteNames.pujaDates;
+    case 'cart_reminder':
+      return RouteNames.cart;
+    case 'referral':
+      return RouteNames.referral;
+    case 'product_question':
+      return RouteNames.sellerQuestions;
+    case 'question_answered':
+      return productId.isEmpty
+          ? RouteNames.notifications
+          : RouteNames.productDetailPath(productId);
     case 'seller_new_order':
     case 'low_stock':
     case 'out_of_stock':

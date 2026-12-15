@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
+import 'package:pooja_pasal/core/errors/app_exception.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -26,6 +27,7 @@ import 'package:pooja_pasal/features/checkout/domain/checkout_totals.dart';
 import 'package:pooja_pasal/features/checkout/presentation/checkout_providers.dart';
 import 'package:pooja_pasal/features/checkout/presentation/widgets/address_sheets.dart';
 import 'package:pooja_pasal/features/checkout/presentation/widgets/checkout_sections.dart';
+import 'package:pooja_pasal/features/checkout/presentation/widgets/cod_otp_dialog.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/features/payments/domain/entities/payment_method.dart';
@@ -396,7 +398,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
 
   // ---- Placing the order --------------------------------------------------
 
-  Future<void> _placeOrder() async {
+  Future<void> _placeOrder({String? codOtp}) async {
     final method = _paymentMethod;
     final missingAddress = !_pickup && _deliveryAddress.isEmpty;
     if (missingAddress || method == null) {
@@ -437,7 +439,19 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
               isGift: !_pickup && _isGift,
               giftMessage: _giftController.text,
               deliverySlot: _pickup ? null : _deliverySlot,
+              codOtp: codOtp,
             );
+      } on AppFunctionException catch (e) {
+        if (!mounted) return;
+        if (e.code != 'cod-otp-required') {
+          showMessage(context, friendlyErrorMessage(e));
+          return;
+        }
+        // A large cash-on-delivery order: confirm the phone, then try again.
+        final code = await showCodOtpDialog(context, ref, reason: e.message);
+        if (code == null || !mounted) return;
+        setState(() => _placingOrder = false);
+        return await _placeOrder(codOtp: code);
       } catch (e) {
         if (mounted) showMessage(context, friendlyErrorMessage(e));
         return;

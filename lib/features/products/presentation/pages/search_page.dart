@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/plain_ui.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
@@ -13,6 +16,7 @@ import 'package:pooja_pasal/features/products/presentation/widgets/product_card.
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 class SearchPage extends ConsumerStatefulWidget {
   const SearchPage({super.key});
@@ -28,11 +32,54 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   bool _inStockOnly = false;
 
   final _controller = TextEditingController();
+  final _speech = SpeechToText();
+  bool _listening = false;
 
   @override
   void dispose() {
     _controller.dispose();
+    unawaited(_speech.cancel());
     super.dispose();
+  }
+
+  /// Speak instead of typing: Nepali when the app is in Nepali. The
+  /// search API understands Devanagari and English names alike.
+  Future<void> _voiceSearch() async {
+    if (_listening) {
+      await _speech.stop();
+      return;
+    }
+    final ready = await _speech.initialize(
+      onStatus: (status) {
+        if (mounted && (status == 'done' || status == 'notListening')) {
+          setState(() => _listening = false);
+        }
+      },
+      onError: (_) {
+        if (mounted) setState(() => _listening = false);
+      },
+    );
+    if (!mounted) return;
+    if (!ready) {
+      showMessage(context,
+          tr('Voice search needs microphone access. You can allow it in Settings.'));
+      return;
+    }
+    setState(() => _listening = true);
+    await _speech.listen(
+      listenOptions:
+          SpeechListenOptions(localeId: L10n.nepali ? 'ne_NP' : 'en_US'),
+      onResult: (result) {
+        final words = result.recognizedWords.trim();
+        if (words.isEmpty || !mounted) return;
+        _controller.text = words;
+        _controller.selection = TextSelection.collapsed(offset: words.length);
+        ref.read(searchQueryProvider.notifier).update(words);
+        if (result.finalResult) {
+          ref.read(searchHistoryProvider.notifier).record(words);
+        }
+      },
+    );
   }
 
   @override
@@ -60,12 +107,25 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               }
             },
             decoration: InputDecoration(
-              hintText: tr('Search for pooja items, brands...'),
+              hintText: _listening
+                  ? tr('Listening…')
+                  : tr('Search for pooja items, brands...'),
               border: InputBorder.none,
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              suffixIcon: rawQuery.isEmpty
-                  ? null
+              suffixIcon: rawQuery.isEmpty || _listening
+                  ? IconButton(
+                      key: const ValueKey('voice-search'),
+                      tooltip: _listening
+                          ? tr('Stop listening')
+                          : tr('Search by voice'),
+                      icon: Icon(
+                          _listening
+                              ? Icons.graphic_eq_rounded
+                              : Icons.mic_none_rounded,
+                          color: _listening ? AppColors.primary : null),
+                      onPressed: _voiceSearch,
+                    )
                   : IconButton(
                       tooltip: tr('Clear search'),
                       icon: const Icon(Icons.close, size: 18),

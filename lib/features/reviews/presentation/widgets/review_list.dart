@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/reviews/presentation/providers/review_providers.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 
@@ -105,6 +106,10 @@ class ReviewList extends ConsumerWidget {
                         Text(review.text,
                             style:
                                 const TextStyle(fontSize: AppText.bodySmall)),
+                        if (review.images.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          ReviewPhotos(review.images),
+                        ],
                       ],
                     ),
                   ))
@@ -112,5 +117,52 @@ class ReviewList extends ConsumerWidget {
         );
       },
     );
+  }
+}
+
+/// A review's photos as small tiles; a tap opens them full screen.
+class ReviewPhotos extends StatelessWidget {
+  final List<String> urls;
+  const ReviewPhotos(this.urls, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(spacing: 8, runSpacing: 8, children: [
+      for (var i = 0; i < urls.length; i++)
+        InkWell(
+          key: ValueKey('review-photo-$i'),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (_) => Dialog.fullscreen(
+              backgroundColor: Colors.black,
+              child: Stack(children: [
+                PageView(
+                  controller: PageController(initialPage: i),
+                  children: [
+                    for (final url in urls)
+                      InteractiveViewer(
+                        child: Center(child: ProductImage(url: url)),
+                      ),
+                  ],
+                ),
+                SafeArea(
+                  child: IconButton(
+                    tooltip: tr('Close'),
+                    color: Colors.white,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+          child: ProductImage(
+              url: urls[i],
+              width: 64,
+              height: 64,
+              borderRadius: BorderRadius.circular(AppRadius.sm)),
+        ),
+    ]);
   }
 }

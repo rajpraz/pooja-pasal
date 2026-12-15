@@ -197,6 +197,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       Icons.temple_hindu_outlined,
                       tr('Festival calendar'),
                       () => context.push(RouteNames.calendar)),
+                  _tile(
+                      context,
+                      Icons.event_note_outlined,
+                      tr('Family puja dates'),
+                      () => context.push(RouteNames.pujaDates)),
                   _tile(context, Icons.favorite_border, tr('Wishlist'),
                       () => context.push(RouteNames.wishlist)),
                   _tile(context, Icons.location_on_outlined, tr('Addresses'),

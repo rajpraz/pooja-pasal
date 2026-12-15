@@ -6,6 +6,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
+import 'package:pooja_pasal/core/widgets/open_link.dart';
 import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/business/domain/settlement.dart';
 import 'package:pooja_pasal/features/business/presentation/business_providers.dart';
@@ -23,7 +24,15 @@ class AdminSettlementsPage extends ConsumerWidget {
     final balances = ref.watch(shopBalancesProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(tr('Seller Payouts'))),
+      appBar: AppBar(title: Text(tr('Seller Payouts')), actions: [
+        IconButton(
+          key: const ValueKey('payouts-export'),
+          tooltip: tr('Download spreadsheet'),
+          icon: const Icon(Icons.download_rounded),
+          onPressed: () => openPrintable(context, ref,
+              () => ref.read(businessDataSourceProvider).settlementsCsvUrl()),
+        ),
+      ]),
       body: balances.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(

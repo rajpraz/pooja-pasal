@@ -6,6 +6,7 @@ class AppNotification {
   final String body;
   final String type; // 'order_placed' | 'order_status' | 'offer'
   final String? orderId;
+  final String? productId;
   final bool read;
   final DateTime? createdAt;
 
@@ -15,6 +16,7 @@ class AppNotification {
     required this.body,
     required this.type,
     this.orderId,
+    this.productId,
     this.read = false,
     this.createdAt,
   });
@@ -26,6 +28,7 @@ class AppNotification {
       body: map.str('body'),
       type: map.str('type', 'general'),
       orderId: map.strOrNull('orderId'),
+      productId: map.strOrNull('productId'),
       read: map.flag('read'),
       createdAt: map.date('createdAt'),
     );

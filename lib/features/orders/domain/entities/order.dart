@@ -161,6 +161,11 @@ class PoojaOrder {
 
   /// Sent to someone else: no prices in the box, and [giftMessage] with it.
   final bool isGift;
+
+  /// Shops and admins only: 'ok', 'watch' or 'high', and how many Cash on
+  /// Delivery orders this buyer refused at the door before.
+  final String buyerRiskLevel;
+  final int buyerRefusedCod;
   final String giftMessage;
 
   /// `morning`, `afternoon` or `evening`; null when any time suits.
@@ -209,6 +214,8 @@ class PoojaOrder {
     this.neededBy,
     this.buyerNote = '',
     this.isGift = false,
+    this.buyerRiskLevel = 'ok',
+    this.buyerRefusedCod = 0,
     this.giftMessage = '',
     this.deliverySlot,
     this.fulfilment = 'delivery',
@@ -250,6 +257,12 @@ class PoojaOrder {
       neededBy: parsePujaDate(map.strOrNull('neededBy')),
       buyerNote: map.str('buyerNote'),
       isGift: map.flag('isGift'),
+      buyerRiskLevel: map['buyerRisk'] is Map
+          ? ((map['buyerRisk'] as Map)['level'] as String? ?? 'ok')
+          : 'ok',
+      buyerRefusedCod: map['buyerRisk'] is Map
+          ? ((map['buyerRisk'] as Map)['refused'] as num? ?? 0).toInt()
+          : 0,
       giftMessage: map.str('giftMessage'),
       deliverySlot: switch (map['deliverySlot']) {
         final String slot when slot.isNotEmpty => slot,

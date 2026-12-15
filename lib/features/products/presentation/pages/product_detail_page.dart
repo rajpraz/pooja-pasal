@@ -24,6 +24,7 @@ import 'package:pooja_pasal/features/products/domain/product_preview.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_delivery_info.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/related_products_row.dart';
+import 'package:pooja_pasal/features/questions/product_questions.dart';
 import 'package:pooja_pasal/features/reviews/presentation/widgets/review_list.dart';
 import 'package:pooja_pasal/features/stock_alerts/presentation/stock_alert_providers.dart';
 import 'package:pooja_pasal/features/wishlist/presentation/providers/wishlist_providers.dart';
@@ -473,6 +474,8 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                   color: AppColors.text)),
           const SizedBox(height: AppSpace.sm),
           ReviewList(productId: product.id),
+          const SizedBox(height: AppSpace.xl),
+          ProductQuestionsSection(product: product),
           const SizedBox(height: AppSpace.xl),
           RelatedProductsRow(current: product),
         ],

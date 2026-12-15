@@ -41,6 +41,28 @@ class PujaPlannerPage extends StatelessWidget {
               tr('Pick the occasion and we will list everything you need from the shop.'),
               style: TextStyle(color: colors.muted, height: 1.4)),
           const SizedBox(height: AppSpace.lg),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.md),
+            child: Row(children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const ValueKey('planner-build-thali'),
+                  onPressed: () => context.push(RouteNames.buildThali),
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: Text(tr('Build your own thali')),
+                ),
+              ),
+              const SizedBox(width: AppSpace.sm),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const ValueKey('planner-puja-dates'),
+                  onPressed: () => context.push(RouteNames.pujaDates),
+                  icon: const Icon(Icons.event_note_outlined, size: 18),
+                  label: Text(tr('Family dates')),
+                ),
+              ),
+            ]),
+          ),
           for (final o in occasions)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpace.md),

@@ -76,6 +76,10 @@ class RouteNames {
   /// itself. Adding/editing a product is a genuine separate page.
   static const sellerDashboard = '/seller/dashboard';
   static const referral = '/referral';
+  static const pujaDates = '/puja-dates';
+  static const buildThali = '/build-thali';
+  static const sellerQuestions = '/seller/questions';
+  static const sellerInsights = '/seller/insights';
   static const sellerProductNew = '/seller/products/new';
   static const sellerProductImport = '/seller/products/import';
   static const sellerProductEdit = '/seller/products/:productId/edit';

@@ -30,6 +30,7 @@ abstract class OrderRepository {
     bool isGift = false,
     String? giftMessage,
     String? deliverySlot,
+    String? codOtp,
   });
 
   /// Requests a status change; the backend validates whether the

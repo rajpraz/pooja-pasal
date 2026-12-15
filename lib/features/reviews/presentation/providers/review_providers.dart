@@ -36,6 +36,7 @@ class ReviewController extends AsyncNotifier<void> {
     required String orderId,
     required int rating,
     required String text,
+    List<String> images = const [],
   }) async {
     state = const AsyncLoading();
     try {
@@ -44,6 +45,7 @@ class ReviewController extends AsyncNotifier<void> {
         orderId: orderId,
         rating: rating,
         text: text,
+        images: images,
       );
       state = const AsyncData(null);
     } catch (error, stackTrace) {

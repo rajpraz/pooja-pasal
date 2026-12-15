@@ -371,6 +371,17 @@ class SellerOrdersPage extends ConsumerWidget {
                                             Icons.payments_outlined,
                                             '${paymentMethodLabel(order.paymentMethod)} · '
                                             '${paymentStatusLabel(order.paymentMethod, order.paymentStatus)}'),
+                                        if (order.buyerRiskLevel != 'ok')
+                                          info(
+                                              Icons
+                                                  .report_gmailerrorred_rounded,
+                                              tr('This buyer refused {0} cash on delivery orders before',
+                                                  [order.buyerRefusedCod]),
+                                              color:
+                                                  order.buyerRiskLevel == 'high'
+                                                      ? AppColors.error
+                                                      : AppColors.accentStrong,
+                                              weight: FontWeight.w600),
                                         if (order.deliverySlot case final slot?)
                                           info(
                                               Icons.schedule_rounded,
@@ -518,40 +529,53 @@ class SellerOrdersPage extends ConsumerWidget {
                                                   'Confirm Cash Payment Collected')),
                                             ),
                                           ),
-                                        if (canCancel ||
-                                            (part?.billReady ?? false))
-                                          Row(
-                                            children: [
-                                              if (part?.billReady ?? false)
-                                                TextButton.icon(
-                                                  onPressed: () => openPrintable(
-                                                      context,
-                                                      ref,
-                                                      () => ref
-                                                          .read(
-                                                              businessDataSourceProvider)
-                                                          .orderBillUrl(
-                                                              order.id)),
-                                                  icon: const Icon(
-                                                      Icons.receipt_outlined,
-                                                      size: 18),
-                                                  label: Text(tr('Bill')),
-                                                ),
-                                              const Spacer(),
-                                              if (canCancel)
-                                                TextButton(
-                                                  onPressed: isBusy
-                                                      ? null
-                                                      : () => _confirmCancel(
-                                                          context, ref, order),
-                                                  style: TextButton.styleFrom(
-                                                      foregroundColor:
-                                                          AppColors.error),
-                                                  child:
-                                                      Text(tr('Cancel Order')),
-                                                ),
-                                            ],
-                                          ),
+                                        Row(
+                                          children: [
+                                            TextButton.icon(
+                                              key: ValueKey(
+                                                  'packing-slip-${order.id}'),
+                                              onPressed: () => openPrintable(
+                                                  context,
+                                                  ref,
+                                                  () => ref
+                                                      .read(
+                                                          businessDataSourceProvider)
+                                                      .packingSlipUrl(
+                                                          order.id)),
+                                              icon: const Icon(
+                                                  Icons.inventory_2_outlined,
+                                                  size: 18),
+                                              label: Text(tr('Packing slip')),
+                                            ),
+                                            if (part?.billReady ?? false)
+                                              TextButton.icon(
+                                                onPressed: () => openPrintable(
+                                                    context,
+                                                    ref,
+                                                    () => ref
+                                                        .read(
+                                                            businessDataSourceProvider)
+                                                        .orderBillUrl(
+                                                            order.id)),
+                                                icon: const Icon(
+                                                    Icons.receipt_outlined,
+                                                    size: 18),
+                                                label: Text(tr('Bill')),
+                                              ),
+                                            const Spacer(),
+                                            if (canCancel)
+                                              TextButton(
+                                                onPressed: isBusy
+                                                    ? null
+                                                    : () => _confirmCancel(
+                                                        context, ref, order),
+                                                style: TextButton.styleFrom(
+                                                    foregroundColor:
+                                                        AppColors.error),
+                                                child: Text(tr('Cancel Order')),
+                                              ),
+                                          ],
+                                        ),
                                       ],
                                     ),
                                   ),

@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/reviews/presentation/providers/review_providers.dart';
@@ -10,6 +14,9 @@ import 'package:pooja_pasal/features/reviews/presentation/providers/review_provi
 /// submits it via [ReviewController] on confirm. Extracted out of
 /// TrackOrderPage so the dialog itself is reusable and the page doesn't
 /// carry review business logic.
+/// A review can carry a few photos of the item as it arrived.
+const _maxPhotos = 3;
+
 Future<void> showReviewDialog(
   BuildContext context,
   WidgetRef ref, {
@@ -18,6 +25,7 @@ Future<void> showReviewDialog(
 }) async {
   int rating = 5;
   final textController = TextEditingController();
+  final photos = <File>[];
 
   final submitted = await showDialog<bool>(
     context: context,
@@ -50,6 +58,44 @@ Future<void> showReviewDialog(
                   decoration: InputDecoration(
                       hintText: tr('Share your experience with this product')),
                 ),
+                const SizedBox(height: 12),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final photo in photos)
+                    Stack(clipBehavior: Clip.none, children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.file(photo,
+                            width: 56, height: 56, fit: BoxFit.cover),
+                      ),
+                      Positioned(
+                        right: -10,
+                        top: -10,
+                        child: IconButton(
+                          tooltip: tr('Remove'),
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.cancel, size: 20),
+                          onPressed: () =>
+                              setDialogState(() => photos.remove(photo)),
+                        ),
+                      ),
+                    ]),
+                  if (photos.length < _maxPhotos)
+                    OutlinedButton.icon(
+                      key: const ValueKey('review-add-photo'),
+                      onPressed: () async {
+                        final picked = await ImagePicker().pickMultiImage(
+                            maxWidth: 1600,
+                            maxHeight: 1600,
+                            imageQuality: 80,
+                            limit: _maxPhotos - photos.length);
+                        setDialogState(() => photos.addAll(picked
+                            .take(_maxPhotos - photos.length)
+                            .map((x) => File(x.path))));
+                      },
+                      icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                      label: Text(tr('Add photos')),
+                    ),
+                ]),
               ],
             ),
             actions: [
@@ -76,11 +122,17 @@ Future<void> showReviewDialog(
   }
 
   try {
+    final images = photos.isEmpty
+        ? const <String>[]
+        : await ref
+            .read(uploadServiceProvider)
+            .uploadImages(photos, folder: UploadFolders.reviewImages);
     await ref.read(reviewControllerProvider.notifier).submitReview(
           productId: item.productId,
           orderId: orderId,
           rating: rating,
           text: textController.text.trim(),
+          images: images,
         );
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)

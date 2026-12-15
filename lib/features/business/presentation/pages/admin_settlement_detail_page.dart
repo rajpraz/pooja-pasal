@@ -4,6 +4,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
+import 'package:pooja_pasal/core/widgets/open_link.dart';
 import 'package:pooja_pasal/features/business/domain/settlement.dart';
 import 'package:pooja_pasal/features/business/presentation/business_providers.dart';
 import 'package:pooja_pasal/features/business/presentation/widgets/statement_view.dart';
@@ -20,8 +21,21 @@ class AdminSettlementDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final statement = ref.watch(shopStatementProvider(sellerId));
     return Scaffold(
-      appBar:
-          AppBar(title: Text(statement.value?.shopName ?? tr('Settlement'))),
+      appBar: AppBar(
+          title: Text(statement.value?.shopName ?? tr('Settlement')),
+          actions: [
+            IconButton(
+              key: const ValueKey('statement-export'),
+              tooltip: tr('Download spreadsheet'),
+              icon: const Icon(Icons.download_rounded),
+              onPressed: () => openPrintable(
+                  context,
+                  ref,
+                  () => ref
+                      .read(businessDataSourceProvider)
+                      .settlementsCsvUrl(sellerId: sellerId)),
+            ),
+          ]),
       floatingActionButton: statement.value == null
           ? null
           : FloatingActionButton.extended(

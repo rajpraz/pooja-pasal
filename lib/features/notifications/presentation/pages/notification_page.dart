@@ -5,6 +5,7 @@ import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/services/push_notification_service.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -90,10 +91,15 @@ class NotificationsPage extends ConsumerWidget {
         ref.read(notificationRepositoryProvider).markRead(uid, n.id);
       }
     }
-    final orderId = group.first.orderId;
+    final first = group.first;
+    final orderId = first.orderId;
     if (orderId != null && orderId.isNotEmpty) {
       context.push(RouteNames.orderTrackingPath(orderId));
+      return;
     }
+    final route =
+        routeForPush(first.type, '', productId: first.productId ?? '');
+    if (route != RouteNames.notifications) context.push(route);
   }
 
   /// One group per order (newest update first), in the order of each

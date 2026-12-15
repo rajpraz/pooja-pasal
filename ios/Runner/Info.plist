@@ -73,7 +73,11 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose photos for your products, reviews and profile.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Take photos for your products, reviews and profile.</string>
+	<string>Take photos for your products, reviews and profile, and scan product barcodes.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Search for puja items by speaking.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Turns what you say into a product search.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

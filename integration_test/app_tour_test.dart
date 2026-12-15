@@ -83,7 +83,8 @@ Future<void> scrollTo(String text) async {
   for (var i = 0; i < 12; i++) {
     final f = find.textContaining(text).hitTestable();
     if (f.evaluate().isNotEmpty) {
-      await t.ensureVisible(f.first);
+      // Mid-screen, clear of the floating bottom bar.
+      await Scrollable.ensureVisible(f.evaluate().first, alignment: 0.4);
       await wait(const Duration(milliseconds: 400));
       return;
     }
@@ -174,6 +175,7 @@ void main() {
     await shot('buyer_wishlist');
     await tapTooltip('Profile');
     await shot('buyer_profile');
+    await scrollTo('Festival calendar');
     await tapText('Festival calendar');
     await shot('festival_calendar');
     await t.pageBack();

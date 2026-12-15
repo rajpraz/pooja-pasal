@@ -179,7 +179,7 @@ List<PlanLine> planFor(
         if (p.isActive &&
             !p.isOutOfStock &&
             !used.contains(p.id) &&
-            _matches(p, item.keywords))
+            matchesKeywords(p, item.keywords))
           p,
     ]..sort((a, b) => a.price.compareTo(b.price));
     final pick = candidates.firstOrNull;
@@ -191,7 +191,8 @@ List<PlanLine> planFor(
   return lines;
 }
 
-bool _matches(Product p, List<String> keywords) {
+/// Whether [p] (name, category or festival) mentions any of [keywords].
+bool matchesKeywords(Product p, List<String> keywords) {
   final text = '${p.name} ${p.category} ${p.festivalTag}'.toLowerCase();
   // "agarbatti" contains "batti": a diyo search must not pick incense.
   if (keywords.contains('batti') && text.contains('agarbatti')) {

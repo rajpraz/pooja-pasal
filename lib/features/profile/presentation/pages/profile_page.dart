@@ -244,6 +244,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         _ => null,
                       },
                     ),
+                  if (userDocAsync.value?.role == 'buyer')
+                    _tile(
+                        context,
+                        Icons.card_giftcard_outlined,
+                        tr('Invite friends'),
+                        () => context.push(RouteNames.referral)),
                   _tile(context, Icons.help_outline, tr('Help & Support'),
                       () => context.push(RouteNames.helpSupport)),
                   _tile(context, Icons.privacy_tip_outlined,

@@ -121,6 +121,11 @@ class AdminMorePage extends ConsumerWidget {
                 tr('Collections on the home screen'),
                 RouteNames.adminFestivals),
             _Item(
+                Icons.campaign_outlined,
+                tr('Festival offer'),
+                tr('Coupon, banner and notification in one go'),
+                RouteNames.adminCampaign),
+            _Item(
                 Icons.web_outlined,
                 tr('Home & Support'),
                 tr('Home banners, support contact and FAQs'),

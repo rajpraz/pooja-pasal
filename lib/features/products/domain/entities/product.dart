@@ -13,6 +13,9 @@ class Product {
   final DateTime? createdAt;
   final bool isActive;
   final String festivalTag;
+
+  /// Printed code (EAN/UPC or the seller's own) for scanning at the counter.
+  final String barcode;
   final double ratingAverage;
   final int ratingCount;
   final int lowStockThreshold;
@@ -33,6 +36,7 @@ class Product {
     required this.isActive,
     this.createdAt,
     this.festivalTag = '',
+    this.barcode = '',
     this.ratingAverage = 0,
     this.ratingCount = 0,
     this.lowStockThreshold = 5,
@@ -62,6 +66,7 @@ class Product {
       isActive: map.flag('isActive', true),
       createdAt: map.date('createdAt'),
       festivalTag: map.str('festivalTag'),
+      barcode: map.str('barcode'),
       // Maintained by the API as reviews come in.
       ratingAverage: map.dbl('ratingAverage'),
       ratingCount: map.integer('ratingCount'),
@@ -82,6 +87,7 @@ class Product {
       'stock': stock,
       'isActive': isActive,
       'festivalTag': festivalTag,
+      'barcode': barcode,
       'lowStockThreshold': lowStockThreshold,
     };
   }

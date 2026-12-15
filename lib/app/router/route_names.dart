@@ -75,7 +75,9 @@ class RouteNames {
   /// seller_dashboard_page.dart — so there is one route for the dashboard
   /// itself. Adding/editing a product is a genuine separate page.
   static const sellerDashboard = '/seller/dashboard';
+  static const referral = '/referral';
   static const sellerProductNew = '/seller/products/new';
+  static const sellerProductImport = '/seller/products/import';
   static const sellerProductEdit = '/seller/products/:productId/edit';
   static String sellerProductEditPath(String productId) =>
       '/seller/products/$productId/edit';
@@ -137,6 +139,7 @@ class RouteNames {
   static String adminSettlementPath(String sellerId) =>
       '/admin/settlements/$sellerId';
   static const adminFestivals = '/admin/festivals';
+  static const adminCampaign = '/admin/campaign';
 
   static const adminStorefront = '/admin/storefront';
 }

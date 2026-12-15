@@ -8,6 +8,7 @@ import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/widgets/barcode_scan_page.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/categories/domain/entities/category.dart';
@@ -75,6 +76,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
   final _priceController = TextEditingController();
   final _stockController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _barcodeController = TextEditingController();
   String? _category;
   String _festivalTag = '';
   bool _isSaving = false;
@@ -100,6 +102,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
       _priceController.text = existing.price.toString();
       _stockController.text = existing.stock.toString();
       _descriptionController.text = existing.description;
+      _barcodeController.text = existing.barcode;
       _category = existing.category.isEmpty ? null : existing.category;
       _festivalTag = existing.festivalTag;
       _existingImageUrls = List.of(existing.images);
@@ -221,6 +224,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
               : description,
           'category': category,
           'festivalTag': _festivalTag,
+          'barcode': _barcodeController.text.trim(),
           'images': images,
         });
       } else {
@@ -233,6 +237,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
           price: parsedPrice,
           category: category,
           festivalTag: _festivalTag,
+          barcode: _barcodeController.text.trim(),
           images: images,
           stock: parsedStock,
           sellerId: sellerId,
@@ -257,6 +262,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
     _priceController.dispose();
     _stockController.dispose();
     _descriptionController.dispose();
+    _barcodeController.dispose();
     super.dispose();
   }
 
@@ -377,6 +383,25 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(tr('Barcode (optional)'),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  TextField(
+                    key: const ValueKey('product-barcode'),
+                    controller: _barcodeController,
+                    decoration: InputDecoration(
+                      hintText: tr('Scan or type the code on the pack'),
+                      suffixIcon: IconButton(
+                        tooltip: tr('Scan barcode'),
+                        icon: const Icon(Icons.qr_code_scanner_rounded),
+                        onPressed: () async {
+                          final code = await scanBarcode(context);
+                          if (code != null) _barcodeController.text = code;
+                        },
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Text(tr('Category'),

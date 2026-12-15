@@ -6,6 +6,7 @@ import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
+import 'package:pooja_pasal/core/widgets/barcode_scan_page.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/open_link.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -156,6 +157,7 @@ class NewCounterSalePage extends ConsumerStatefulWidget {
 class _NewCounterSalePageState extends ConsumerState<NewCounterSalePage> {
   final _lines = <String, CounterLine>{};
   final _customer = TextEditingController();
+  final _search = TextEditingController();
   String _query = '';
   String _payment = 'cash';
   bool _saving = false;
@@ -163,6 +165,7 @@ class _NewCounterSalePageState extends ConsumerState<NewCounterSalePage> {
   @override
   void dispose() {
     _customer.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -185,6 +188,27 @@ class _NewCounterSalePageState extends ConsumerState<NewCounterSalePage> {
         _lines[product.id] = line.copyWith(qty: qty);
       }
     });
+  }
+
+  /// Adds one of the product with this barcode, then clears the search so
+  /// the next scan starts fresh.
+  void _addByBarcode(String code) {
+    final wanted = code.trim();
+    if (wanted.isEmpty) return;
+    final uid = ref.read(authRepositoryProvider).currentUser?.uid ?? '';
+    final all = ref.read(sellerProductsProvider(uid)).value ?? const [];
+    final product = all.where((p) => p.barcode == wanted).firstOrNull;
+    if (product == null) {
+      showMessage(context, tr('No product has barcode {0}', [wanted]));
+      return;
+    }
+    if (product.stock <= 0) {
+      showMessage(context, tr('{0} is sold out', [product.name]));
+      return;
+    }
+    _setQty(product, (_lines[product.id]?.qty ?? 0) + 1);
+    _search.clear();
+    setState(() => _query = '');
   }
 
   /// Bargaining happens: the price of a line can be changed for this sale.
@@ -244,10 +268,24 @@ class _NewCounterSalePageState extends ConsumerState<NewCounterSalePage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: TextField(
+            key: const ValueKey('pos-search'),
+            controller: _search,
             decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
-                hintText: tr('Search your products')),
+              prefixIcon: const Icon(Icons.search),
+              hintText: tr('Search or scan your products'),
+              suffixIcon: IconButton(
+                key: const ValueKey('pos-scan'),
+                tooltip: tr('Scan barcode'),
+                icon: const Icon(Icons.qr_code_scanner_rounded),
+                onPressed: () async {
+                  final code = await scanBarcode(context);
+                  if (code != null) _addByBarcode(code);
+                },
+              ),
+            ),
             onChanged: (v) => setState(() => _query = v.toLowerCase()),
+            // A USB/Bluetooth scanner types the code and presses enter.
+            onSubmitted: _addByBarcode,
           ),
         ),
         Expanded(
@@ -256,7 +294,10 @@ class _NewCounterSalePageState extends ConsumerState<NewCounterSalePage> {
             error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
             data: (all) {
               final list = all
-                  .where((p) => p.name.toLowerCase().contains(_query))
+                  .where((p) =>
+                      p.name.toLowerCase().contains(_query) ||
+                      (p.barcode.isNotEmpty &&
+                          p.barcode.toLowerCase() == _query.trim()))
                   .toList();
               return ListView.builder(
                 padding: const EdgeInsets.all(8),

@@ -7,6 +7,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/features/addresses/presentation/pages/addresses_page.dart';
+import 'package:pooja_pasal/features/admin/campaigns/festival_campaign_page.dart';
 import 'package:pooja_pasal/features/admin/categories/presentation/pages/admin_categories_page.dart';
 import 'package:pooja_pasal/features/admin/dashboard/presentation/pages/admin_dashboard_page.dart';
 import 'package:pooja_pasal/features/admin/more/admin_more_page.dart';
@@ -59,10 +60,12 @@ import 'package:pooja_pasal/features/products/presentation/pages/search_page.dar
 import 'package:pooja_pasal/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:pooja_pasal/features/profile/presentation/pages/help_support_page.dart';
 import 'package:pooja_pasal/features/profile/presentation/pages/profile_page.dart';
+import 'package:pooja_pasal/features/referral/referral_page.dart';
 import 'package:pooja_pasal/features/repeat_orders/new_repeat_order_page.dart';
 import 'package:pooja_pasal/features/repeat_orders/repeat_orders_page.dart';
 import 'package:pooja_pasal/features/seller/dashboard/presentation/pages/seller_dashboard_page.dart';
 import 'package:pooja_pasal/features/seller/products/presentation/pages/add_product_page.dart';
+import 'package:pooja_pasal/features/seller/products/presentation/pages/product_import_page.dart';
 import 'package:pooja_pasal/features/shops/presentation/pages/shop_page.dart';
 import 'package:pooja_pasal/features/shops/presentation/pages/shop_profile_edit_page.dart';
 import 'package:pooja_pasal/features/wishlist/presentation/pages/wishlist_page.dart';
@@ -196,11 +199,18 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           path: RouteNames.helpSupport,
           builder: (context, state) => const HelpSupportPage()),
       GoRoute(
+          path: RouteNames.referral,
+          builder: (context, state) => const ReferralPage()),
+      GoRoute(
           path: RouteNames.sellerDashboard,
           builder: (context, state) => const SellerDashboardPage()),
       GoRoute(
         path: RouteNames.sellerProductNew,
         builder: (context, state) => const AddProductPage(),
+      ),
+      GoRoute(
+        path: RouteNames.sellerProductImport,
+        builder: (context, state) => const ProductImportPage(),
       ),
       GoRoute(
         path: RouteNames.sellerProductEdit,
@@ -347,6 +357,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: RouteNames.adminFestivals,
           builder: (context, state) => const AdminFestivalsPage()),
+      GoRoute(
+          path: RouteNames.adminCampaign,
+          builder: (context, state) => const FestivalCampaignPage()),
       GoRoute(
           path: RouteNames.adminStorefront,
           builder: (context, state) => const AdminStorefrontPage()),

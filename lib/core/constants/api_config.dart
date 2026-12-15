@@ -25,6 +25,10 @@ abstract final class ApiConfig {
   static Uri productShareUrl(String productId) =>
       Uri.parse('${baseUrl.replaceFirst(RegExp(r'/api/?$'), '')}/p/$productId');
 
+  /// Where friends get the app.
+  static final Uri appStoreUrl = Uri.parse(
+      'https://play.google.com/store/apps/details?id=com.intopros.poojapasal');
+
   /// The public privacy policy page the API serves next to `/api`.
   static Uri get privacyPolicyUrl =>
       Uri.parse('${baseUrl.replaceFirst(RegExp(r'/api/?$'), '')}/privacy');

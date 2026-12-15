@@ -223,3 +223,55 @@ class FestivalBanner extends ConsumerWidget {
     );
   }
 }
+
+/// Today's date in both calendars, and the next vrat (Ekadashi, Purnima):
+/// the daily reason to glance at Home. Tap for the full calendar.
+class TodayStrip extends ConsumerWidget {
+  const TodayStrip({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = AppColors.of(context);
+    final today = DateTime.now();
+    final vrat = (ref.watch(calendarProvider).value ?? const [])
+        .where((e) => !e.isFestival && e.daysFrom(today) >= 0)
+        .firstOrNull;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.lg),
+      child: InkWell(
+        key: const ValueKey('today-strip'),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        onTap: () => context.push(RouteNames.calendar),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+          child: Row(
+            children: [
+              PujaGlyphView(PujaGlyph.sunRiver,
+                  size: 22, color: colors.accentStrong, accent: colors.accent),
+              const SizedBox(width: AppSpace.sm),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(
+                        text: S.of(context).day(today),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600, color: colors.text)),
+                    if (vrat != null)
+                      TextSpan(
+                          text: '  ·  ${vrat.shownName} '
+                              '${daysAwayLabel(vrat.daysFrom(today))}',
+                          style: TextStyle(color: colors.muted)),
+                  ]),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: AppText.small),
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, size: 18, color: colors.muted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

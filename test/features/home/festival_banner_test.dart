@@ -74,4 +74,25 @@ void main() {
         width: 320);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('today shows both calendars and the next vrat', (tester) async {
+    tester.view.physicalSize = const Size(360, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        calendarProvider.overrideWith((ref) => Stream.value([
+              CalendarEvent(
+                  id: 'e', name: 'Ekadashi', kind: 'ekadashi', date: inDays(3)),
+            ])),
+      ],
+      child: MaterialApp(
+          theme: AppTheme.light(), home: const Scaffold(body: TodayStrip())),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ekadashi in 3 days'), findsOneWidget);
+    // Both calendars: "Tue, 15 Dec 2026 (30 Mangsir 2083)".
+    expect(find.textContaining(RegExp(r'\(\d+ \w+ \d{4}\)')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

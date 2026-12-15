@@ -275,7 +275,7 @@ AppFunctionException apiErrorFrom(int statusCode, dynamic payload) {
         ? tr('Something went wrong. Please try again.')
         : tr('This request could not be completed.');
   }
-  return AppFunctionException(code, message);
+  return AppFunctionException(code, message, payload);
 }
 
 final tokenStoreProvider = Provider<TokenStore>((ref) => TokenStore());

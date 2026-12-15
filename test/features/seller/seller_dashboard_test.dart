@@ -13,6 +13,7 @@ import 'package:pooja_pasal/features/products/presentation/providers/product_pro
 import 'package:pooja_pasal/features/seller/dashboard/domain/entities/seller_dashboard_stats.dart';
 import 'package:pooja_pasal/features/seller/dashboard/presentation/pages/seller_dashboard_page.dart';
 import 'package:pooja_pasal/features/seller/dashboard/presentation/providers/seller_dashboard_stats_provider.dart';
+import 'package:pooja_pasal/features/seller/dashboard/presentation/widgets/festival_plan_card.dart';
 
 import '../../support/fakes.dart';
 
@@ -58,6 +59,11 @@ void main() {
             const AuthSession(uid: 's1', email: 'shop@example.com'))),
         sellerDashboardStatsProvider('s1').overrideWithValue(AsyncData(stats)),
         productRepositoryProvider.overrideWithValue(products),
+        festivalPlanProvider.overrideWith((ref) async => FestivalPlan('Tihar',
+                'Tihar', DateTime.now().add(const Duration(days: 20)), [
+              const FestivalPlanItem('p1', 'Brass Diya', 10, 45, 35),
+              const FestivalPlanItem('p2', 'Garland', 50, 20, 0),
+            ])),
         sellerProductsProvider('s1').overrideWith((ref) => Stream.value([
               Product.fromJson(const {
                 'id': 'p1',
@@ -191,4 +197,15 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('the festival card restocks to last year\'s sales',
+      (tester) async {
+    await pump(tester, const SellerDashboardStats());
+    await tester.ensureVisible(find.byKey(const ValueKey('festival-plan')));
+    expect(find.text('Getting ready for Tihar'), findsOneWidget);
+    expect(find.text('10 in stock · sold 45 last year'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('plan-restock-p1')));
+    await tester.pumpAndSettle();
+    expect(products.restocks, ['p1 +35']);
+  });
 }

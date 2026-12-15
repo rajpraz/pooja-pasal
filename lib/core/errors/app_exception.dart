@@ -6,7 +6,11 @@
 class AppFunctionException implements Exception {
   final String code;
   final String message;
-  const AppFunctionException(this.code, this.message);
+
+  /// The API's response body, for callers that show more than [message]
+  /// (e.g. per-row problems from a CSV import).
+  final Object? details;
+  const AppFunctionException(this.code, this.message, [this.details]);
 
   bool get isAuthError =>
       code == 'unauthenticated' || code == 'permission-denied';

@@ -60,6 +60,8 @@ dependencies:
   local_auth: ^3.0.2
   firebase_crashlytics: ^5.4.1
   share_plus: ^12.0.2
+  file_picker: ^11.0.3
+  mobile_scanner: ^7.5.1
 
 dev_dependencies:
   flutter_test:

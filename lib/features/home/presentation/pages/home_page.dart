@@ -198,6 +198,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
                   // What the buyer is most likely here for, before browsing:
                   // the next festival, and their last order in one tap.
+                  const TodayStrip(),
                   const FestivalBanner(),
                   const OrderAgainCard(),
                   const _PlannerCard(),

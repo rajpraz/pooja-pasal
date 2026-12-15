@@ -22,6 +22,7 @@ import 'package:pooja_pasal/features/products/presentation/providers/product_pro
 import 'package:pooja_pasal/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:pooja_pasal/features/seller/dashboard/domain/entities/seller_dashboard_stats.dart';
 import 'package:pooja_pasal/features/seller/dashboard/presentation/providers/seller_dashboard_stats_provider.dart';
+import 'package:pooja_pasal/features/seller/dashboard/presentation/widgets/festival_plan_card.dart';
 import 'package:pooja_pasal/features/seller/orders/presentation/pages/seller_orders_page.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
@@ -144,7 +145,15 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       extendBody: true,
-      appBar: AppBar(title: Text(titles[_tab])),
+      appBar: AppBar(title: Text(titles[_tab]), actions: [
+        if (_tab == 1)
+          IconButton(
+            key: const ValueKey('seller-import'),
+            tooltip: tr('Import products'),
+            icon: const Icon(Icons.upload_file_rounded),
+            onPressed: () => context.push(RouteNames.sellerProductImport),
+          ),
+      ]),
       floatingActionButton: _tab == 1
           ? FloatingActionButton(
               tooltip: tr('Add Product'),
@@ -359,8 +368,24 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                   label: tr('Shipped Orders'),
                   value: '${stats.shippedOrders}')),
         ]),
+        FestivalPlanCard(onRestock: _restockForFestival),
       ],
     );
+  }
+
+  /// "Add 35" on the festival card: last year's sales, less what's in stock.
+  Future<void> _restockForFestival(String productId, int amount) async {
+    try {
+      await ref.read(productRepositoryProvider).adjustStock(productId, amount);
+      ref.invalidate(festivalPlanProvider);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Added {0} to stock', [amount]))));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
+    }
   }
 
   /// A tappable line in the to-do list.
@@ -414,11 +439,17 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
               title: tr('No products yet'),
               subtitle:
                   tr('Add your own pooja items and let buyers discover them.'),
-              action: FilledButton.icon(
-                onPressed: () => context.push(RouteNames.sellerProductNew),
-                icon: const Icon(Icons.add),
-                label: Text(tr('Add your first item')),
-              ),
+              action: Column(mainAxisSize: MainAxisSize.min, children: [
+                FilledButton.icon(
+                  onPressed: () => context.push(RouteNames.sellerProductNew),
+                  icon: const Icon(Icons.add),
+                  label: Text(tr('Add your first item')),
+                ),
+                TextButton(
+                  onPressed: () => context.push(RouteNames.sellerProductImport),
+                  child: Text(tr('Or import many from a spreadsheet')),
+                ),
+              ]),
             );
           }
           return ListView.builder(

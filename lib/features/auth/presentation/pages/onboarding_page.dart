@@ -228,6 +228,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                             children: [
                               Text(slide.title,
                                   style: TextStyle(
+                                      fontFamily: AppText.headingFamily,
+                                      fontFamilyFallback:
+                                          AppText.headingFallback,
                                       fontSize: AppText.display,
                                       height: 1.18,
                                       letterSpacing: -0.4,

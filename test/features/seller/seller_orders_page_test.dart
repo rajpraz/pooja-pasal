@@ -75,7 +75,7 @@ void main() {
 
   testWidgets('moves a COD order forward', (tester) async {
     await pump(tester, [_order('o1aaaaaaaa')]);
-    await tester.tap(find.text('Mark as Confirmed'));
+    await tester.tap(find.text('Confirm order'));
     await tester.pumpAndSettle();
     expect(orders.statusChanges, ['o1aaaaaaaa→confirmed']);
   });
@@ -83,7 +83,7 @@ void main() {
   testWidgets('an unpaid Khalti order is confirmed by its payment, not by hand',
       (tester) async {
     await pump(tester, [_order('o2bbbbbbbb', method: 'khalti')]);
-    expect(find.text('Mark as Confirmed'), findsNothing);
+    expect(find.text('Confirm order'), findsNothing);
     expect(find.text('Cancel Order'), findsOneWidget,
         reason: 'the seller can still cancel');
   });

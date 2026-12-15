@@ -35,6 +35,8 @@ class RelatedProductsRow extends ConsumerWidget {
           children: [
             Text(tr('You may also like'),
                 style: TextStyle(
+                    fontFamily: AppText.headingFamily,
+                    fontFamilyFallback: AppText.headingFallback,
                     fontSize: AppText.subtitle,
                     fontWeight: FontWeight.bold,
                     color: AppColors.text)),

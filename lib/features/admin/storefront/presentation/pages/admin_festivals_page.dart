@@ -9,6 +9,7 @@ import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
+import 'package:pooja_pasal/core/widgets/puja_glyph.dart';
 import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/festival.dart';
 import 'package:pooja_pasal/features/storefront/presentation/providers/storefront_providers.dart';
@@ -116,21 +117,17 @@ class AdminFestivalsPage extends ConsumerWidget {
                           ),
                         ),
                         child: f.imageUrl.isEmpty
-                            ? Text(
-                                f.name.trim().isEmpty
-                                    ? '?'
-                                    : f.name.trim().characters.first,
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: AppText.headline,
-                                    fontWeight: FontWeight.w800))
+                            ? PujaGlyphView.onColour(
+                                PujaGlyph.forFestival(f.name),
+                                size: 36)
                             : Image.network(f.imageUrl,
                                 width: 52,
                                 height: 52,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Icon(
-                                    Icons.celebration_outlined,
-                                    color: Colors.white)),
+                                errorBuilder: (_, __, ___) =>
+                                    PujaGlyphView.onColour(
+                                        PujaGlyph.forFestival(f.name),
+                                        size: 36)),
                       ),
                     ),
                     const SizedBox(width: 12),

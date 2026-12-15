@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/widgets/puja_glyph.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/festival.dart';
 
 /// A festival collection card: the admin's photo (darkened for legible
@@ -52,9 +53,11 @@ class FestivalTile extends StatelessWidget {
                   )
                 else
                   Align(
-                    alignment: const Alignment(0.7, -0.5),
-                    child: Icon(Icons.temple_hindu,
-                        color: Colors.white24, size: large ? 56 : 36),
+                    alignment:
+                        Alignment(large ? 0.82 : 0, large ? -0.6 : -0.62),
+                    child: PujaGlyphView.onColour(
+                        PujaGlyph.forFestival(festival.name),
+                        size: large ? 76 : 54),
                   ),
                 Positioned(
                   left: 10,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
+import 'package:pooja_pasal/core/widgets/puja_glyph.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/festival.dart';
@@ -117,9 +118,11 @@ class _FestivalHero extends StatelessWidget {
               errorWidget: (_, __, ___) => const SizedBox.shrink(),
             )
           else
-            const Align(
-              alignment: Alignment(0.85, 0),
-              child: Icon(Icons.temple_hindu, color: Colors.white24, size: 56),
+            Align(
+              alignment: const Alignment(0.88, 0),
+              child: PujaGlyphView.onColour(
+                  PujaGlyph.forFestival(festival.name),
+                  size: 92),
             ),
           Padding(
             padding: const EdgeInsets.all(18),
@@ -130,6 +133,8 @@ class _FestivalHero extends StatelessWidget {
                 Text(festival.name,
                     style: const TextStyle(
                         color: Colors.white,
+                        fontFamily: AppText.headingFamily,
+                        fontFamilyFallback: AppText.headingFallback,
                         fontSize: AppText.headline,
                         fontWeight: FontWeight.bold)),
                 if (festival.tagline.isNotEmpty) ...[

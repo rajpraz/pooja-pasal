@@ -29,7 +29,10 @@ class CheckoutSection extends StatelessWidget {
         children: [
           Text(title,
               style: const TextStyle(
-                  fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
+                  fontFamily: AppText.headingFamily,
+                  fontFamilyFallback: AppText.headingFallback,
+                  fontSize: AppText.subtitle,
+                  fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
           child,
         ],
@@ -557,7 +560,10 @@ class OrderSummaryCard extends StatelessWidget {
         children: [
           Text(s.orderSummary,
               style: const TextStyle(
-                  fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
+                  fontFamily: AppText.headingFamily,
+                  fontFamilyFallback: AppText.headingFallback,
+                  fontSize: AppText.subtitle,
+                  fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           _row(s.subtotal, money2(totals.subtotal)),
           if (totals.bundleDiscount > 0)

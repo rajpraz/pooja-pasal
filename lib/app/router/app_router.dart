@@ -49,6 +49,7 @@ import 'package:pooja_pasal/features/notifications/presentation/pages/notificati
 import 'package:pooja_pasal/features/orders/presentation/pages/order_history_page.dart';
 import 'package:pooja_pasal/features/orders/presentation/pages/track_order_page.dart';
 import 'package:pooja_pasal/features/payments/presentation/pages/esewa_payment_page.dart';
+import 'package:pooja_pasal/features/products/domain/product_preview.dart';
 import 'package:pooja_pasal/features/products/presentation/pages/all_products_page.dart';
 import 'package:pooja_pasal/features/products/presentation/pages/festival_collection_page.dart';
 import 'package:pooja_pasal/features/products/presentation/pages/product_detail_page.dart';
@@ -139,8 +140,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           builder: (context, state) => const SearchPage()),
       GoRoute(
         path: RouteNames.productDetail,
-        builder: (context, state) =>
-            ProductDetailPage(productId: state.pathParameters['productId']!),
+        builder: (context, state) => ProductDetailPage(
+            productId: state.pathParameters['productId']!,
+            // Absent when opened from a link or a notification.
+            preview: switch (state.extra) {
+              final ProductPreview preview => preview,
+              _ => null,
+            }),
       ),
       GoRoute(
           path: RouteNames.festivals,

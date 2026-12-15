@@ -1,34 +1,35 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
+import 'package:pooja_pasal/core/widgets/puja_glyph.dart';
 
-/// Look of a product family: an icon and a two-tone gradient. Used for
+/// Look of a product family: a drawing and a two-tone gradient. Used for
 /// category tiles and for product artwork when a product has no photo, so
 /// a catalogue without photos still reads as distinct, intentional items
 /// rather than a wall of identical placeholders.
 class CategoryVisual {
-  final IconData icon;
+  final PujaGlyph glyph;
   final Color from;
   final Color to;
 
-  const CategoryVisual(this.icon, this.from, this.to);
+  const CategoryVisual(this.glyph, this.from, this.to);
 
   static const _kits =
-      CategoryVisual(Icons.card_giftcard, Color(0xFFFFB36B), Color(0xFFE8590C));
+      CategoryVisual(PujaGlyph.thali, Color(0xFFFFB36B), Color(0xFFE8590C));
   static const _flowers =
-      CategoryVisual(Icons.local_florist, Color(0xFFFFC94D), Color(0xFFF08A24));
+      CategoryVisual(PujaGlyph.marigold, Color(0xFFFFC94D), Color(0xFFF08A24));
   static const _incense =
-      CategoryVisual(Icons.spa, Color(0xFFC9A6E8), Color(0xFF7D4FB0));
-  static const _brass = CategoryVisual(
-      Icons.emoji_objects_outlined, Color(0xFFF2D27A), Color(0xFFB8872A));
+      CategoryVisual(PujaGlyph.incense, Color(0xFFC9A6E8), Color(0xFF7D4FB0));
+  static const _brass =
+      CategoryVisual(PujaGlyph.kalash, Color(0xFFF2D27A), Color(0xFFB8872A));
   static const _idols =
-      CategoryVisual(Icons.temple_hindu, Color(0xFFF59E8B), Color(0xFF9C2A2A));
-  static const _prasad = CategoryVisual(
-      Icons.cookie_outlined, Color(0xFFF7C59F), Color(0xFFC2703D));
-  static const _diyas = CategoryVisual(
-      Icons.local_fire_department, Color(0xFFFFD08A), Color(0xFFE2571E));
+      CategoryVisual(PujaGlyph.murti, Color(0xFFF59E8B), Color(0xFF9C2A2A));
+  static const _prasad =
+      CategoryVisual(PujaGlyph.prasad, Color(0xFFF7C59F), Color(0xFFC2703D));
+  static const _diyas =
+      CategoryVisual(PujaGlyph.diya, Color(0xFFFFD08A), Color(0xFFE2571E));
   static const _other =
-      CategoryVisual(Icons.auto_awesome, Color(0xFFF5B9A0), Color(0xFF7A1E1E));
+      CategoryVisual(PujaGlyph.bell, Color(0xFFF5B9A0), Color(0xFF7A1E1E));
 
   /// Picks the visual from the category name, falling back to keywords in
   /// [hint] (usually the product name) for lines that don't carry a
@@ -76,7 +77,7 @@ class ProductImage extends StatelessWidget {
   final double? height;
   final BorderRadius borderRadius;
 
-  /// Icon size as a fraction of the shorter side.
+  /// Drawing size as a fraction of the shorter side.
   final double iconScale;
 
   const ProductImage({
@@ -143,13 +144,17 @@ class _Artwork extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // A large faint echo of the icon for texture.
+              // A large faint echo of the drawing for texture.
               Positioned(
-                right: -side * 0.12,
+                right: -side * 0.14,
                 bottom: -side * 0.14,
-                child: Icon(visual.icon,
-                    size: side * 0.75,
-                    color: Colors.white.withValues(alpha: 0.14)),
+                child: Opacity(
+                  opacity: 0.14,
+                  child: PujaGlyphView(visual.glyph,
+                      size: side * 0.72,
+                      color: Colors.white,
+                      accent: Colors.white),
+                ),
               ),
               Center(
                 child: Container(
@@ -158,9 +163,10 @@ class _Artwork extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: Colors.white.withValues(alpha: 0.28),
                   ),
-                  child: Icon(visual.icon,
+                  child: PujaGlyphView(visual.glyph,
                       size: side * iconScale,
-                      color: Colors.white.withValues(alpha: 0.95)),
+                      color: Colors.white,
+                      accent: Color.lerp(visual.from, Colors.white, 0.35)!),
                 ),
               ),
             ],
@@ -171,34 +177,35 @@ class _Artwork extends StatelessWidget {
   }
 }
 
-/// A category's icon as a flat, softly tinted tile in that family's colour
-/// (home quick links, the categories grid). Quiet on purpose: the hue tells
-/// families apart without a gradient or glow competing with the page.
+/// A category's drawing on a flat, softly tinted tile in that family's
+/// colour (home quick links, the categories grid, search). Quiet on purpose:
+/// the hue tells families apart without a gradient competing with the page.
 class CategoryBadge extends StatelessWidget {
   final String category;
   final double size;
-  final IconData? icon;
 
-  const CategoryBadge(
-      {super.key, required this.category, this.size = 48, this.icon});
+  const CategoryBadge({super.key, required this.category, this.size = 48});
 
   @override
   Widget build(BuildContext context) {
     final visual = CategoryVisual.of(category);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    // The family's deep tone; lifted in dark mode to stay readable.
+    final tone =
+        isDark ? Color.lerp(visual.to, Colors.white, 0.35)! : visual.to;
     return Container(
       width: size,
       height: size,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * 0.3),
         color: visual.to.withValues(alpha: isDark ? 0.22 : 0.12),
       ),
-      child: Icon(icon ?? visual.icon,
-          // The family's deep tone; lifted in dark mode to stay readable.
-          color: isDark
-              ? Color.lerp(visual.to, Colors.white, 0.35)
-              : visual.to,
-          size: size * 0.5),
+      child: PujaGlyphView(visual.glyph,
+          size: size * 0.64,
+          color: tone,
+          accent:
+              Color.lerp(tone, isDark ? Colors.black : Colors.white, 0.45)!),
     );
   }
 }

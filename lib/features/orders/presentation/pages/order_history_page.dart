@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
-import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
+import 'package:pooja_pasal/features/orders/domain/order_labels.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
@@ -18,38 +18,6 @@ import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 class OrderHistoryPage extends ConsumerWidget {
   const OrderHistoryPage({super.key});
-
-  Color _statusColor(String status) {
-    switch (status) {
-      case 'confirmed':
-      case 'processing':
-        return AppColors.khaltiPurple;
-      case 'shipped':
-        return AppColors.fonepayBlue;
-      case 'delivered':
-        return AppColors.success;
-      case 'cancelled':
-      case 'returned':
-      case 'refunded':
-        return AppColors.error;
-      default:
-        return AppColors.accent;
-    }
-  }
-
-  Color _paymentColor(String paymentStatus) {
-    switch (paymentStatus) {
-      case 'paid':
-        return AppColors.success;
-      case 'failed':
-        return AppColors.error;
-      case 'refunded':
-      case 'partially_refunded':
-        return AppColors.muted;
-      default:
-        return AppColors.accent;
-    }
-  }
 
   String _formatDate(DateTime? date) {
     if (date == null) return '';
@@ -108,7 +76,6 @@ class OrderHistoryPage extends ConsumerWidget {
                   final order = orders[index];
                   final first = order.items.isEmpty ? null : order.items.first;
                   final more = order.items.length - 1;
-                  final statusColor = _statusColor(order.status);
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Material(
@@ -161,46 +128,30 @@ class OrderHistoryPage extends ConsumerWidget {
                                 ],
                               ),
                               const SizedBox(height: 12),
+                              // Where the order is, then the money: two
+                              // different things, each in plain words.
                               Row(
                                 children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          statusColor.withValues(alpha: 0.12),
-                                      borderRadius:
-                                          BorderRadius.circular(AppRadius.xl),
-                                    ),
+                                  StatusChip(
+                                      label: orderStatusLabel(order.status,
+                                          pickup: order.isPickup),
+                                      color: orderStatusTone(order.status)),
+                                  const SizedBox(width: AppSpace.sm),
+                                  Expanded(
                                     child: Text(
-                                        S.of(context).status(order.status,
-                                            pickup: order.isPickup),
+                                        paymentStatusLabel(order.paymentMethod,
+                                            order.paymentStatus),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                            color: statusColor,
-                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.muted,
                                             fontSize: AppText.small)),
                                   ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                      tr('Order #{0}',
-                                          [shortOrderId(order.id)]),
+                                  const SizedBox(width: AppSpace.sm),
+                                  Text('#${shortOrderId(order.id)}',
                                       style: TextStyle(
                                           color: AppColors.muted,
                                           fontSize: AppText.small)),
-                                  const Spacer(),
-                                  Icon(Icons.circle,
-                                      size: 6,
-                                      color:
-                                          _paymentColor(order.paymentStatus)),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                      _capitalised(trCode(order.paymentStatus)
-                                          .replaceAll('_', ' ')),
-                                      style: TextStyle(
-                                          color: _paymentColor(
-                                              order.paymentStatus),
-                                          fontSize: AppText.small,
-                                          fontWeight: FontWeight.w600)),
                                 ],
                               ),
                             ],
@@ -265,6 +216,3 @@ class _Thumbnails extends StatelessWidget {
     );
   }
 }
-
-String _capitalised(String text) =>
-    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);

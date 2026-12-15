@@ -152,7 +152,7 @@ void main() {
         ))));
 
     expect(find.textContaining('Delivered'), findsOneWidget);
-    expect(find.textContaining('Pending'), findsOneWidget);
+    expect(find.textContaining('Waiting to confirm'), findsOneWidget);
     expect(find.text('Bill'), findsOneWidget, reason: 'only the delivered one');
     await tester.tap(find.text('Bill'));
     await tester.pumpAndSettle();

@@ -35,6 +35,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
 
     (context as Element).visitChildren(visit);
   }
+
   @override
   void initState() {
     super.initState();

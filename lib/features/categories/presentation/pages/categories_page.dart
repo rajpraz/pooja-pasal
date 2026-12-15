@@ -191,32 +191,14 @@ class CategoryProductsPage extends ConsumerWidget {
                   ),
                   child: Row(
                     children: [
-                      ClipRRect(
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(AppRadius.lg),
-                          bottomLeft: Radius.circular(AppRadius.lg),
-                        ),
-                        child: product.image.isEmpty
-                            ? Container(
-                                width: 110,
-                                height: 110,
-                                color: colors.card,
-                                child: Icon(Icons.temple_hindu,
-                                    color: colors.primary),
-                              )
-                            : Image.network(
-                                product.image,
-                                width: 110,
-                                height: 110,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Container(
-                                  width: 110,
-                                  height: 110,
-                                  color: colors.card,
-                                  child: Icon(Icons.temple_hindu,
-                                      color: colors.primary),
-                                ),
-                              ),
+                      ProductImage(
+                        url: product.image,
+                        category: product.category,
+                        name: product.name,
+                        width: 110,
+                        height: 110,
+                        borderRadius: const BorderRadius.horizontal(
+                            left: Radius.circular(AppRadius.lg)),
                       ),
                       Expanded(
                         child: Padding(

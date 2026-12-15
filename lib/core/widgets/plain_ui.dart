@@ -45,9 +45,8 @@ class SectionTitle extends StatelessWidget {
           ],
           Expanded(
             child: Text(text,
-                style: TextStyle(
-                    fontSize: accentBar ? AppText.title : AppText.subtitle,
-                    fontWeight: accentBar ? FontWeight.w800 : FontWeight.w700,
+                style: AppText.heading(
+                    accentBar ? AppText.title : AppText.subtitle,
                     color: colors.text)),
           ),
           if (action != null)
@@ -60,8 +59,7 @@ class SectionTitle extends StatelessWidget {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 textStyle: TextStyle(
                     fontSize: accentBar ? AppText.small : AppText.bodySmall,
-                    fontWeight:
-                        accentBar ? FontWeight.w700 : FontWeight.w600),
+                    fontWeight: accentBar ? FontWeight.w700 : FontWeight.w600),
               ),
               child: actionIcon == null
                   ? Text(action!)

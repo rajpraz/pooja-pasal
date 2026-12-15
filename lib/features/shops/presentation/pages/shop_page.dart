@@ -195,6 +195,8 @@ class _ShopBody extends ConsumerWidget {
 
   Widget _heading(String text) => Text(text,
       style: TextStyle(
+          fontFamily: AppText.headingFamily,
+          fontFamilyFallback: AppText.headingFallback,
           fontSize: AppText.title,
           fontWeight: FontWeight.w800,
           color: AppColors.text));

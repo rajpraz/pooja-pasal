@@ -246,12 +246,13 @@ class AdminFilterChips<T> extends StatelessWidget {
                   : label(value)),
               selected: isSelected,
               onSelected: (_) => onSelected(value),
-              selectedColor: AppColors.accent,
+              selectedColor: AppColors.accentStrong,
               backgroundColor: AppColors.surface,
               side: BorderSide(
-                  color: isSelected ? AppColors.accent : AppColors.border),
+                  color:
+                      isSelected ? AppColors.accentStrong : AppColors.border),
               labelStyle: TextStyle(
-                  color: isSelected ? Colors.white : AppColors.text,
+                  color: isSelected ? AppColors.onAccent : AppColors.text,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   fontSize: AppText.small),
             );

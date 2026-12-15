@@ -6,6 +6,7 @@ import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/plain_ui.dart';
+import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/search_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_card.dart';
@@ -112,9 +113,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             children: [
               Expanded(
                 child: Text(text,
-                    style: TextStyle(
-                        fontSize: AppText.body,
-                        fontWeight: FontWeight.w700,
+                    style: AppText.heading(AppText.subtitle,
                         color: AppColors.text)),
               ),
               if (action != null) action,
@@ -126,6 +125,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               ? null
               : Icon(icon, size: 16, color: AppColors.muted),
           label: Text(label),
+          // The rows' own spacing is enough; no extra invisible padding.
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           onPressed: () => _searchFor(label),
         );
 
@@ -159,11 +160,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         ),
         if (categories.isNotEmpty) ...[
           heading(tr('Browse categories')),
-          plainRows(indent: 46, [
+          plainRows(indent: 62, [
             for (final c in categories)
               PlainRow(
-                leading: Icon(Icons.grid_view_rounded,
-                    size: 20, color: AppColors.muted),
+                leading: CategoryBadge(category: c.name, size: 36),
                 title: tr(c.name),
                 subtitle: switch (c.productCount) {
                   null => null,

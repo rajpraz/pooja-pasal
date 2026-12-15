@@ -62,6 +62,7 @@ class StatementView extends StatelessWidget {
             ]),
           ),
         ),
+        const SizedBox(height: AppSpace.md),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -87,6 +88,7 @@ class StatementView extends StatelessWidget {
           _heading(tr('Payments')),
           for (final p in statement.payouts)
             Card(
+              margin: const EdgeInsets.only(bottom: AppSpace.sm),
               child: ListTile(
                 dense: true,
                 leading: Icon(p.toSeller
@@ -108,6 +110,7 @@ class StatementView extends StatelessWidget {
               style: TextStyle(color: AppColors.muted)),
         for (final e in statement.entries)
           Card(
+            margin: const EdgeInsets.only(bottom: AppSpace.sm),
             child: ListTile(
               dense: true,
               title: Text(tr('Order {0}', [shortOrderId(e.orderId)])),
@@ -132,7 +135,10 @@ class StatementView extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
         child: Text(text,
             style: const TextStyle(
-                fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
+                fontFamily: AppText.headingFamily,
+                fontFamilyFallback: AppText.headingFallback,
+                fontSize: AppText.subtitle,
+                fontWeight: FontWeight.bold)),
       );
 
   Widget _row(String label, String value, {bool bold = false}) => Padding(

@@ -171,12 +171,8 @@ class CartPage extends ConsumerWidget {
               ),
               if (lines.isNotEmpty)
                 Container(
-                  padding: EdgeInsets.fromLTRB(
-                      16,
-                      16,
-                      16,
-                      16 +
-                          (inShell ? CurvyNavBar.clearance(context) : 0)),
+                  padding: EdgeInsets.fromLTRB(16, 16, 16,
+                      16 + (inShell ? CurvyNavBar.clearance(context) : 0)),
                   decoration: BoxDecoration(
                     color: colors.surface,
                     boxShadow: [

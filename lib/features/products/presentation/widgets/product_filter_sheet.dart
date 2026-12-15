@@ -66,7 +66,10 @@ class _ProductFilterSheetState extends ConsumerState<_ProductFilterSheet> {
               children: [
                 Text(tr('Filter & Sort'),
                     style: const TextStyle(
-                        fontSize: AppText.title, fontWeight: FontWeight.bold)),
+                        fontFamily: AppText.headingFamily,
+                        fontFamilyFallback: AppText.headingFallback,
+                        fontSize: AppText.title,
+                        fontWeight: FontWeight.bold)),
                 TextButton(
                   onPressed: () => setState(() {
                     _draft = const ProductFilter();

@@ -68,7 +68,10 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
         if (info.faqs.isNotEmpty) ...[
           Text(tr('Frequently Asked Questions'),
               style: const TextStyle(
-                  fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
+                  fontFamily: AppText.headingFamily,
+                  fontFamilyFallback: AppText.headingFallback,
+                  fontSize: AppText.subtitle,
+                  fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           if (info.faqs.length > 4) ...[
             TextField(
@@ -119,7 +122,10 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
         if (hasContact) ...[
           Text(tr('Contact Us'),
               style: const TextStyle(
-                  fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
+                  fontFamily: AppText.headingFamily,
+                  fontFamilyFallback: AppText.headingFallback,
+                  fontSize: AppText.subtitle,
+                  fontWeight: FontWeight.bold)),
           if (info.hours.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(info.hours,

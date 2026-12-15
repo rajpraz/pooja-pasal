@@ -12,10 +12,12 @@ import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
+import 'package:pooja_pasal/core/widgets/count_pop.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
+import 'package:pooja_pasal/features/products/domain/product_preview.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/product_delivery_info.dart';
 import 'package:pooja_pasal/features/products/presentation/widgets/related_products_row.dart';
@@ -28,7 +30,10 @@ import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 class ProductDetailPage extends ConsumerStatefulWidget {
   final String productId;
 
-  const ProductDetailPage({super.key, required this.productId});
+  /// From the card that was tapped: shown until the fresh product arrives.
+  final ProductPreview? preview;
+
+  const ProductDetailPage({super.key, required this.productId, this.preview});
 
   @override
   ConsumerState<ProductDetailPage> createState() => _ProductDetailPageState();
@@ -61,7 +66,9 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.lg),
       child: AspectRatio(
-        aspectRatio: 1,
+        // A real photo gets the full square; stand-in artwork doesn't
+        // deserve half the screen.
+        aspectRatio: product.images.isEmpty ? 16 / 10 : 1,
         child: Stack(
           children: [
             PageView.builder(
@@ -72,12 +79,15 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                 onTap: images[index].isEmpty
                     ? null
                     : () => _openZoom(images, index),
-                child: ProductImage(
-                    url: images[index],
-                    category: product.category,
-                    name: product.name,
-                    borderRadius: BorderRadius.zero,
-                    iconScale: 0.22),
+                child: _withHero(
+                  index,
+                  ProductImage(
+                      url: images[index],
+                      category: product.category,
+                      name: product.name,
+                      borderRadius: BorderRadius.zero,
+                      iconScale: 0.3),
+                ),
               ),
             ),
             if (images.length > 1)
@@ -119,6 +129,12 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         ),
       ),
     );
+  }
+
+  /// The first photo is where the tapped card's photo lands.
+  Widget _withHero(int index, Widget photo) {
+    final tag = widget.preview?.heroTag;
+    return index == 0 && tag != null ? Hero(tag: tag, child: photo) : photo;
   }
 
   /// Full-screen photos to pinch and zoom; swipe between them, tap to close.
@@ -190,6 +206,12 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   @override
   Widget build(BuildContext context) {
     final productAsync = ref.watch(productProvider(widget.productId));
+    // The card's copy fills the page while the fresh one loads.
+    final product = productAsync.hasValue
+        ? productAsync.value
+        : productAsync.hasError
+            ? null
+            : widget.preview?.product;
 
     return Scaffold(
       backgroundColor: AppColors.of(context).background,
@@ -197,7 +219,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       // saving and sharing live up here, out of the way of a long name.
       appBar: AppBar(
         actions: [
-          if (productAsync.value case final product?) ...[
+          if (product != null) ...[
             _WishlistButton(
                 productId: product.id,
                 onPressed: () => _toggleWishlist(product.id)),
@@ -205,28 +227,24 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                 icon: const Icon(Icons.ios_share_rounded),
                 tooltip: tr('Share product'),
                 onPressed: () => _shareProduct(product)),
+            const _CartButton(),
           ],
         ],
       ),
       // Always reachable: price, quantity and buying sit in a bar at the
       // bottom instead of halfway down a long page.
-      bottomNavigationBar: switch (productAsync.value) {
-        final product? => _buyBar(product),
-        null => null,
-      },
-      body: productAsync.when(
-        loading: () => const LoadingView(),
-        error: (err, st) => ErrorView(
-            title: tr('Could not load product'),
-            error: err,
-            onRetry: () => ref.invalidate(productProvider(widget.productId))),
-        data: (product) {
-          if (product == null) {
-            return Center(child: Text(tr('Product not found')));
-          }
-          return _buildBody(product);
-        },
-      ),
+      bottomNavigationBar: product == null ? null : _buyBar(product),
+      body: product != null
+          ? _buildBody(product)
+          : productAsync.when(
+              loading: () => const LoadingView(),
+              error: (err, st) => ErrorView(
+                  title: tr('Could not load product'),
+                  error: err,
+                  onRetry: () =>
+                      ref.invalidate(productProvider(widget.productId))),
+              data: (_) => Center(child: Text(tr('Product not found'))),
+            ),
     );
   }
 
@@ -240,133 +258,155 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         : description;
     final inStock = product.stock > 0;
 
+    final facts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // ---- What it is
+        if (product.category.isNotEmpty)
+          Text(tr(product.category).toUpperCase(),
+              style: TextStyle(
+                  fontSize: AppText.caption,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w600,
+                  color: colors.accentStrong)),
+        const SizedBox(height: AppSpace.xs),
+        Text(product.name,
+            style: TextStyle(
+                fontFamily: AppText.headingFamily,
+                fontFamilyFallback: AppText.headingFallback,
+                fontSize: AppText.headline,
+                height: 1.25,
+                fontWeight: FontWeight.w700,
+                color: colors.text)),
+        if (product.ratingCount > 0) ...[
+          const SizedBox(height: AppSpace.sm),
+          Row(
+            children: [
+              Icon(Icons.star_rounded, size: 18, color: colors.accent),
+              const SizedBox(width: AppSpace.xs),
+              Text(product.ratingAverage.toStringAsFixed(1),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700, color: colors.text)),
+              const SizedBox(width: AppSpace.xs),
+              Text(tr('({0} reviews)', [product.ratingCount]),
+                  style:
+                      TextStyle(fontSize: AppText.small, color: colors.muted)),
+            ],
+          ),
+        ],
+        const SizedBox(height: AppSpace.md),
+
+        // ---- Price and stock
+        // Wraps the chip under the price on a narrow phone.
+        Wrap(
+          spacing: AppSpace.md,
+          runSpacing: AppSpace.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(tr('Rs.{0}', [amount(product.price)]),
+                style: TextStyle(
+                    fontSize: AppText.display,
+                    fontWeight: FontWeight.w700,
+                    color: colors.text)),
+            _StockChip(product: product),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+
+        // ---- Who sells it, and how it reaches you
+        if (product.sellerName.isNotEmpty)
+          Container(
+            decoration: AppCard.decoration(context: context),
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  InkWell(
+                    onTap: product.sellerId.isEmpty
+                        ? null
+                        : () =>
+                            context.push(RouteNames.shopPath(product.sellerId)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpace.md),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 18,
+                            backgroundColor:
+                                colors.accent.withValues(alpha: 0.12),
+                            child: Icon(Icons.storefront_rounded,
+                                size: 18, color: colors.accentStrong),
+                          ),
+                          const SizedBox(width: AppSpace.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(S.of(context).soldBy(product.sellerName),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: colors.text)),
+                                Text(tr('Visit shop'),
+                                    style: TextStyle(
+                                        fontSize: AppText.small,
+                                        color: colors.accentStrong)),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.chevron_right_rounded,
+                              color: colors.muted),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Divider(height: 1, color: colors.border),
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpace.md),
+                    child: ProductDeliveryInfo(sellerId: product.sellerId),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (!inStock) ...[
+          const SizedBox(height: AppSpace.lg),
+          NotifyMeButton(productId: product.id),
+        ],
+      ],
+    );
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
           AppSpace.page, AppSpace.sm, AppSpace.page, AppSpace.xxl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildGallery(product),
-          const SizedBox(height: AppSpace.xl),
-
-          // ---- What it is
-          if (product.category.isNotEmpty)
-            Text(tr(product.category).toUpperCase(),
-                style: TextStyle(
-                    fontSize: AppText.caption,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.w600,
-                    color: colors.accentStrong)),
-          const SizedBox(height: AppSpace.xs),
-          Text(product.name,
-              style: TextStyle(
-                  fontSize: AppText.headline,
-                  height: 1.25,
-                  fontWeight: FontWeight.w700,
-                  color: colors.text)),
-          if (product.ratingCount > 0) ...[
-            const SizedBox(height: AppSpace.sm),
+          // Side by side on a tablet, stacked on a phone.
+          if (MediaQuery.sizeOf(context).width >= 600)
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.star_rounded, size: 18, color: colors.accent),
-                const SizedBox(width: AppSpace.xs),
-                Text(product.ratingAverage.toStringAsFixed(1),
-                    style: TextStyle(
-                        fontWeight: FontWeight.w700, color: colors.text)),
-                const SizedBox(width: AppSpace.xs),
-                Text(tr('({0} reviews)', [product.ratingCount]),
-                    style: TextStyle(
-                        fontSize: AppText.small, color: colors.muted)),
+                Expanded(child: _buildGallery(product)),
+                const SizedBox(width: AppSpace.xxl),
+                Expanded(child: facts),
               ],
-            ),
-          ],
-          const SizedBox(height: AppSpace.md),
-
-          // ---- Price and stock
-          // Wraps the chip under the price on a narrow phone.
-          Wrap(
-            spacing: AppSpace.md,
-            runSpacing: AppSpace.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(tr('Rs.{0}', [amount(product.price)]),
-                  style: TextStyle(
-                      fontSize: AppText.display,
-                      fontWeight: FontWeight.w700,
-                      color: colors.text)),
-              _StockChip(product: product),
-            ],
-          ),
-          const SizedBox(height: AppSpace.lg),
-
-          // ---- Who sells it, and how it reaches you
-          if (product.sellerName.isNotEmpty)
-            Container(
-              decoration: AppCard.decoration(context: context),
-              clipBehavior: Clip.antiAlias,
-              child: Material(
-                color: Colors.transparent,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    InkWell(
-                      onTap: product.sellerId.isEmpty
-                          ? null
-                          : () => context
-                              .push(RouteNames.shopPath(product.sellerId)),
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpace.md),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 18,
-                              backgroundColor:
-                                  colors.accent.withValues(alpha: 0.12),
-                              child: Icon(Icons.storefront_rounded,
-                                  size: 18, color: colors.accentStrong),
-                            ),
-                            const SizedBox(width: AppSpace.md),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(S.of(context).soldBy(product.sellerName),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                          color: colors.text)),
-                                  Text(tr('Visit shop'),
-                                      style: TextStyle(
-                                          fontSize: AppText.small,
-                                          color: colors.accentStrong)),
-                                ],
-                              ),
-                            ),
-                            Icon(Icons.chevron_right_rounded,
-                                color: colors.muted),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Divider(height: 1, color: colors.border),
-                    Padding(
-                      padding: const EdgeInsets.all(AppSpace.md),
-                      child: ProductDeliveryInfo(sellerId: product.sellerId),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          if (!inStock) ...[
-            const SizedBox(height: AppSpace.lg),
-            NotifyMeButton(productId: product.id),
+            )
+          else ...[
+            _buildGallery(product),
+            const SizedBox(height: AppSpace.xl),
+            facts,
           ],
 
           // ---- About
           const SizedBox(height: AppSpace.xxl),
           Text(S.of(context).productDetails,
               style: TextStyle(
+                  fontFamily: AppText.headingFamily,
+                  fontFamilyFallback: AppText.headingFallback,
                   fontSize: AppText.subtitle,
                   fontWeight: FontWeight.w700,
                   color: colors.text)),
@@ -388,6 +428,8 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
           const SizedBox(height: AppSpace.xxl),
           Text(S.of(context).ratingsReviews,
               style: TextStyle(
+                  fontFamily: AppText.headingFamily,
+                  fontFamilyFallback: AppText.headingFallback,
                   fontSize: AppText.subtitle,
                   fontWeight: FontWeight.w700,
                   color: AppColors.text)),
@@ -447,6 +489,35 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The cart, with how many lines it holds: it bounces when one is added, so
+/// the buyer sees where the item went.
+class _CartButton extends ConsumerWidget {
+  const _CartButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
+    final count =
+        uid == null ? 0 : ref.watch(cartProvider(uid)).value?.length ?? 0;
+    final colors = AppColors.of(context);
+    return IconButton(
+      key: const ValueKey('detail-cart'),
+      tooltip: tr('View cart'),
+      onPressed: () => context.push(RouteNames.cart),
+      icon: CountPop(
+        count: count,
+        child: Badge(
+          isLabelVisible: count > 0,
+          label: Text(formatCount(count)),
+          backgroundColor: colors.accentStrong,
+          textColor: colors.onAccent,
+          child: const Icon(Icons.shopping_cart_outlined),
         ),
       ),
     );

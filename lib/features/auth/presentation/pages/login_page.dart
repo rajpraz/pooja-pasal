@@ -303,7 +303,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               Text(
                                 tr('Pooja Pasal'),
                                 style: TextStyle(
-                                  fontFamily: 'serif',
+                                  fontFamily: AppText.headingFamily,
+                                  fontFamilyFallback: AppText.headingFallback,
                                   fontSize: AppText.brand,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 0.6,

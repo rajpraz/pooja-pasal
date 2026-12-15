@@ -174,7 +174,18 @@ void main() {
     await shot('buyer_wishlist');
     await tapTooltip('Profile');
     await shot('buyer_profile');
+    await tapText('Festival calendar');
+    await shot('festival_calendar');
+    await t.pageBack();
+    await wait();
     await tapTooltip('Home');
+    await scrollTo('Festival Collections');
+    await tapText('Tihar');
+    await shot('festival_page');
+    await t.pageBack();
+    await wait();
+    // Back to the top of Home, where the search bar is.
+    await t.fling(find.byType(Scrollable).first, const Offset(0, 4000), 4000);
     await wait();
 
     // Search and open a product.
@@ -213,7 +224,7 @@ void main() {
     await tapText('My Orders');
     await wait(const Duration(seconds: 3));
     await shot('buyer_orders');
-    await tapContaining('Order #');
+    await tapContaining('#');
     await wait();
     await shot('buyer_track_order');
     await t.pageBack();
@@ -232,27 +243,21 @@ void main() {
       await shot('seller_${tab.toLowerCase().replaceAll(' ', '_')}');
     }
     await tapTooltip('Orders');
-    await tapContaining('Pending (');
+    await tapContaining('Waiting to confirm (');
     await shot('seller_pending');
-    await tapContaining('Mark as');
+    await tapContaining('Confirm order');
     await wait(const Duration(seconds: 3));
     await shot('seller_order_advanced');
     await tapTooltip('More');
-    await tapText('Sales report');
-    await wait(const Duration(seconds: 3));
-    await shot('seller_sales_report');
-    await t.pageBack();
-    await wait();
-    await tapText('Payouts');
-    await wait(const Duration(seconds: 3));
-    await shot('seller_payouts');
-    await t.pageBack();
-    await wait();
-    await tapText('Counter sales');
-    await wait(const Duration(seconds: 3));
-    await shot('seller_counter_sales');
-    await t.pageBack();
-    await wait();
+    // Top to bottom, scrolling to each, so it works on a short screen too.
+    for (final tool in ['Counter sales', 'Payouts', 'Sales report']) {
+      await scrollTo(tool);
+      if (!await tapText(tool)) continue;
+      await wait(const Duration(seconds: 3));
+      await shot('seller_${tool.toLowerCase().replaceAll(' ', '_')}');
+      await t.pageBack();
+      await wait();
+    }
     await scrollTo('Logout');
     await tapText('Logout');
     final confirm = find.byKey(const ValueKey('logout-confirm'));

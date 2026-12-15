@@ -64,6 +64,7 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
                 selected: !_bs,
                 onSelected: (_) => _show(bs: false, index: 0)),
           ]),
+          const SizedBox(height: AppSpace.md),
           DropdownButtonFormField<int>(
             key: ValueKey('month-$_bs'),
             initialValue: _index,
@@ -119,11 +120,10 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpace.lg),
             child: Table(
               columnWidths: const {0: FlexColumnWidth(1.4)},
               children: [
-                row('', (t) => '', bold: true),
                 TableRow(children: [
                   const SizedBox(),
                   for (final heading in [
@@ -149,7 +149,10 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
           const SizedBox(height: 12),
           Text(tr('Best sellers'),
               style: const TextStyle(
-                  fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
+                  fontFamily: AppText.headingFamily,
+                  fontFamilyFallback: AppText.headingFallback,
+                  fontSize: AppText.subtitle,
+                  fontWeight: FontWeight.bold)),
           for (final (name, qty, amount) in report.topProducts)
             ListTile(
               dense: true,

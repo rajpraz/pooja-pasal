@@ -147,6 +147,8 @@ class _Header extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
+                      fontFamily: AppText.headingFamily,
+                      fontFamilyFallback: AppText.headingFallback,
                       fontSize: AppText.display,
                       height: 1.15,
                       fontWeight: FontWeight.w700,

@@ -135,7 +135,8 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                               ? tr('Become a Seller')
                               : tr('Join Pooja Pasal'),
                           style: TextStyle(
-                            fontFamily: 'serif',
+                            fontFamily: AppText.headingFamily,
+                            fontFamilyFallback: AppText.headingFallback,
                             fontSize: AppText.display,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.6,

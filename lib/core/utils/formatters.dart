@@ -64,6 +64,23 @@ String timeAgo(DateTime? time, {DateTime? now}) {
   return L10n.nepali ? toNepaliDigits(text) : text;
 }
 
+/// A moment as people read it: `15 Dec, 10:05 AM` (with the year when it
+/// isn't this one).
+String formatMoment(DateTime? time, {DateTime? now}) {
+  if (time == null) return '';
+  final t = time.toLocal();
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  final year = t.year == (now ?? DateTime.now()).year ? '' : ' ${t.year}';
+  final hour = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  final text = '${t.day} ${months[t.month - 1]}$year, '
+      '$hour:${t.minute.toString().padLeft(2, '0')} '
+      '${t.hour < 12 ? 'AM' : 'PM'}';
+  return L10n.nepali ? toNepaliDigits(text) : text;
+}
+
 /// A count in the current script (१२ in Nepali).
 String formatCount(num value) =>
     L10n.nepali ? toNepaliDigits('$value') : '$value';

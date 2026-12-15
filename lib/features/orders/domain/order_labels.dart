@@ -20,6 +20,16 @@ String orderStatusLabel(String status, {bool pickup = false}) =>
       _ => trCode(status),
     };
 
+/// What the seller's button does next, as an instruction.
+String orderAdvanceLabel(String next, {bool pickup = false}) => switch (next) {
+      'confirmed' => tr('Confirm order'),
+      'processing' => tr('Start preparing'),
+      'shipped' =>
+        pickup ? tr('Mark as ready for pickup') : tr('Mark as shipped'),
+      'delivered' => pickup ? tr('Mark as collected') : tr('Mark as delivered'),
+      _ => orderStatusLabel(next, pickup: pickup),
+    };
+
 /// One sentence for the buyer: where the order is and what happens next.
 String orderStatusMessage(String status, {bool pickup = false}) =>
     switch (status) {

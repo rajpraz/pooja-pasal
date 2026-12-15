@@ -39,9 +39,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   /// How many category shortcuts fit before the "More" tile (two rows of 4).
 
   /// The category's own photo when an admin uploaded one, else its badge.
-  Widget _categoryIcon(String name, String imageUrl, bool isMore) {
-    final badge = CategoryBadge(
-        category: name, icon: isMore ? Icons.grid_view_outlined : null);
+  Widget _categoryIcon(String name, String imageUrl) {
+    final badge = CategoryBadge(category: name);
     if (imageUrl.isEmpty) return badge;
     return ProductImage(
         url: imageUrl,
@@ -117,6 +116,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
+                                    fontFamily: AppText.headingFamily,
+                                    fontFamilyFallback: AppText.headingFallback,
                                     fontSize: AppText.title,
                                     fontWeight: FontWeight.w700,
                                     color: colors.text)),
@@ -131,8 +132,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                 child: Row(
                                   children: [
                                     Icon(Icons.location_on_rounded,
-                                        size: 14,
-                                        color: colors.accentStrong),
+                                        size: 14, color: colors.accentStrong),
                                     const SizedBox(width: AppSpace.xxs),
                                     Flexible(
                                       child: Text(
@@ -246,7 +246,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                               child: Column(
                                 children: [
                                   _categoryIcon(
-                                      category.name, category.imageUrl, false),
+                                      category.name, category.imageUrl),
                                   const SizedBox(height: AppSpace.sm - 2),
                                   Text(tr(category.name),
                                       textAlign: TextAlign.center,

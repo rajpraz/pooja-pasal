@@ -312,7 +312,10 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
         const SizedBox(height: 20),
         Text(tr('To do'),
             style: const TextStyle(
-                fontSize: AppText.subtitle, fontWeight: FontWeight.w800)),
+                fontFamily: AppText.headingFamily,
+                fontFamilyFallback: AppText.headingFallback,
+                fontSize: AppText.subtitle,
+                fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         if (todo.isEmpty)
           Container(
@@ -440,32 +443,46 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                       height: 48,
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
-                    title: Row(
-                      children: [
-                        Expanded(
-                            child: Text(product.name,
-                                overflow: TextOverflow.ellipsis)),
-                        if (!product.isActive)
-                          _badge(tr('Inactive'), AppColors.muted)
-                        else if (product.isOutOfStock)
-                          _badge(tr('Out of stock'), AppColors.error)
-                        else if (product.isLowStock)
-                          _badge(tr('Low stock'), AppColors.accent),
-                      ],
-                    ),
+                    title: Text(product.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: AppText.body,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.text)),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text([
-                          tr('Rs.{0} • Stock: {1} • {2}', [
-                            amount(product.price),
-                            product.stock,
-                            product.category
-                          ]),
-                          if (product.restockRequests > 0)
-                            tr('{0} buyer(s) waiting for restock',
-                                [product.restockRequests]),
-                        ].join('\n')),
+                        const SizedBox(height: AppSpace.xxs),
+                        Wrap(
+                          spacing: AppSpace.sm,
+                          runSpacing: AppSpace.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(formatRs(product.price),
+                                style: TextStyle(
+                                    fontSize: AppText.bodySmall,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.text)),
+                            Text(tr('{0} in stock', [product.stock]),
+                                style: TextStyle(
+                                    fontSize: AppText.small,
+                                    color: AppColors.muted)),
+                            if (!product.isActive)
+                              _badge(tr('Inactive'), AppColors.muted)
+                            else if (product.isOutOfStock)
+                              _badge(tr('Out of stock'), AppColors.error)
+                            else if (product.isLowStock)
+                              _badge(tr('Low stock'), AppColors.accentStrong),
+                          ],
+                        ),
+                        if (product.restockRequests > 0)
+                          Text(
+                              tr('{0} buyer(s) waiting for restock',
+                                  [product.restockRequests]),
+                              style: TextStyle(
+                                  fontSize: AppText.small,
+                                  color: AppColors.accentStrong)),
                         // A quick restock, where it's needed.
                         if (product.isActive &&
                             (product.isLowStock || product.isOutOfStock))
@@ -483,28 +500,28 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                           ),
                       ],
                     ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: Icon(Icons.edit_outlined,
-                              color: AppColors.primary),
-                          tooltip: tr('Edit product'),
-                          onPressed: () => context.push(
+                    // Tap the row to edit; hiding it is the rarer action.
+                    onTap: () => context
+                        .push(RouteNames.sellerProductEditPath(product.id)),
+                    trailing: PopupMenuButton<VoidCallback>(
+                      key: ValueKey('product-menu-${product.id}'),
+                      tooltip: tr('More options'),
+                      onSelected: (action) => action(),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: () => context.push(
                               RouteNames.sellerProductEditPath(product.id)),
+                          child: Text(tr('Edit product')),
                         ),
-                        IconButton(
-                          icon: Icon(
-                              product.isActive
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                              color: product.isActive
-                                  ? AppColors.error
-                                  : AppColors.success),
-                          tooltip: product.isActive
+                        PopupMenuItem(
+                          value: () => _restock(product),
+                          child: Text(tr('Add stock')),
+                        ),
+                        PopupMenuItem(
+                          value: () => _confirmToggleActive(product),
+                          child: Text(product.isActive
                               ? tr('Deactivate')
-                              : tr('Reactivate'),
-                          onPressed: () => _confirmToggleActive(product),
+                              : tr('Reactivate')),
                         ),
                       ],
                     ),
@@ -588,7 +605,6 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
 
   Widget _badge(String label, Color color) {
     return Container(
-      margin: const EdgeInsets.only(left: 6),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
           color: color.withValues(alpha: 0.15),
@@ -687,6 +703,8 @@ class _RestockSheetState extends State<_RestockSheet> {
         children: [
           Text(tr('Add stock'),
               style: TextStyle(
+                  fontFamily: AppText.headingFamily,
+                  fontFamilyFallback: AppText.headingFallback,
                   fontSize: AppText.title,
                   fontWeight: FontWeight.w700,
                   color: AppColors.text)),

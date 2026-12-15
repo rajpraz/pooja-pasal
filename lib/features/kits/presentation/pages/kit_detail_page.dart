@@ -104,6 +104,8 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
         const SizedBox(height: 14),
         Text(kit.name,
             style: TextStyle(
+                fontFamily: AppText.headingFamily,
+                fontFamilyFallback: AppText.headingFallback,
                 fontSize: AppText.headline,
                 fontWeight: FontWeight.bold,
                 color: AppColors.text)),
@@ -280,7 +282,10 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
                         : s.selectItemsToAdd)
                     : s.addItems(selected.length, s.money(total)),
                 style: const TextStyle(
-                    fontSize: AppText.subtitle, fontWeight: FontWeight.w600),
+                    fontFamily: AppText.headingFamily,
+                    fontFamilyFallback: AppText.headingFallback,
+                    fontSize: AppText.subtitle,
+                    fontWeight: FontWeight.w600),
               ),
             ),
           ),

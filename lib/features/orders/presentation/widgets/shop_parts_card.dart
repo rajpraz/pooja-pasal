@@ -6,6 +6,7 @@ import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/open_link.dart';
 import 'package:pooja_pasal/features/business/presentation/business_providers.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
+import 'package:pooja_pasal/features/orders/domain/order_labels.dart';
 
 /// Where each shop has got with its part of the order, and its bill.
 class ShopPartsCard extends ConsumerWidget {
@@ -32,7 +33,7 @@ class ShopPartsCard extends ConsumerWidget {
               leading: Icon(Icons.storefront_outlined, color: AppColors.accent),
               title: Text(shop.shopName),
               subtitle: Text(
-                  '${s.status(shop.status, pickup: order.isPickup)} · ${s.money(shop.payable)}'),
+                  '${orderStatusLabel(shop.status, pickup: order.isPickup)} · ${s.money(shop.payable)}'),
               trailing: shop.billReady
                   ? TextButton(
                       onPressed: () => openPrintable(

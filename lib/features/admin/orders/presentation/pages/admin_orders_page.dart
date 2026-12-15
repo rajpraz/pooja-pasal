@@ -8,16 +8,14 @@ import 'package:pooja_pasal/features/admin/shared/admin_bottom_nav.dart';
 import 'package:pooja_pasal/features/admin/shared/admin_order_row.dart';
 import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
+import 'package:pooja_pasal/features/orders/domain/order_labels.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
-String _filterLabel(String? status) => status == null
-    ? tr('All')
-    : L10n.nepali
-        ? trCode(status)
-        : status[0].toUpperCase() + status.substring(1);
+String _filterLabel(String? status) =>
+    status == null ? tr('All') : orderStatusLabel(status);
 
 /// Every order across every buyer, most recent 200 (bounded — see
 /// `adminAllOrdersProvider`), newest first, searchable by buyer, phone or
@@ -125,8 +123,7 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
                             ? Icons.filter_list_off
                             : Icons.search_off,
                         title: _query.isEmpty
-                            ? tr('No {0} orders',
-                                [_filterLabel(activeFilter).toLowerCase()])
+                            ? tr('No orders here')
                             : tr('No orders match "{0}"', [_query.trim()]),
                         subtitle: tr('Try a different filter.'),
                       )

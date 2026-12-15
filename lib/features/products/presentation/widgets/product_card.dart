@@ -15,6 +15,7 @@ import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
+import 'package:pooja_pasal/features/products/domain/product_preview.dart';
 import 'package:pooja_pasal/features/wishlist/presentation/providers/wishlist_providers.dart';
 
 /// Lays product cards out in as many columns as fit (2 on a phone, up to 4
@@ -107,6 +108,9 @@ class ProductCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppColors.of(context);
+    // One product can be on a page twice (featured and related), and two
+    // heroes can't share a tag: the card's own element tells them apart.
+    final heroTag = 'product-${product.id}-${identityHashCode(context)}';
     final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
     final saved = uid == null
         ? false
@@ -125,7 +129,8 @@ class ProductCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(AppRadius.lg),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => context.push(RouteNames.productDetailPath(product.id)),
+          onTap: () => context.push(RouteNames.productDetailPath(product.id),
+              extra: ProductPreview(product: product, heroTag: heroTag)),
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
@@ -139,10 +144,13 @@ class ProductCard extends ConsumerWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      ProductImage(
-                          url: product.image,
-                          category: product.category,
-                          name: product.name),
+                      Hero(
+                        tag: heroTag,
+                        child: ProductImage(
+                            url: product.image,
+                            category: product.category,
+                            name: product.name),
+                      ),
                       if (soldOut)
                         ClipRRect(
                           borderRadius: BorderRadius.circular(AppRadius.md),

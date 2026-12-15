@@ -131,8 +131,7 @@ class WishlistPage extends ConsumerWidget {
               );
             },
           )),
-      bottomNavigationBar:
-          inShell ? null : const AppBottomNav(currentIndex: 3),
+      bottomNavigationBar: inShell ? null : const AppBottomNav(currentIndex: 3),
     );
   }
 }
@@ -274,8 +273,8 @@ class _WishlistTile extends ConsumerWidget {
                       style: IconButton.styleFrom(
                           backgroundColor: colors.surface,
                           minimumSize: const Size(44, 44)),
-                      icon: Icon(Icons.favorite,
-                          size: 16, color: colors.accent),
+                      icon:
+                          Icon(Icons.favorite, size: 16, color: colors.accent),
                     ),
                   ),
                 ),

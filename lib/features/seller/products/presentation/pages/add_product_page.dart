@@ -107,9 +107,44 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
   }
 
   Future<void> _pickImages() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(tr('Take a photo')),
+              onTap: () => Navigator.pop(sheet, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(tr('Choose from gallery')),
+              onTap: () => Navigator.pop(sheet, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+    // Sharp enough to zoom, small enough to load quickly on mobile data.
+    const side = 1600.0;
+    const quality = 85;
     final picker = ImagePicker();
-    final picked = await picker.pickMultiImage();
-    if (picked.isEmpty) return;
+    final List<XFile> picked;
+    if (source == ImageSource.camera) {
+      final shot = await picker.pickImage(
+          source: source,
+          maxWidth: side,
+          maxHeight: side,
+          imageQuality: quality);
+      picked = [if (shot != null) shot];
+    } else {
+      picked = await picker.pickMultiImage(
+          maxWidth: side, maxHeight: side, imageQuality: quality);
+    }
+    if (picked.isEmpty || !mounted) return;
     setState(() {
       _newImages.addAll(picked.map((x) => File(x.path)));
     });
@@ -249,7 +284,11 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                 children: [
                   Text(tr('Product Images'),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.xs),
+                  Text(tr('The first photo is the cover. Daylight and a plain background sell best.'),
+                      style: TextStyle(
+                          fontSize: AppText.small, color: AppColors.muted)),
+                  const SizedBox(height: AppSpace.lg),
                   Wrap(
                     spacing: 16,
                     runSpacing: 16,
@@ -258,11 +297,13 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                         _imageTile(
                           child: Image.network(_existingImageUrls[i],
                               fit: BoxFit.cover),
+                          isCover: i == 0,
                           onRemove: () => _removeExistingImage(i),
                         ),
                       for (int i = 0; i < _newImages.length; i++)
                         _imageTile(
                           child: Image.file(_newImages[i], fit: BoxFit.cover),
+                          isCover: i == 0 && _existingImageUrls.isEmpty,
                           onRemove: () => _removeNewImage(i),
                         ),
                       Semantics(
@@ -411,13 +452,41 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
     );
   }
 
-  Widget _imageTile({required Widget child, required VoidCallback onRemove}) {
+  Widget _imageTile(
+      {required Widget child,
+      required VoidCallback onRemove,
+      bool isCover = false}) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          child: SizedBox(width: 84, height: 84, child: child),
+          child: SizedBox(
+            width: 84,
+            height: 84,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                child,
+                if (isCover)
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Container(
+                      key: const ValueKey('cover-label'),
+                      width: double.infinity,
+                      color: Colors.black54,
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Text(tr('Cover'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: AppText.caption,
+                              fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
         Positioned(
           top: -10,

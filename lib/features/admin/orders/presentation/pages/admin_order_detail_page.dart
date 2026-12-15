@@ -8,6 +8,7 @@ import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
+import 'package:pooja_pasal/features/orders/domain/order_labels.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/puja_date_info.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/shop_parts_card.dart';
@@ -135,7 +136,8 @@ class AdminOrderDetailPage extends ConsumerWidget {
                           fontSize: AppText.title,
                           fontWeight: FontWeight.bold)),
                   StatusPill(
-                      label: trCode(order.status).toUpperCase(),
+                      label: orderStatusLabel(order.status,
+                          pickup: order.isPickup),
                       color: orderStatusColor(order.status)),
                 ],
               ),
@@ -184,8 +186,9 @@ class AdminOrderDetailPage extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Text(
                           tr('Payment: {0} • {1}', [
-                            trCode(order.paymentMethod).toUpperCase(),
-                            trCode(order.paymentStatus).toUpperCase()
+                            paymentMethodLabel(order.paymentMethod),
+                            paymentStatusLabel(
+                                order.paymentMethod, order.paymentStatus)
                           ]),
                           style: TextStyle(color: AppColors.muted)),
                       const SizedBox(height: 4),
@@ -241,7 +244,8 @@ class AdminOrderDetailPage extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(trCode(entry.status).toUpperCase()),
+                              Text(orderStatusLabel(entry.status,
+                                  pickup: order.isPickup)),
                               // e.g. the buyer's return reason.
                               if (entry.note.isNotEmpty)
                                 Text(entry.note,
@@ -264,12 +268,8 @@ class AdminOrderDetailPage extends ConsumerWidget {
                     style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Text(
-                    tr(
-                        'This order was paid but is {0}. After refunding it from the {1} dashboard, record it here.',
-                        [
-                          order.status,
-                          trCode(order.paymentMethod).toUpperCase()
-                        ]),
+                    tr('This order was paid but is {0}. After refunding it from the {1} dashboard, record it here.',
+                        [order.status, paymentMethodLabel(order.paymentMethod)]),
                     style: TextStyle(
                         color: AppColors.muted, fontSize: AppText.small)),
                 const SizedBox(height: 8),

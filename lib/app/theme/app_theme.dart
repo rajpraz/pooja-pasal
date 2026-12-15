@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 
 class AppTheme {
@@ -53,12 +54,7 @@ class AppTheme {
         shadowColor: p.shadow,
         centerTitle: false,
         iconTheme: IconThemeData(color: p.primary),
-        titleTextStyle: TextStyle(
-          color: p.text,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
-        ),
+        titleTextStyle: AppText.heading(20, color: p.text),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -136,16 +132,16 @@ class AppTheme {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         labelStyle: TextStyle(
             color: p.text, fontSize: 12.5, fontWeight: FontWeight.w500),
-        secondaryLabelStyle: TextStyle(color: p.accent, fontSize: 12),
-        checkmarkColor: p.accent,
+        secondaryLabelStyle: TextStyle(
+            color: p.accentStrong, fontSize: 12.5, fontWeight: FontWeight.w600),
+        checkmarkColor: p.accentStrong,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        titleTextStyle:
-            TextStyle(color: p.text, fontSize: 18, fontWeight: FontWeight.w700),
+        titleTextStyle: AppText.heading(AppText.title, color: p.text),
         contentTextStyle: TextStyle(color: p.muted, fontSize: 14, height: 1.4),
       ),
       bottomSheetTheme: BottomSheetThemeData(

@@ -7,6 +7,7 @@ import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
+import 'package:pooja_pasal/features/orders/domain/order_labels.dart';
 
 /// An order as a row: buyer, when, items and amount, and its status.
 /// Shared by the dashboard and the orders list.
@@ -66,7 +67,9 @@ class AdminOrderRow extends StatelessWidget {
                         fontWeight: FontWeight.w700, color: AppColors.text)),
                 const SizedBox(height: 4),
                 StatusPill(
-                    label: trCode(order.status).toUpperCase(), color: color),
+                    label:
+                        orderStatusLabel(order.status, pickup: order.isPickup),
+                    color: color),
               ],
             ),
           ],

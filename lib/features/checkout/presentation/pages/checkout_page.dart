@@ -528,6 +528,8 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                 Text(s.orderPlaced,
                     textAlign: TextAlign.center,
                     style: TextStyle(
+                        fontFamily: AppText.headingFamily,
+                        fontFamilyFallback: AppText.headingFallback,
                         fontSize: AppText.title,
                         fontWeight: FontWeight.w700,
                         color: AppColors.text)),

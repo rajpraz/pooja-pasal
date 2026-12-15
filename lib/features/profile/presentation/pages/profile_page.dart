@@ -58,7 +58,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         SnackBar(content: Text(tr('Your account has been deleted.'))));
   }
 
-  Widget _tile(BuildContext context, IconData icon, String label, VoidCallback onTap,
+  Widget _tile(
+      BuildContext context, IconData icon, String label, VoidCallback onTap,
       {String? trailingText}) {
     final colors = AppColors.of(context);
     return Column(
@@ -72,8 +73,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               if (trailingText != null)
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
-                  child: Text(trailingText,
-                      style: TextStyle(color: colors.muted)),
+                  child:
+                      Text(trailingText, style: TextStyle(color: colors.muted)),
                 ),
               Icon(Icons.arrow_forward_ios, size: 14, color: colors.muted),
             ],
@@ -105,6 +106,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           children: [
             Text(tr('Profile'),
                 style: TextStyle(
+                    fontFamily: AppText.headingFamily,
+                    fontFamilyFallback: AppText.headingFallback,
                     fontSize: AppText.headline,
                     fontWeight: FontWeight.w700,
                     color: colors.text)),
@@ -119,8 +122,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     children: [
                       CircleAvatar(
                         radius: 28,
-                        backgroundColor:
-                            colors.accent.withValues(alpha: 0.12),
+                        backgroundColor: colors.accent.withValues(alpha: 0.12),
                         backgroundImage: userPhotoUrl.isNotEmpty
                             ? NetworkImage(userPhotoUrl)
                             : null,
@@ -185,9 +187,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 children: [
                   _tile(context, Icons.receipt_long_outlined, tr('My Orders'),
                       () => context.push(RouteNames.orders)),
-                  _tile(context, Icons.event_repeat_outlined, tr('Repeat orders'),
+                  _tile(
+                      context,
+                      Icons.event_repeat_outlined,
+                      tr('Repeat orders'),
                       () => context.push(RouteNames.repeatOrders)),
-                  _tile(context, Icons.temple_hindu_outlined, tr('Festival calendar'),
+                  _tile(
+                      context,
+                      Icons.temple_hindu_outlined,
+                      tr('Festival calendar'),
                       () => context.push(RouteNames.calendar)),
                   _tile(context, Icons.favorite_border, tr('Wishlist'),
                       () => context.push(RouteNames.wishlist)),
@@ -207,8 +215,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       trailingText:
                           themeModeLabel(ref.watch(themeModeProvider))),
                   const BiometricSwitch(),
-                  _tile(context,
-                      Icons.language_outlined, tr('Language'), _changeLanguage,
+                  _tile(context, Icons.language_outlined, tr('Language'),
+                      _changeLanguage,
                       trailingText: ref.watch(languageProvider).nativeName),
                 ],
               ),
@@ -238,8 +246,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ),
                   _tile(context, Icons.help_outline, tr('Help & Support'),
                       () => context.push(RouteNames.helpSupport)),
-                  _tile(context, Icons.privacy_tip_outlined, tr('Privacy Policy'),
-                      () => openPrivacyPolicy(context)),
+                  _tile(context, Icons.privacy_tip_outlined,
+                      tr('Privacy Policy'), () => openPrivacyPolicy(context)),
                 ],
               ),
             ),

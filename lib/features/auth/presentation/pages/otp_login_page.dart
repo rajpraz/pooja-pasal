@@ -130,6 +130,8 @@ class _OtpLoginPageState extends ConsumerState<OtpLoginPage> {
                     Text(
                         _codeSent ? tr('Enter the code') : tr('Login with OTP'),
                         style: TextStyle(
+                            fontFamily: AppText.headingFamily,
+                            fontFamilyFallback: AppText.headingFallback,
                             fontSize: AppText.headline,
                             fontWeight: FontWeight.w800,
                             color: AppColors.primary)),

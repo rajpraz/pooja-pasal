@@ -52,9 +52,7 @@ const _filterTabs = <String?>[
 String _filterLabel(String? status) => switch (status) {
       null => tr('All'),
       _dueSoon => tr('Due soon'),
-      _ => L10n.nepali
-          ? trCode(status)
-          : status[0].toUpperCase() + status.substring(1),
+      _ => orderStatusLabel(status),
     };
 
 bool _matches(PoojaOrder order, String? filter, DateTime today) =>
@@ -92,16 +90,6 @@ class SellerOrdersPage extends ConsumerWidget {
         return null;
     }
   }
-
-  /// Pickup orders are "ready for pickup" rather than shipped.
-  static String _statusLabel(String status, {required bool pickup}) =>
-      switch (status) {
-        'shipped' when pickup => tr('Ready for pickup'),
-        'delivered' when pickup => tr('Collected'),
-        _ => L10n.nepali
-            ? trCode(status)
-            : status[0].toUpperCase() + status.substring(1),
-      };
 
   /// Mirrors the API's seller cancel window (`OrderService`):
   /// pending/confirmed/processing only, never once shipped.
@@ -255,8 +243,7 @@ class SellerOrdersPage extends ConsumerWidget {
                   child: orders.isEmpty
                       ? EmptyView(
                           icon: Icons.filter_list_off,
-                          title: tr('No {0} orders',
-                              [_filterLabel(activeFilter).toLowerCase()]),
+                          title: tr('No orders here'),
                           subtitle: tr('Try a different filter.'),
                         )
                       : ListView.builder(
@@ -466,10 +453,9 @@ class SellerOrdersPage extends ConsumerWidget {
                                                   ? null
                                                   : () => _advanceStatus(
                                                       context, ref, order),
-                                              child: Text(tr('Mark as {0}', [
-                                                _statusLabel(next,
-                                                    pickup: order.isPickup)
-                                              ])),
+                                              child: Text(orderAdvanceLabel(
+                                                  next,
+                                                  pickup: order.isPickup)),
                                             ),
                                           )
                                         else if (needsCodConfirmation)

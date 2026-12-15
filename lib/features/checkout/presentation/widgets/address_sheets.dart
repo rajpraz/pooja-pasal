@@ -40,7 +40,10 @@ Future<AddressChoice?> showAddressPicker(BuildContext context,
           children: [
             Text(tr('Choose delivery address'),
                 style: const TextStyle(
-                    fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
+                    fontFamily: AppText.headingFamily,
+                    fontFamilyFallback: AppText.headingFallback,
+                    fontSize: AppText.subtitle,
+                    fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             if (uid != null)
               Consumer(
@@ -125,7 +128,10 @@ Future<String?> showContactDetailsSheet(
           children: [
             Text(tr('Contact & delivery details'),
                 style: const TextStyle(
-                    fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
+                    fontFamily: AppText.headingFamily,
+                    fontFamilyFallback: AppText.headingFallback,
+                    fontSize: AppText.subtitle,
+                    fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             TextFormField(
               controller: name,

@@ -42,7 +42,7 @@ class SalesChart extends StatelessWidget {
     final points = data.series;
     if (points.isEmpty || points.every((p) => p.revenue == 0)) {
       return SizedBox(
-        height: 160,
+        height: 72,
         child: Center(
           // Revenue only counts paid orders, so orders can exist with no
           // revenue yet (cash on delivery not collected): say which.

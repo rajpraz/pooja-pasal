@@ -45,7 +45,7 @@ const _forwardStatuses = [
 Map<String, String> _forwardTitles(bool pickup) => {
       'pending': tr('Order Placed'),
       'confirmed': tr('Order Confirmed'),
-      'processing': tr('Processing'),
+      'processing': tr('Preparing'),
       'shipped': pickup ? tr('Ready for Pickup') : tr('Order Shipped'),
       'delivered': pickup ? tr('Collected') : tr('Delivered'),
     };
@@ -138,11 +138,6 @@ class _OrderTrackBody extends ConsumerWidget {
   final PoojaOrder order;
   const _OrderTrackBody({required this.order});
 
-  String _formatTime(DateTime? time) {
-    if (time == null) return '';
-    return time.toString().substring(0, 16);
-  }
-
   Future<void> _confirmCancel(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -233,7 +228,7 @@ class _OrderTrackBody extends ConsumerWidget {
     final steps = _stepsForOrder(order);
     final placedOn = order.createdAt == null
         ? ''
-        : tr('Placed on {0}', [_formatTime(order.createdAt)]);
+        : tr('Placed on {0}', [formatMoment(order.createdAt)]);
     // Matches the API's OrderService: a buyer may only cancel while the
     // order is still pending (before a seller starts fulfilling it) — the
     // backend rejects any other attempt, so the button is hidden rather
@@ -267,6 +262,51 @@ class _OrderTrackBody extends ConsumerWidget {
           ),
         );
     final tone = orderStatusTone(order.status);
+    final timeline = Container(
+      padding: const EdgeInsets.fromLTRB(
+          AppSpace.lg, AppSpace.xl, AppSpace.lg, AppSpace.xs),
+      decoration: AppCard.decoration(),
+      child: Column(
+        children: [
+          for (int i = 0; i < steps.length; i++)
+            _buildStep(steps[i], i == steps.length - 1),
+        ],
+      ),
+    );
+    final money = Container(
+      padding: const EdgeInsets.all(AppSpace.lg),
+      decoration: AppCard.decoration(),
+      child: Column(
+        children: [
+          detail(tr('Total'), tr('Rs.{0}', [amount(order.amountDue)]),
+              strong: true),
+          // How the total adds up, so a fee is never a surprise.
+          detail(
+              tr('Made of'),
+              [
+                tr('Items Rs.{0}', [amount(order.subtotal)]),
+                if (order.bundleDiscount > 0)
+                  tr('Kit discount −Rs.{0}', [amount(order.bundleDiscount)]),
+                if (order.discount > 0)
+                  tr('{0} −Rs.{1}', [
+                    order.couponCode == null
+                        ? tr('Discount')
+                        : tr('Coupon {0}', [order.couponCode]),
+                    amount(order.discount)
+                  ]),
+                order.isPickup
+                    ? tr('Store pickup (free)')
+                    : tr('Delivery Rs.{0}', [amount(order.deliveryFee)]),
+              ].join(' · ')),
+          detail(
+              tr('Payment'),
+              '${paymentMethodLabel(order.paymentMethod)} · '
+              '${paymentStatusLabel(order.paymentMethod, order.paymentStatus)}'),
+          detail(order.isPickup ? tr('Pickup') : tr('Deliver to'),
+              order.isPickup ? tr('From the shop') : order.shippingAddress),
+        ],
+      ),
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -300,6 +340,8 @@ class _OrderTrackBody extends ConsumerWidget {
               const SizedBox(height: AppSpace.sm),
               Text(orderStatusMessage(order.status, pickup: order.isPickup),
                   style: TextStyle(
+                      fontFamily: AppText.headingFamily,
+                      fontFamilyFallback: AppText.headingFallback,
                       fontSize: AppText.title,
                       height: 1.3,
                       fontWeight: FontWeight.w700,
@@ -316,56 +358,22 @@ class _OrderTrackBody extends ConsumerWidget {
         PujaDateInfo(order: order),
         const SizedBox(height: AppSpace.lg),
 
-        // ---- The steps.
-        Container(
-          padding: const EdgeInsets.fromLTRB(
-              AppSpace.lg, AppSpace.xl, AppSpace.lg, AppSpace.xs),
-          decoration: AppCard.decoration(),
-          child: Column(
+        // ---- The steps, and the money and address: side by side on a
+        // tablet, stacked on a phone.
+        if (MediaQuery.sizeOf(context).width >= 600)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (int i = 0; i < steps.length; i++)
-                _buildStep(steps[i], i == steps.length - 1),
+              Expanded(child: timeline),
+              const SizedBox(width: AppSpace.lg),
+              Expanded(child: money),
             ],
-          ),
-        ),
-        const SizedBox(height: AppSpace.lg),
-
-        // ---- Money and address.
-        Container(
-          padding: const EdgeInsets.all(AppSpace.lg),
-          decoration: AppCard.decoration(),
-          child: Column(
-            children: [
-              detail(tr('Total'), tr('Rs.{0}', [amount(order.amountDue)]),
-                  strong: true),
-              // How the total adds up, so a fee is never a surprise.
-              detail(
-                  tr('Made of'),
-                  [
-                    tr('Items Rs.{0}', [amount(order.subtotal)]),
-                    if (order.bundleDiscount > 0)
-                      tr('Kit discount −Rs.{0}',
-                          [amount(order.bundleDiscount)]),
-                    if (order.discount > 0)
-                      tr('{0} −Rs.{1}', [
-                        order.couponCode == null
-                            ? tr('Discount')
-                            : tr('Coupon {0}', [order.couponCode]),
-                        amount(order.discount)
-                      ]),
-                    order.isPickup
-                        ? tr('Store pickup (free)')
-                        : tr('Delivery Rs.{0}', [amount(order.deliveryFee)]),
-                  ].join(' · ')),
-              detail(
-                  tr('Payment'),
-                  '${paymentMethodLabel(order.paymentMethod)} · '
-                  '${paymentStatusLabel(order.paymentMethod, order.paymentStatus)}'),
-              detail(order.isPickup ? tr('Pickup') : tr('Deliver to'),
-                  order.isPickup ? tr('From the shop') : order.shippingAddress),
-            ],
-          ),
-        ),
+          )
+        else ...[
+          timeline,
+          const SizedBox(height: AppSpace.lg),
+          money,
+        ],
         const SizedBox(height: 12),
         if (isStuckOnlinePayment(order)) ...[
           RetryPaymentButton(order: order),
@@ -403,7 +411,10 @@ class _OrderTrackBody extends ConsumerWidget {
         const SizedBox(height: 20),
         Text(tr('Items'),
             style: const TextStyle(
-                fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
+                fontFamily: AppText.headingFamily,
+                fontFamilyFallback: AppText.headingFallback,
+                fontSize: AppText.subtitle,
+                fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
         for (final item in order.items)
           Padding(
@@ -479,7 +490,7 @@ class _OrderTrackBody extends ConsumerWidget {
                 if (step.timestamp != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(_formatTime(step.timestamp),
+                    child: Text(formatMoment(step.timestamp),
                         style: TextStyle(
                             fontSize: AppText.caption, color: AppColors.muted)),
                   ),

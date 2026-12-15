@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
+import 'package:pooja_pasal/core/widgets/count_pop.dart';
 
 /// Marks a subtree whose [StatefulShellRoute] already hosts the shared bottom
 /// navigation bar, so individual tab pages omit their own bar while still
@@ -299,6 +300,7 @@ class _Tab extends StatelessWidget {
         child: icon,
       );
     }
+    icon = CountPop(count: item.badge, child: icon);
     return Semantics(
       button: true,
       selected: selected,

@@ -84,6 +84,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                 children: [
                   Text(tr('Forgot your password?'),
                       style: TextStyle(
+                          fontFamily: AppText.headingFamily,
+                          fontFamilyFallback: AppText.headingFallback,
                           fontSize: AppText.headline,
                           fontWeight: FontWeight.bold,
                           color: AppColors.primary)),

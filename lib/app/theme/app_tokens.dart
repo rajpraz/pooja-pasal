@@ -80,6 +80,22 @@ abstract final class AppText {
 
   /// Brand wordmark only.
   static const double brand = 30;
+
+  /// Headings are set in a serif, like the logo's lettering; everything
+  /// else stays in the system font. Both faces ship with the phone
+  /// (Charter on iOS, Noto Serif on Android), so nothing is bundled, and
+  /// Nepali falls back to the system's Devanagari face.
+  static const String headingFamily = 'Charter';
+  static const List<String> headingFallback = ['serif'];
+
+  static TextStyle heading(double size, {Color? color, double? height}) =>
+      TextStyle(
+          fontFamily: headingFamily,
+          fontFamilyFallback: headingFallback,
+          fontSize: size,
+          height: height,
+          fontWeight: FontWeight.w700,
+          color: color);
 }
 
 /// The one card look: flat surface with a hairline border, no shadow.

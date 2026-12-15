@@ -636,3 +636,98 @@ class FieldError extends StatelessWidget {
     );
   }
 }
+
+/// The part of the day the order should come: any time, or one slot.
+class DeliverySlotPicker extends StatelessWidget {
+  final String? value;
+  final ValueChanged<String?> onChanged;
+
+  const DeliverySlotPicker(
+      {super.key, required this.value, required this.onChanged});
+
+  static Map<String?, String> get labels => {
+        null: tr('Any time'),
+        'morning': tr('Morning 7–11'),
+        'afternoon': tr('Afternoon 11–3'),
+        'evening': tr('Evening 3–7'),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: AppSpace.sm,
+      runSpacing: AppSpace.sm,
+      children: [
+        for (final MapEntry(key: slot, value: label) in labels.entries)
+          ChoiceChip(
+            key: ValueKey('slot-${slot ?? 'any'}'),
+            label: Text(label),
+            selected: value == slot,
+            showCheckmark: false,
+            onSelected: (_) => onChanged(slot),
+          ),
+      ],
+    );
+  }
+}
+
+/// "Send as a gift": the shop leaves prices out and adds the buyer's note.
+class GiftOption extends StatelessWidget {
+  final bool isGift;
+  final TextEditingController messageController;
+  final ValueChanged<bool> onChanged;
+
+  const GiftOption(
+      {super.key,
+      required this.isGift,
+      required this.messageController,
+      required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    // A Material, not a coloured box: the switch row paints its tap ripple
+    // on the nearest Material.
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        side: BorderSide(color: AppColors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
+        child: Column(
+          children: [
+            SwitchListTile(
+              key: const ValueKey('gift-switch'),
+              contentPadding: EdgeInsets.zero,
+              secondary: Icon(Icons.card_giftcard_rounded,
+                  color: AppColors.accentStrong),
+              title: Text(tr('Send as a gift'),
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(
+                  tr(
+                      'For family or friends: no prices in the box, and your note inside.'),
+                  style: TextStyle(
+                      fontSize: AppText.small, color: AppColors.muted)),
+              value: isGift,
+              onChanged: onChanged,
+            ),
+            if (isGift)
+              Padding(
+                padding: const EdgeInsets.only(right: 8, bottom: 10),
+                child: TextField(
+                  key: const ValueKey('gift-message'),
+                  controller: messageController,
+                  maxLength: 300,
+                  maxLines: 3,
+                  minLines: 2,
+                  decoration: InputDecoration(
+                      hintText: tr('A note for them (optional)')),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

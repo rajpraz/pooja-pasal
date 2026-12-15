@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
+import 'package:pooja_pasal/core/security/biometric_lock.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/app_user.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/auth_session.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -48,11 +49,37 @@ const Set<String> _publicPaths = {
 /// login/signup/onboarding only redirect *away* once actually signed in
 /// (never redirect *to* themselves), and the seller check only fires for
 /// `/seller/...` paths, which `RouteNames.home` never matches.
-String? routeGuard(Ref ref, GoRouterState state) => redirectFor(
-      path: state.matchedLocation,
-      session: ref.read(authStateProvider),
-      profile: ref.read(currentUserDocProvider).value,
-    );
+String? routeGuard(Ref ref, GoRouterState state) {
+  // A link that opens the app cold lands here before the start screen has
+  // run: send it through splash first (fingerprint lock, onboarding,
+  // session), which then opens the link.
+  if (!ref.read(startupCheckedProvider) &&
+      state.matchedLocation != RouteNames.splash) {
+    return linkTarget(state.uri.toString()) == null
+        ? RouteNames.splash
+        : '${RouteNames.splash}?from=${Uri.encodeComponent(state.uri.toString())}';
+  }
+  return redirectFor(
+    path: state.matchedLocation,
+    session: ref.read(authStateProvider),
+    profile: ref.read(currentUserDocProvider).value,
+  );
+}
+
+/// The in-app page a shared link may open, or null when it isn't one we
+/// open from outside (only shop pages: never account or admin screens).
+String? linkTarget(String? location) {
+  if (location == null) return null;
+  final uri = Uri.tryParse(location);
+  if (uri == null) return null;
+  final path = uri.path;
+  const allowed = ['/products/', '/festivals/', '/kits/', '/shops/'];
+  final ok = allowed.any((p) =>
+      path.startsWith(p) &&
+      path.length > p.length &&
+      !path.substring(p.length).contains('/'));
+  return ok ? path : null;
+}
 
 /// The guard's decision as a pure function (so it can be unit tested):
 /// where to send someone on [path], given the [session] state and their

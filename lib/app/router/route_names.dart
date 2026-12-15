@@ -108,6 +108,10 @@ class RouteNames {
 
   /// Ritual samagri checklists; detail lets the buyer untick what they
   /// already have before adding the rest to the cart.
+  static const planner = '/planner';
+  static const plannerOccasion = '/planner/:occasionId';
+  static String plannerPath(String occasionId) => '/planner/$occasionId';
+
   static const kits = '/kits';
   static const kitDetail = '/kits/:kitId';
   static String kitDetailPath(String kitId) => '/kits/$kitId';

@@ -61,6 +61,9 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   final _addressController = TextEditingController();
   final _couponController = TextEditingController();
   final _noteController = TextEditingController();
+  final _giftController = TextEditingController();
+  bool _isGift = false;
+  String? _deliverySlot;
 
   /// The buyer's puja date; the shop delivers on or before it.
   DateTime? _pujaDate;
@@ -145,6 +148,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     _addressController.dispose();
     _couponController.dispose();
     _noteController.dispose();
+    _giftController.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -430,6 +434,9 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
               city: _pickup ? null : _city,
               neededBy: _pujaDate,
               buyerNote: _noteController.text,
+              isGift: !_pickup && _isGift,
+              giftMessage: _giftController.text,
+              deliverySlot: _pickup ? null : _deliverySlot,
             );
       } catch (e) {
         if (mounted) showMessage(context, friendlyErrorMessage(e));
@@ -663,6 +670,14 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                       CityDropdown(value: _city, onChanged: _setCity),
                       DeliveryAreaNotice(quote: _quote, city: _city),
                       const SizedBox(height: 18),
+                      CheckoutSection(
+                        title: tr('When should it arrive?'),
+                        child: DeliverySlotPicker(
+                          value: _deliverySlot,
+                          onChanged: (slot) =>
+                              setState(() => _deliverySlot = slot),
+                        ),
+                      ),
                     ],
                     CheckoutSection(
                       title: s.whenIsPuja,
@@ -674,6 +689,15 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                         onClear: () => setState(() => _pujaDate = null),
                       ),
                     ),
+                    if (!_pickup)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 18),
+                        child: GiftOption(
+                          isGift: _isGift,
+                          messageController: _giftController,
+                          onChanged: (on) => setState(() => _isGift = on),
+                        ),
+                      ),
                     CheckoutSection(
                       title: s.coupon,
                       child: CouponField(

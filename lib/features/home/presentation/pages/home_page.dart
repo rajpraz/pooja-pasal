@@ -200,6 +200,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   // the next festival, and their last order in one tap.
                   const FestivalBanner(),
                   const OrderAgainCard(),
+                  const _PlannerCard(),
 
                   // Admin banners (hidden when none are set).
                   if (banners.isNotEmpty) ...[
@@ -428,6 +429,55 @@ class _CategoryPlaceholder extends StatelessWidget {
               color: border, borderRadius: BorderRadius.circular(4)),
         ),
       ],
+    );
+  }
+}
+
+/// "Plan a puja": the way in to the planner, under the festival card.
+class _PlannerCard extends StatelessWidget {
+  const _PlannerCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.xxl),
+      child: Material(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const ValueKey('home-planner'),
+          onTap: () => context.push(RouteNames.planner),
+          child: Container(
+            padding: const EdgeInsets.all(AppSpace.md),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: colors.border),
+            ),
+            child: Row(
+              children: [
+                const CategoryBadge(category: 'Pooja Kits'),
+                const SizedBox(width: AppSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(tr('Plan a puja'),
+                          style: AppText.heading(AppText.subtitle,
+                              color: colors.text)),
+                      Text(tr('Tell us the occasion, get everything you need in one tap.'),
+                          style: TextStyle(
+                              fontSize: AppText.small, color: colors.muted)),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: colors.muted),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -8,13 +8,16 @@ import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
+import 'package:pooja_pasal/core/constants/api_config.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/count_pop.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
+import 'package:pooja_pasal/core/widgets/puja_glyph.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
+import 'package:pooja_pasal/features/cart/domain/entities/cart_item.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/domain/product_preview.dart';
@@ -26,6 +29,7 @@ import 'package:pooja_pasal/features/stock_alerts/presentation/stock_alert_provi
 import 'package:pooja_pasal/features/wishlist/presentation/providers/wishlist_providers.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
+import 'package:share_plus/share_plus.dart';
 
 class ProductDetailPage extends ConsumerStatefulWidget {
   final String productId;
@@ -51,13 +55,21 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     super.dispose();
   }
 
-  void _shareProduct(Product product) {
-    Clipboard.setData(ClipboardData(
-        text: tr('Check out {0} on Pooja Pasal - Rs.{1}',
-            [product.name, product.price])));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(tr('Product details copied to clipboard'))),
-    );
+  /// The phone's share sheet, with a link that opens this product (in the
+  /// app if it is installed, else a web preview).
+  Future<void> _shareProduct(Product product) async {
+    final box = context.findRenderObject() as RenderBox?;
+    await SharePlus.instance.share(ShareParams(
+      subject: product.name,
+      text: tr('{0} for Rs.{1} on Pooja Pasal\n{2}', [
+        product.name,
+        amount(product.price),
+        ApiConfig.productShareUrl(product.id).toString(),
+      ]),
+      // iPad shows the sheet as a popover: anchor it to the page.
+      sharePositionOrigin:
+          box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+    ));
   }
 
   /// Square photo carousel: dots over the photo, tap a real photo to zoom.
@@ -129,6 +141,13 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         ),
       ),
     );
+  }
+
+  static bool _isRegularNeed(Product p) {
+    final glyph = CategoryVisual.of(p.category, hint: p.name).glyph;
+    return glyph == PujaGlyph.marigold ||
+        glyph == PujaGlyph.incense ||
+        glyph == PujaGlyph.prasad;
   }
 
   /// The first photo is where the tapped card's photo lands.
@@ -375,6 +394,25 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         if (!inStock) ...[
           const SizedBox(height: AppSpace.lg),
           NotifyMeButton(productId: product.id),
+        ],
+        // Things used up every week (flowers, incense, prasad) can come on
+        // their own.
+        if (inStock && _isRegularNeed(product)) ...[
+          const SizedBox(height: AppSpace.md),
+          OutlinedButton.icon(
+            key: const ValueKey('detail-subscribe'),
+            onPressed: () => context.push(RouteNames.newRepeatOrder, extra: [
+              CartItem(
+                  productId: product.id,
+                  name: product.name,
+                  price: product.price,
+                  qty: quantity,
+                  image: product.image,
+                  sellerId: product.sellerId),
+            ]),
+            icon: const Icon(Icons.event_repeat_rounded),
+            label: Text(tr('Get it fresh every week')),
+          ),
         ],
       ],
     );

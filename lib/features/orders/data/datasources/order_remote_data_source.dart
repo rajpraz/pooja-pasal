@@ -73,6 +73,9 @@ class OrderRemoteDataSource {
     String? buyerNote,
     String fulfilment = 'delivery',
     String? city,
+    bool isGift = false,
+    String? giftMessage,
+    String? deliverySlot,
   }) async {
     final data = await _api.post('/orders', {
       'items':
@@ -86,6 +89,10 @@ class OrderRemoteDataSource {
       if (neededBy != null) 'neededBy': formatPujaDate(neededBy),
       if (buyerNote != null && buyerNote.trim().isNotEmpty)
         'buyerNote': buyerNote.trim(),
+      if (isGift) 'isGift': true,
+      if (isGift && giftMessage != null && giftMessage.trim().isNotEmpty)
+        'giftMessage': giftMessage.trim(),
+      if (deliverySlot != null) 'deliverySlot': deliverySlot,
     }) as Map<String, dynamic>;
     _api.notifyChanged(const [
       ApiTopics.orders,

@@ -23,12 +23,16 @@ class _Cart extends FakeCartRepository {
       added.add('${product.id} x$qty');
 }
 
-Product _product({int stock = 20, List<String> images = const []}) => Product(
+Product _product(
+        {int stock = 20,
+        List<String> images = const [],
+        String category = 'Diyas'}) =>
+    Product(
       id: 'p1',
       name: 'Brass Diya',
       description: 'Hand-polished brass diya for daily aarati.',
       price: 1250,
-      category: 'Diyas',
+      category: category,
       images: images,
       stock: stock,
       sellerId: '',
@@ -122,5 +126,15 @@ void main() {
   testWidgets('fits a small phone', (tester) async {
     await open(tester, _product(), size: const Size(320, 568));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('everyday items offer a weekly order', (tester) async {
+    await open(tester, _product(category: 'Flowers'));
+    expect(find.byKey(const ValueKey('detail-subscribe')), findsOneWidget);
+  });
+
+  testWidgets('a lamp does not', (tester) async {
+    await open(tester, _product());
+    expect(find.byKey(const ValueKey('detail-subscribe')), findsNothing);
   });
 }

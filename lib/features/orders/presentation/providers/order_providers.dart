@@ -70,6 +70,9 @@ class OrderController extends AsyncNotifier<void> {
     String? buyerNote,
     String fulfilment = 'delivery',
     String? city,
+    bool isGift = false,
+    String? giftMessage,
+    String? deliverySlot,
   }) async {
     state = const AsyncLoading();
     try {
@@ -83,6 +86,9 @@ class OrderController extends AsyncNotifier<void> {
         buyerNote: buyerNote,
         fulfilment: fulfilment,
         city: city,
+        isGift: isGift,
+        giftMessage: giftMessage,
+        deliverySlot: deliverySlot,
       );
       state = const AsyncData(null);
       return result;

@@ -90,6 +90,16 @@
 				<string>com.googleusercontent.apps.64467931721-rrcuo2urp4saiug0qdql2nspleboumc7</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.intopros.poojapasal.links</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>poojapasal</string>
+			</array>
+		</dict>
 	</array>
+	<key>FlutterDeepLinkingEnabled</key>
+	<true/>
 </dict>
 </plist>

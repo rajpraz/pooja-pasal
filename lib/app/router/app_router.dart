@@ -37,6 +37,7 @@ import 'package:pooja_pasal/features/business/presentation/pages/seller_coupons_
 import 'package:pooja_pasal/features/business/presentation/pages/seller_settlement_page.dart';
 import 'package:pooja_pasal/features/calendar/admin_calendar_page.dart';
 import 'package:pooja_pasal/features/calendar/calendar_page.dart';
+import 'package:pooja_pasal/features/cart/domain/entities/cart_item.dart';
 import 'package:pooja_pasal/features/cart/presentation/pages/cart_page.dart';
 import 'package:pooja_pasal/features/categories/presentation/pages/categories_page.dart';
 import 'package:pooja_pasal/features/checkout/presentation/pages/checkout_page.dart';
@@ -49,6 +50,7 @@ import 'package:pooja_pasal/features/notifications/presentation/pages/notificati
 import 'package:pooja_pasal/features/orders/presentation/pages/order_history_page.dart';
 import 'package:pooja_pasal/features/orders/presentation/pages/track_order_page.dart';
 import 'package:pooja_pasal/features/payments/presentation/pages/esewa_payment_page.dart';
+import 'package:pooja_pasal/features/planner/planner_pages.dart';
 import 'package:pooja_pasal/features/products/domain/product_preview.dart';
 import 'package:pooja_pasal/features/products/presentation/pages/all_products_page.dart';
 import 'package:pooja_pasal/features/products/presentation/pages/festival_collection_page.dart';
@@ -81,7 +83,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
           path: RouteNames.splash,
-          builder: (context, state) => const SplashPage()),
+          builder: (context, state) =>
+              SplashPage(from: state.uri.queryParameters['from'])),
       GoRoute(
           path: RouteNames.onboarding,
           builder: (context, state) => const OnboardingPage()),
@@ -277,6 +280,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             ShopPage(sellerId: state.pathParameters['sellerId']!),
       ),
       GoRoute(
+          path: RouteNames.planner,
+          builder: (context, state) => const PujaPlannerPage()),
+      GoRoute(
+          path: RouteNames.plannerOccasion,
+          builder: (context, state) =>
+              PujaPlanPage(occasionId: state.pathParameters['occasionId']!)),
+      GoRoute(
           path: RouteNames.kits, builder: (context, state) => const KitsPage()),
       GoRoute(
         path: RouteNames.kitDetail,
@@ -306,7 +316,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           builder: (context, state) => const RepeatOrdersPage()),
       GoRoute(
           path: RouteNames.newRepeatOrder,
-          builder: (context, state) => const NewRepeatOrderPage()),
+          builder: (context, state) => NewRepeatOrderPage(
+                  items: switch (state.extra) {
+                final List<CartItem> items => items,
+                _ => null,
+              })),
       GoRoute(
           path: RouteNames.sellerReports,
           builder: (context, state) => const SalesReportPage()),

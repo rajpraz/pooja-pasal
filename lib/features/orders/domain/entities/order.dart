@@ -159,6 +159,13 @@ class PoojaOrder {
   /// The buyer's instructions to the shop ("pack flowers separately").
   final String buyerNote;
 
+  /// Sent to someone else: no prices in the box, and [giftMessage] with it.
+  final bool isGift;
+  final String giftMessage;
+
+  /// `morning`, `afternoon` or `evening`; null when any time suits.
+  final String? deliverySlot;
+
   /// `delivery`, or `pickup` when the buyer collects from the shop.
   final String fulfilment;
 
@@ -201,6 +208,9 @@ class PoojaOrder {
     this.customerPhone = '',
     this.neededBy,
     this.buyerNote = '',
+    this.isGift = false,
+    this.giftMessage = '',
+    this.deliverySlot,
     this.fulfilment = 'delivery',
     this.bundleDiscount = 0,
     this.shops = const [],
@@ -239,6 +249,12 @@ class PoojaOrder {
       customerPhone: map.str('customerPhone'),
       neededBy: parsePujaDate(map.strOrNull('neededBy')),
       buyerNote: map.str('buyerNote'),
+      isGift: map.flag('isGift'),
+      giftMessage: map.str('giftMessage'),
+      deliverySlot: switch (map['deliverySlot']) {
+        final String slot when slot.isNotEmpty => slot,
+        _ => null,
+      },
       fulfilment: map.str('fulfilment', 'delivery'),
       bundleDiscount: map.dbl('bundleDiscount'),
       shops: map.objects('shops').map(OrderShopShare.fromMap).toList(),

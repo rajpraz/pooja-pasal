@@ -202,6 +202,24 @@ void main() {
     expect(find.textContaining('TRACK '), findsOneWidget);
   });
 
+  testWidgets('a gift with a note, delivered in the morning', (tester) async {
+    await pumpCheckout(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('slot-morning')));
+    await tester.tap(find.byKey(const ValueKey('slot-morning')));
+    await tester.ensureVisible(find.byKey(const ValueKey('gift-switch')));
+    await tester.tap(find.byKey(const ValueKey('gift-switch')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const ValueKey('gift-message')), 'Happy Tihar, Hajurba!');
+    await tester.ensureVisible(find.text('Cash on Delivery'));
+    await tester.tap(find.text('Cash on Delivery'));
+    await tester.pump();
+    await tester.tap(find.textContaining('Place Order'));
+    await tester.pumpAndSettle();
+    expect(orders.placed.single['isGift'], 'Happy Tihar, Hajurba!');
+    expect(orders.placed.single['deliverySlot'], 'morning');
+  });
+
   testWidgets('sends the puja date and a note to the shop with the order',
       (tester) async {
     await pumpCheckout(tester);

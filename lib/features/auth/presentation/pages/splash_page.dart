@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pooja_pasal/app/router/route_guards.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
@@ -17,7 +18,11 @@ const _maroon = Color(0xFF7A1E1E);
 const _gold = Color(0xFFE0A030);
 
 class SplashPage extends ConsumerStatefulWidget {
-  const SplashPage({super.key});
+  /// A shared link the app was opened with: a buyer goes there instead of
+  /// Home once signed in (see `linkTarget`).
+  final String? from;
+
+  const SplashPage({super.key, this.from});
 
   @override
   ConsumerState<SplashPage> createState() => _SplashPageState();
@@ -83,8 +88,9 @@ class _SplashPageState extends ConsumerState<SplashPage>
       } else if (appUser.role == 'admin') {
         destination = RouteNames.adminDashboard;
       } else {
-        destination =
-            appUser.isSeller ? RouteNames.sellerDashboard : RouteNames.home;
+        destination = appUser.isSeller
+            ? RouteNames.sellerDashboard
+            : linkTarget(widget.from) ?? RouteNames.home;
       }
     }
 

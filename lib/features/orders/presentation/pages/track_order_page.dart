@@ -304,6 +304,14 @@ class _OrderTrackBody extends ConsumerWidget {
               '${paymentStatusLabel(order.paymentMethod, order.paymentStatus)}'),
           detail(order.isPickup ? tr('Pickup') : tr('Deliver to'),
               order.isPickup ? tr('From the shop') : order.shippingAddress),
+          if (order.deliverySlot case final slot?)
+            detail(tr('Arrives'), deliverySlotLabel(slot)),
+          if (order.isGift)
+            detail(
+                tr('Gift'),
+                order.giftMessage.isEmpty
+                    ? tr('Sent as a gift, without prices')
+                    : '"${order.giftMessage}"'),
         ],
       ),
     );

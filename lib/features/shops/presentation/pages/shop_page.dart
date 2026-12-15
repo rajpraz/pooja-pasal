@@ -6,6 +6,7 @@ import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
+import 'package:pooja_pasal/core/utils/whatsapp.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/core/widgets/refreshable.dart';
@@ -154,6 +155,21 @@ class _ShopBody extends ConsumerWidget {
                     title: Text(shop.contactPhone),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _call(context),
+                  ),
+                if (whatsAppUri(shop.contactPhone) != null)
+                  ListTile(
+                    key: const ValueKey('shop-whatsapp'),
+                    dense: true,
+                    leading:
+                        Icon(Icons.chat_outlined, color: AppColors.success),
+                    title: Text(tr('Chat on WhatsApp')),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => launchUrl(
+                        whatsAppUri(shop.contactPhone,
+                            message: tr(
+                                'Namaste! I have a question about {0} on Pooja Pasal.',
+                                [shop.shopName]))!,
+                        mode: LaunchMode.externalApplication),
                   ),
               ],
             ),

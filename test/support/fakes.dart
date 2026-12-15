@@ -159,6 +159,9 @@ class FakeOrderRepository implements OrderRepository {
     String? buyerNote,
     String fulfilment = 'delivery',
     String? city,
+    bool isGift = false,
+    String? giftMessage,
+    String? deliverySlot,
   }) async {
     if (error != null) throw error!;
     placed.add({
@@ -170,6 +173,8 @@ class FakeOrderRepository implements OrderRepository {
       'buyerNote': buyerNote,
       if (fulfilment != 'delivery') 'fulfilment': fulfilment,
       if (city != null) 'city': city,
+      if (isGift) 'isGift': giftMessage ?? '',
+      if (deliverySlot != null) 'deliverySlot': deliverySlot,
     });
     return result;
   }

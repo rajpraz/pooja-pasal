@@ -371,8 +371,56 @@ class SellerOrdersPage extends ConsumerWidget {
                                             Icons.payments_outlined,
                                             '${paymentMethodLabel(order.paymentMethod)} · '
                                             '${paymentStatusLabel(order.paymentMethod, order.paymentStatus)}'),
+                                        if (order.deliverySlot case final slot?)
+                                          info(
+                                              Icons.schedule_rounded,
+                                              tr('Deliver: {0}',
+                                                  [deliverySlotLabel(slot)]),
+                                              color: AppColors.accentStrong,
+                                              weight: FontWeight.w600),
                                         PujaDateInfo(
                                             order: order, today: today),
+                                        if (order.isGift)
+                                          Container(
+                                            key: const ValueKey('seller-gift'),
+                                            width: double.infinity,
+                                            margin: const EdgeInsets.only(
+                                                top: AppSpace.sm),
+                                            padding: const EdgeInsets.all(
+                                                AppSpace.md),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.accent
+                                                  .withValues(alpha: 0.10),
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                      AppRadius.md),
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(tr('Gift: leave prices out of the box'),
+                                                    style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color: AppColors
+                                                            .accentStrong)),
+                                                if (order
+                                                    .giftMessage.isNotEmpty)
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            top: AppSpace.xs),
+                                                    child: Text(
+                                                        tr('Put this note in: "{0}"',
+                                                            [order.giftMessage]),
+                                                        style: TextStyle(
+                                                            color: AppColors
+                                                                .text)),
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
                                       ],
                                     ),
                                   ),

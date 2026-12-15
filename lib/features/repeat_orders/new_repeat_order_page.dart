@@ -19,7 +19,11 @@ import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// Turns what is in the cart into a repeat order.
 class NewRepeatOrderPage extends ConsumerStatefulWidget {
-  const NewRepeatOrderPage({super.key});
+  /// What to repeat; the cart when not given (e.g. a product page's
+  /// "Get it every week" passes just that product).
+  final List<CartItem>? items;
+
+  const NewRepeatOrderPage({super.key, this.items});
 
   @override
   ConsumerState<NewRepeatOrderPage> createState() => _NewRepeatOrderPageState();
@@ -49,7 +53,7 @@ class _NewRepeatOrderPageState extends ConsumerState<NewRepeatOrderPage> {
     final uid = ref.read(authRepositoryProvider).currentUser?.uid;
     if (uid == null) return;
     try {
-      final items =
+      final items = widget.items ??
           await ref.read(cartRepositoryProvider).streamCart(uid).first;
       final addresses =
           await ref.read(addressRepositoryProvider).streamAddresses(uid).first;

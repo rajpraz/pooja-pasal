@@ -27,6 +27,9 @@ abstract class OrderRepository {
     String? buyerNote,
     String fulfilment = 'delivery',
     String? city,
+    bool isGift = false,
+    String? giftMessage,
+    String? deliverySlot,
   });
 
   /// Requests a status change; the backend validates whether the

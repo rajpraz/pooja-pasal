@@ -35,6 +35,9 @@ class OrderRepositoryImpl implements OrderRepository {
     String? buyerNote,
     String fulfilment = 'delivery',
     String? city,
+    bool isGift = false,
+    String? giftMessage,
+    String? deliverySlot,
   }) {
     return _dataSource.createOrder(
       items: items,
@@ -46,6 +49,9 @@ class OrderRepositoryImpl implements OrderRepository {
       buyerNote: buyerNote,
       fulfilment: fulfilment,
       city: city,
+      isGift: isGift,
+      giftMessage: giftMessage,
+      deliverySlot: deliverySlot,
     );
   }
 

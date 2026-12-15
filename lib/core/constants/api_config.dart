@@ -21,6 +21,10 @@ abstract final class ApiConfig {
     return _override.isNotEmpty ? _override : hosted;
   }
 
+  /// The web page a shared product link opens: a preview with "Open in app".
+  static Uri productShareUrl(String productId) =>
+      Uri.parse('${baseUrl.replaceFirst(RegExp(r'/api/?$'), '')}/p/$productId');
+
   /// The public privacy policy page the API serves next to `/api`.
   static Uri get privacyPolicyUrl =>
       Uri.parse('${baseUrl.replaceFirst(RegExp(r'/api/?$'), '')}/privacy');

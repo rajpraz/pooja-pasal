@@ -15,6 +15,7 @@ PoojaOrder _order(
   String status = 'pending',
   String method = 'cod',
   String payment = 'pending',
+  bool gift = false,
 }) =>
     PoojaOrder(
       id: id,
@@ -39,6 +40,9 @@ PoojaOrder _order(
       shippingAddress: 'Sita, Thamel, 9800000000',
       paymentMethod: method,
       paymentStatus: payment,
+      isGift: gift,
+      giftMessage: gift ? 'Happy Dashain!' : '',
+      deliverySlot: gift ? 'evening' : null,
     );
 
 void main() {
@@ -71,6 +75,14 @@ void main() {
     // Plain words, not the API's codes.
     expect(find.text('Cash on delivery · Pay on delivery'), findsOneWidget);
     expect(find.text('Waiting to confirm'), findsWidgets);
+  });
+
+  testWidgets('a gift order tells the shop to leave prices out',
+      (tester) async {
+    await pump(tester, [_order('o9gggggggg', gift: true)]);
+    expect(find.byKey(const ValueKey('seller-gift')), findsOneWidget);
+    expect(find.text('Put this note in: "Happy Dashain!"'), findsOneWidget);
+    expect(find.text('Deliver: Evening 3–7'), findsOneWidget);
   });
 
   testWidgets('moves a COD order forward', (tester) async {

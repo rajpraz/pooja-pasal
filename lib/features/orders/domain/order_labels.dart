@@ -30,6 +30,14 @@ String orderAdvanceLabel(String next, {bool pickup = false}) => switch (next) {
       _ => orderStatusLabel(next, pickup: pickup),
     };
 
+/// "Morning 7–11" etc. for a delivery slot code.
+String deliverySlotLabel(String slot) => switch (slot) {
+      'morning' => tr('Morning 7–11'),
+      'afternoon' => tr('Afternoon 11–3'),
+      'evening' => tr('Evening 3–7'),
+      _ => slot,
+    };
+
 /// One sentence for the buyer: where the order is and what happens next.
 String orderStatusMessage(String status, {bool pickup = false}) =>
     switch (status) {

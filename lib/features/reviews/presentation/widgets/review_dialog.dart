@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -58,7 +59,7 @@ Future<void> showReviewDialog(
                   decoration: InputDecoration(
                       hintText: tr('Share your experience with this product')),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.md),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final photo in photos)
                     Stack(clipBehavior: Clip.none, children: [

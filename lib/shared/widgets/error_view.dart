@@ -52,11 +52,11 @@ class ErrorView extends StatelessWidget {
         child: Column(
           children: [
             Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.xs),
             Text(message,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: colors.muted)),
-            if (retry != null) ...[const SizedBox(height: 8), retry],
+            if (retry != null) ...[const SizedBox(height: AppSpace.sm), retry],
           ],
         ),
       );
@@ -72,16 +72,16 @@ class ErrorView extends StatelessWidget {
                   ? Icons.wifi_off_rounded
                   : Icons.error_outline_rounded,
               color: colors.muted),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           Text(title,
               textAlign: TextAlign.center,
               style: const TextStyle(
                   fontSize: AppText.title, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.sm),
           Text(message,
               textAlign: TextAlign.center,
               style: TextStyle(color: colors.muted)),
-          if (retry != null) ...[const SizedBox(height: 20), retry],
+          if (retry != null) ...[const SizedBox(height: AppSpace.xl), retry],
         ],
       ),
     );

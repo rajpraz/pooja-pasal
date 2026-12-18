@@ -25,7 +25,7 @@ class CartShopHeader extends StatelessWidget {
         children: [
           Row(children: [
             Icon(Icons.storefront_outlined, size: 18, color: AppColors.primary),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.sm),
             Expanded(
               child: Text(shop.shopName,
                   maxLines: 1,
@@ -45,7 +45,7 @@ class CartShopHeader extends StatelessWidget {
                         : AppColors.muted)),
           ]),
           if (away != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.sm),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
@@ -56,15 +56,15 @@ class CartShopHeader extends StatelessWidget {
                 color: AppColors.accent,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.xs),
             Text(tr('Add {0} more for free delivery', [s.money(away)]),
                 style:
                     TextStyle(fontSize: AppText.small, color: AppColors.muted)),
           ] else if (group.freeDeliveryEarned) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.xs),
             Row(children: [
               Icon(Icons.check_circle, size: 14, color: AppColors.success),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpace.xs),
               Expanded(
                 child: Text(tr('You got free delivery from this shop'),
                     style: TextStyle(

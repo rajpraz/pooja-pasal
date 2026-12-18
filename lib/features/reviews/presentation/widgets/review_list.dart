@@ -80,7 +80,7 @@ class ReviewList extends ConsumerWidget {
                               ),
                             ),
                             if (review.verifiedPurchase) ...[
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AppSpace.sm),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 6, vertical: 2),
@@ -102,12 +102,12 @@ class ReviewList extends ConsumerWidget {
                                     color: AppColors.muted)),
                           ],
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppSpace.sm),
                         Text(review.text,
                             style:
                                 const TextStyle(fontSize: AppText.bodySmall)),
                         if (review.images.isNotEmpty) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: AppSpace.sm),
                           ReviewPhotos(review.images),
                         ],
                       ],

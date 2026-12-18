@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -177,35 +178,38 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: AppSpace.xxl),
                   Text(tr('Full Name'),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   TextField(
+                    textInputAction: TextInputAction.next,
                     controller: _nameController,
                     decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.person_outline)),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   Text(tr('Phone Number'),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   TextField(
+                    textInputAction: TextInputAction.next,
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
                     decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.phone_outlined)),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   Text(tr('Address'),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   TextField(
+                    textInputAction: TextInputAction.done,
                     controller: _addressController,
                     decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.location_on_outlined)),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: AppSpace.xxl),
                   SizedBox(
                     width: double.infinity,
                     height: 50,

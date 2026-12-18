@@ -112,12 +112,14 @@ class _DeliveryDetailsSheetState extends ConsumerState<_DeliveryDetailsSheet> {
             const SizedBox(height: AppSpace.md),
             if (!ownRider) ...[
               TextField(
+                textInputAction: TextInputAction.next,
                 key: const ValueKey('tracking-code'),
                 controller: _code,
                 decoration: InputDecoration(labelText: tr('Tracking number')),
               ),
               const SizedBox(height: AppSpace.sm),
               TextField(
+                textInputAction: TextInputAction.next,
                 key: const ValueKey('tracking-url'),
                 controller: _url,
                 keyboardType: TextInputType.url,
@@ -129,12 +131,15 @@ class _DeliveryDetailsSheetState extends ConsumerState<_DeliveryDetailsSheet> {
               const SizedBox(height: AppSpace.sm),
             ],
             TextField(
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
               key: const ValueKey('rider-name'),
               controller: _rider,
               decoration: InputDecoration(labelText: tr('Rider name')),
             ),
             const SizedBox(height: AppSpace.sm),
             TextField(
+              textInputAction: TextInputAction.done,
               key: const ValueKey('rider-phone'),
               controller: _phone,
               keyboardType: TextInputType.phone,

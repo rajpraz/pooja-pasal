@@ -98,11 +98,11 @@ class AdminSellerDetailPage extends ConsumerWidget {
                 Text(user.name.isEmpty ? user.email : user.name,
                     style: const TextStyle(
                         fontSize: AppText.number, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.xs),
                 Text(user.email, style: TextStyle(color: AppColors.muted)),
                 if (user.phone.isNotEmpty)
                   Text(user.phone, style: TextStyle(color: AppColors.muted)),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.lg),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -125,7 +125,7 @@ class AdminSellerDetailPage extends ConsumerWidget {
                           fontWeight: FontWeight.w600,
                           fontSize: AppText.caption)),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.xl),
                 Row(
                   children: [
                     Expanded(
@@ -147,7 +147,7 @@ class AdminSellerDetailPage extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpace.md),
                     Expanded(
                       child: Card(
                         child: Padding(
@@ -169,7 +169,7 @@ class AdminSellerDetailPage extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpace.xxl),
                 if (user.role == 'seller')
                   SizedBox(
                     width: double.infinity,

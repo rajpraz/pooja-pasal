@@ -143,21 +143,21 @@ class _AdminProductsPageState extends ConsumerState<AdminProductsPage> {
             Text(product.name,
                 style: const TextStyle(
                     fontSize: AppText.title, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.sm),
             Text(
                 tr('Rs.{0} • Stock: {1} • {2}',
                     [amount(product.price), product.stock, product.category]),
                 style: TextStyle(color: AppColors.muted)),
             if (product.sellerName.isNotEmpty) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.xs),
               Text(tr('Sold by {0}', [product.sellerName]),
                   style: TextStyle(color: AppColors.muted)),
             ],
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.sm),
             Text(product.description.isEmpty
                 ? tr('No description.')
                 : product.description),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton(
@@ -284,7 +284,7 @@ class _ProductRow extends StatelessWidget {
                   name: product.name),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,7 +294,7 @@ class _ProductRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontWeight: FontWeight.w600, color: AppColors.text)),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.xxs),
                 Text(
                     [
                       if (product.sellerName.isNotEmpty) product.sellerName,
@@ -304,21 +304,21 @@ class _ProductRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: AppColors.muted, fontSize: AppText.small)),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpace.sm),
                 Row(
                   children: [
                     Text(formatRs(product.price),
                         style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: AppColors.text)),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpace.sm),
                     Container(
                       width: 7,
                       height: 7,
                       decoration: BoxDecoration(
                           color: stockColor, shape: BoxShape.circle),
                     ),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: AppSpace.xs),
                     Flexible(
                       child: Text(stockText,
                           maxLines: 1,
@@ -333,7 +333,7 @@ class _ProductRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.sm),
           StatusPill(
             label: product.isActive ? tr('LIVE') : tr('HIDDEN'),
             color: product.isActive ? AppColors.success : AppColors.muted,

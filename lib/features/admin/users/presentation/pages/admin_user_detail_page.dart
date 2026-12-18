@@ -107,7 +107,7 @@ class AdminUserDetailPage extends ConsumerWidget {
                         : null,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.lg),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(14),
@@ -128,7 +128,7 @@ class AdminUserDetailPage extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.xl),
                 if (user.role != 'admin')
                   SizedBox(
                     width: double.infinity,

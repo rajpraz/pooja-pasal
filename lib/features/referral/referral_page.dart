@@ -152,7 +152,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
                     Text(tr('Your code'),
                         style: TextStyle(
                             fontSize: AppText.small, color: colors.muted)),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.xxs),
                     SelectableText(s.code,
                         style: const TextStyle(
                             fontSize: 24,

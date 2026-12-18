@@ -125,7 +125,10 @@ class PlainRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 12)],
+            if (leading != null) ...[
+              leading!,
+              const SizedBox(width: AppSpace.md)
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,7 +141,7 @@ class PlainRow extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                           color: colors.text)),
                   if (subtitle != null) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.xxs),
                     Text(subtitle!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -148,9 +151,12 @@ class PlainRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+            if (trailing != null) ...[
+              const SizedBox(width: AppSpace.sm),
+              trailing!
+            ],
             if (onTap != null) ...[
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpace.xs),
               Icon(Icons.chevron_right_rounded, size: 20, color: colors.muted),
             ],
           ],

@@ -9,6 +9,7 @@ import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/categories/domain/entities/category.dart';
 import 'package:pooja_pasal/features/categories/presentation/providers/category_providers.dart';
@@ -60,98 +61,101 @@ class AdminCategoriesPage extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(tr('New category')),
       ),
-      body: categoriesAsync.when(
-        loading: () => const LoadingView(),
-        error: (err, st) => ErrorView(
-            title: tr('Could not load categories'),
-            error: err,
-            onRetry: () => ref.invalidate(allCategoriesProvider)),
-        data: (categories) {
-          if (categories.isEmpty) {
-            return EmptyView(
-              icon: Icons.category_outlined,
-              title: tr('No categories yet'),
-              subtitle: tr('Tap "New category" to create the first one.'),
-            );
-          }
-          return ListView.builder(
-            padding: EdgeInsets.fromLTRB(16, 12, 16,
-                fabClearance + MediaQuery.paddingOf(context).bottom),
-            itemCount: categories.length + 1,
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-                  child: Text(
-                      tr(
-                          'Shown to buyers in this order. Tap a category to edit it; use the switch to show or hide it.'),
-                      style: TextStyle(
-                          color: AppColors.muted, fontSize: AppText.small)),
+      body: Refreshable(
+          onRefresh: () => ref.refresh(allCategoriesProvider.future),
+          child: categoriesAsync.when(
+            loading: () => const LoadingView(),
+            error: (err, st) => ErrorView(
+                title: tr('Could not load categories'),
+                error: err,
+                onRetry: () => ref.invalidate(allCategoriesProvider)),
+            data: (categories) {
+              if (categories.isEmpty) {
+                return EmptyView(
+                  icon: Icons.category_outlined,
+                  title: tr('No categories yet'),
+                  subtitle: tr('Tap "New category" to create the first one.'),
                 );
               }
-              final category = categories[index - 1];
-              final count = category.productCount;
-              return AdminCard(
-                onTap: () => _openForm(context, ref, existing: category),
-                padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
-                child: Row(
-                  children: [
-                    Opacity(
-                      opacity: category.isActive ? 1 : 0.45,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.md),
-                        child: SizedBox(
-                          width: 52,
-                          height: 52,
-                          child: ProductImage(
-                              url: category.imageUrl,
-                              category: category.name,
-                              name: category.name),
+              return ListView.builder(
+                padding: EdgeInsets.fromLTRB(16, 12, 16,
+                    fabClearance + MediaQuery.paddingOf(context).bottom),
+                itemCount: categories.length + 1,
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                      child: Text(
+                          tr(
+                              'Shown to buyers in this order. Tap a category to edit it; use the switch to show or hide it.'),
+                          style: TextStyle(
+                              color: AppColors.muted, fontSize: AppText.small)),
+                    );
+                  }
+                  final category = categories[index - 1];
+                  final count = category.productCount;
+                  return AdminCard(
+                    onTap: () => _openForm(context, ref, existing: category),
+                    padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+                    child: Row(
+                      children: [
+                        Opacity(
+                          opacity: category.isActive ? 1 : 0.45,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                            child: SizedBox(
+                              width: 52,
+                              height: 52,
+                              child: ProductImage(
+                                  url: category.imageUrl,
+                                  category: category.name,
+                                  name: category.name),
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: AppSpace.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(category.name,
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: category.isActive
+                                          ? AppColors.text
+                                          : AppColors.muted)),
+                              const SizedBox(height: AppSpace.xs),
+                              Text(
+                                  [
+                                    if (!category.isActive)
+                                      tr('Hidden from buyers')
+                                    else if (count == 1)
+                                      tr('1 product on sale')
+                                    else if (count != null)
+                                      tr('{0} products on sale', [count])
+                                    else
+                                      tr('Visible to buyers'),
+                                    tr('Position {0}', [index]),
+                                  ].join(' • '),
+                                  style: TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: AppText.small)),
+                            ],
+                          ),
+                        ),
+                        Switch.adaptive(
+                          value: category.isActive,
+                          activeTrackColor: AppColors.success,
+                          onChanged: (_) =>
+                              _toggleActive(context, ref, category),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(category.name,
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: category.isActive
-                                      ? AppColors.text
-                                      : AppColors.muted)),
-                          const SizedBox(height: 3),
-                          Text(
-                              [
-                                if (!category.isActive)
-                                  tr('Hidden from buyers')
-                                else if (count == 1)
-                                  tr('1 product on sale')
-                                else if (count != null)
-                                  tr('{0} products on sale', [count])
-                                else
-                                  tr('Visible to buyers'),
-                                tr('Position {0}', [index]),
-                              ].join(' • '),
-                              style: TextStyle(
-                                  color: AppColors.muted,
-                                  fontSize: AppText.small)),
-                        ],
-                      ),
-                    ),
-                    Switch.adaptive(
-                      value: category.isActive,
-                      activeTrackColor: AppColors.success,
-                      onChanged: (_) => _toggleActive(context, ref, category),
-                    ),
-                  ],
-                ),
+                  );
+                },
               );
             },
-          );
-        },
-      ),
+          )),
     );
   }
 }
@@ -264,7 +268,7 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
             Text(_isEditing ? tr('Edit Category') : tr('New Category'),
                 style: const TextStyle(
                     fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             Center(
               child: InkWell(
                 onTap: _pickImage,
@@ -291,12 +295,13 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             TextField(
+              textCapitalization: TextCapitalization.words,
               controller: _nameController,
               decoration: InputDecoration(labelText: tr('Category name')),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             TextField(
               controller: _sortOrderController,
               keyboardType: TextInputType.number,
@@ -304,14 +309,14 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                   labelText: tr('Position in list'),
                   helperText: tr('Lower numbers show first')),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.xs),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(tr('Active')),
               value: _isActive,
               onChanged: (value) => setState(() => _isActive = value),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -326,7 +331,7 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                         : tr('Create Category')),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
           ],
         ),
       ),

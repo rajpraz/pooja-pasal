@@ -50,7 +50,7 @@ class StatusPill extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(icon, size: 12, color: color),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpace.xs),
           ],
           Text(label,
               style: TextStyle(
@@ -234,7 +234,7 @@ class AdminFilterChips<T> extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 6, 32, 6),
           scrollDirection: Axis.horizontal,
           itemCount: values.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          separatorBuilder: (_, __) => const SizedBox(width: AppSpace.sm),
           itemBuilder: (context, index) {
             final value = values[index];
             final isSelected = value == selected;

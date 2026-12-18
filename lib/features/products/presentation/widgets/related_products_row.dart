@@ -40,14 +40,14 @@ class RelatedProductsRow extends ConsumerWidget {
                     fontSize: AppText.subtitle,
                     fontWeight: FontWeight.bold,
                     color: AppColors.text)),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.sm),
             SizedBox(
               height: ProductCard.heightFor(150,
                   textScale: MediaQuery.textScalerOf(context).scale(1)),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: related.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                separatorBuilder: (_, __) => const SizedBox(width: AppSpace.md),
                 itemBuilder: (context, index) => SizedBox(
                     width: 150, child: ProductCard(product: related[index])),
               ),

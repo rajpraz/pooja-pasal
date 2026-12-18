@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -26,7 +27,7 @@ Future<bool> showDeleteAccountDialog(
             children: [
               Text(tr(
                   "This permanently deletes your account, saved addresses, cart and wishlist. Past orders are kept for our records without your name, and a seller's products are taken off sale. This can't be undone.")),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               TextField(
                 controller: password,
                 obscureText: true,

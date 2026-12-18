@@ -4,6 +4,7 @@ import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
+import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/features/kits/domain/pooja_kit.dart';
 
@@ -68,6 +69,8 @@ class KitCard extends StatelessWidget {
                               borderRadius:
                                   BorderRadius.circular(AppRadius.xl)),
                           child: Text('-${s.digits(kit.discountPercent)}%',
+                              semanticsLabel: tr(
+                                  '{0}% off', [s.digits(kit.discountPercent)]),
                               style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: AppText.micro,
@@ -97,7 +100,7 @@ class KitCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                             fontSize: AppText.small, color: AppColors.muted)),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.xs),
                     Row(children: [
                       Flexible(
                         child: Text(
@@ -115,7 +118,7 @@ class KitCard extends StatelessWidget {
                       ),
                       // What it would cost without the kit discount.
                       if (available > 0 && kit.earnsDiscount(available)) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpace.sm),
                         Text(s.money(kit.availablePrice),
                             key: const ValueKey('kit-struck-price'),
                             style: TextStyle(
@@ -149,7 +152,7 @@ class KitRow extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: kits.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, __) => const SizedBox(width: AppSpace.md),
         itemBuilder: (context, i) => KitCard(kit: kits[i]),
       ),
     );

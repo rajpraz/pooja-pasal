@@ -104,7 +104,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
           ),
         ),
         if (banners.length > 1) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

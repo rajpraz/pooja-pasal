@@ -9,8 +9,10 @@ import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/kits/domain/pooja_kit.dart';
 import 'package:pooja_pasal/features/kits/presentation/kit_providers.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// A ritual's samagri checklist. Everything available starts ticked; the
@@ -69,15 +71,16 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
     final kitAsync = ref.watch(kitProvider(widget.kitId));
     return Scaffold(
       appBar: AppBar(title: Text(S.of(context).poojaKits)),
-      body: kitAsync.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => Center(
-            child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(friendlyErrorMessage(e), textAlign: TextAlign.center),
-        )),
-        data: _body,
-      ),
+      body: Refreshable(
+          onRefresh: () => ref.refresh(kitProvider(widget.kitId).future),
+          child: kitAsync.when(
+            loading: () => const LoadingView(),
+            error: (e, _) => ErrorView(
+                title: tr('Could not load this kit'),
+                error: e,
+                onRetry: () => ref.invalidate(kitProvider(widget.kitId))),
+            data: _body,
+          )),
       bottomNavigationBar:
           kitAsync.value == null ? null : _bar(kitAsync.value!),
     );
@@ -101,7 +104,7 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
                 iconScale: 0.25),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpace.md),
         Text(kit.name,
             style: TextStyle(
                 fontFamily: AppText.headingFamily,
@@ -128,7 +131,7 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
               child: Row(children: [
                 Icon(Icons.storefront_outlined,
                     size: 14, color: AppColors.muted),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpace.xs),
                 Text(s.preparedBy(kit.sellerName),
                     style: TextStyle(
                         fontSize: AppText.small, color: AppColors.muted)),
@@ -136,15 +139,15 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
             ),
           ),
         if (kit.description.isNotEmpty) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.sm),
           Text(kit.description,
               style: TextStyle(color: AppColors.muted, height: 1.4)),
         ],
         if (kit.hasDiscount) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           _discountBanner(kit, selected.length, s),
         ],
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpace.lg),
         Row(
           children: [
             Expanded(
@@ -161,7 +164,7 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
         ),
         Text(s.untickHint,
             style: TextStyle(fontSize: AppText.small, color: AppColors.muted)),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         for (final item in kit.items) _itemTile(item, selected),
       ],
     );
@@ -188,7 +191,7 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
       child: Row(children: [
         Icon(earned ? Icons.check_circle : Icons.local_offer_outlined,
             color: color, size: 20),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.sm),
         Expanded(
             child: Text(text,
                 style: TextStyle(color: color, fontWeight: FontWeight.w600))),
@@ -261,7 +264,7 @@ class _KitDetailPageState extends ConsumerState<KitDetailPage> {
                       style: TextStyle(
                           color: AppColors.muted,
                           decoration: TextDecoration.lineThrough)),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpace.sm),
                   Text(tr('You save {0}', [s.money(saved)]),
                       style: TextStyle(
                           color: AppColors.success,

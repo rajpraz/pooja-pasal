@@ -138,7 +138,7 @@ class _FestivalHero extends StatelessWidget {
                         fontSize: AppText.headline,
                         fontWeight: FontWeight.bold)),
                 if (festival.tagline.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.xs),
                   Text(festival.tagline,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

@@ -126,7 +126,7 @@ class _OtpLoginPageState extends ConsumerState<OtpLoginPage> {
                   children: [
                     Icon(Icons.phone_android,
                         size: 40, color: AppColors.accent),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.md),
                     Text(
                         _codeSent ? tr('Enter the code') : tr('Login with OTP'),
                         style: TextStyle(
@@ -135,7 +135,7 @@ class _OtpLoginPageState extends ConsumerState<OtpLoginPage> {
                             fontSize: AppText.headline,
                             fontWeight: FontWeight.w800,
                             color: AppColors.primary)),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpace.sm),
                     Text(
                       _codeSent
                           ? tr('We texted a 6-digit code to {0}.',
@@ -144,7 +144,7 @@ class _OtpLoginPageState extends ConsumerState<OtpLoginPage> {
                               'We will text a 6-digit code to your phone number.'),
                       style: TextStyle(color: AppColors.muted),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpace.xl),
                     if (!_codeSent)
                       TextFormField(
                         controller: _phoneController,
@@ -202,7 +202,7 @@ class _OtpLoginPageState extends ConsumerState<OtpLoginPage> {
                         ],
                       ),
                     ],
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.md),
                     SizedBox(
                       width: double.infinity,
                       height: 54,

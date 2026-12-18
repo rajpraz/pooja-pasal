@@ -11,6 +11,7 @@ import 'package:pooja_pasal/core/network/api_client.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/puja_glyph.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/puja_dates/puja_date.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
@@ -50,25 +51,27 @@ class PujaDatesPage extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(tr('Add a date')),
       ),
-      body: dates.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(
-            title: tr('Could not load your dates'),
-            error: e,
-            onRetry: () => ref.invalidate(pujaDatesProvider)),
-        data: (list) => list.isEmpty
-            ? EmptyView(
-                icon: Icons.event_note_outlined,
-                title: tr('Never miss a family puja'),
-                subtitle: tr(
-                    "Add a parent's shraddha, a barsik or a birthday puja. We'll remind you a week before, with the puja list ready."),
-              )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(
-                    AppSpace.page, AppSpace.md, AppSpace.page, 96),
-                children: [for (final d in list) _DateCard(d)],
-              ),
-      ),
+      body: Refreshable(
+          onRefresh: () => ref.refresh(pujaDatesProvider.future),
+          child: dates.when(
+            loading: () => const LoadingView(),
+            error: (e, _) => ErrorView(
+                title: tr('Could not load your dates'),
+                error: e,
+                onRetry: () => ref.invalidate(pujaDatesProvider)),
+            data: (list) => list.isEmpty
+                ? EmptyView(
+                    icon: Icons.event_note_outlined,
+                    title: tr('Never miss a family puja'),
+                    subtitle: tr(
+                        "Add a parent's shraddha, a barsik or a birthday puja. We'll remind you a week before, with the puja list ready."),
+                  )
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                        AppSpace.page, AppSpace.md, AppSpace.page, 96),
+                    children: [for (final d in list) _DateCard(d)],
+                  ),
+          )),
     );
   }
 }

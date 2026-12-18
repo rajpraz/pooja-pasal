@@ -81,7 +81,7 @@ class CounterSalesPage extends ConsumerWidget {
                 ]),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             if (data.sales.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.xxxl),
@@ -219,6 +219,7 @@ class _NewCounterSalePageState extends ConsumerState<NewCounterSalePage> {
       builder: (dialogContext) => AlertDialog(
         title: Text(tr('Price for {0}', [line.name])),
         content: TextFormField(
+          textInputAction: TextInputAction.done,
           initialValue: text,
           autofocus: true,
           keyboardType: TextInputType.number,
@@ -291,7 +292,11 @@ class _NewCounterSalePageState extends ConsumerState<NewCounterSalePage> {
         Expanded(
           child: products.when(
             loading: () => const LoadingView(),
-            error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
+            error: (e, _) => ErrorView(
+                title: tr('Could not load products'),
+                error: e,
+                onRetry: () => ref.invalidate(sellerProductsProvider(uid)),
+                compact: true),
             data: (all) {
               final list = all
                   .where((p) =>
@@ -363,11 +368,13 @@ class _NewCounterSalePageState extends ConsumerState<NewCounterSalePage> {
                 ),
             ]),
             TextField(
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.done,
               controller: _customer,
               decoration: InputDecoration(
                   isDense: true, labelText: tr('Customer name (optional)')),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             SizedBox(
               width: double.infinity,
               height: 50,

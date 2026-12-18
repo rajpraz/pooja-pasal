@@ -53,13 +53,13 @@ class AdminDashboardPage extends ConsumerWidget {
                 20, 12, 20, 32 + CurvyNavBar.clearance(context)),
             children: [
               _Header(name: name.isEmpty ? tr('Admin') : name.split(' ').first),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.xl),
               _PeriodTabs(
                 value: period,
                 onChanged: (p) =>
                     ref.read(analyticsPeriodProvider.notifier).set(p),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.xxl),
               if (analytics == null && analyticsAsync.hasError)
                 ErrorView(
                   compact: true,
@@ -75,16 +75,16 @@ class AdminDashboardPage extends ConsumerWidget {
                   opacity: analyticsAsync.isLoading ? 0.5 : 1,
                   child: _Revenue(data: analytics),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.xl),
                 _KpiStrip(data: analytics),
               ],
               ...statsAsync.when(
                 loading: () => const [
-                  SizedBox(height: 28),
+                  SizedBox(height: AppSpace.xxl),
                   LoadingBlock(height: 120),
                 ],
                 error: (err, _) => [
-                  const SizedBox(height: 28),
+                  const SizedBox(height: AppSpace.xxl),
                   ErrorView(
                       compact: true,
                       title: tr('Could not load dashboard'),
@@ -142,7 +142,7 @@ class _Header extends ConsumerWidget {
               Text(_greeting(),
                   style: TextStyle(
                       fontSize: AppText.body, color: AppColors.muted)),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpace.xxs),
               Text(name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -275,7 +275,7 @@ class _Revenue extends StatelessWidget {
         Text(tr('Revenue'),
             style:
                 TextStyle(fontSize: AppText.bodySmall, color: AppColors.muted)),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.xs),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -287,11 +287,11 @@ class _Revenue extends StatelessWidget {
                   letterSpacing: -0.8,
                   color: AppColors.text)),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.sm),
         Row(
           children: [
             _Change(kpi: data.revenue, size: 13),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.sm),
             Flexible(
               child: Text(comparedWith(data.period),
                   overflow: TextOverflow.ellipsis,
@@ -300,7 +300,7 @@ class _Revenue extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.lg),
         SalesChart(data: data, compact: true),
       ],
     );
@@ -326,7 +326,7 @@ class _KpiStrip extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontSize: AppText.small, color: AppColors.muted)),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpace.sm),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
@@ -336,7 +336,7 @@ class _KpiStrip extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                           color: AppColors.text)),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.xs),
                 _Change(kpi: kpi),
               ],
             ),
@@ -619,7 +619,7 @@ class _Categories extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpace.sm),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(3),
                       child: LinearProgressIndicator(

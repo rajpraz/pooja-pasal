@@ -9,9 +9,11 @@ import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/kits/domain/pooja_kit.dart';
 import 'package:pooja_pasal/features/kits/presentation/kit_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// The seller's pooja kits: build ritual checklists from their products.
@@ -63,80 +65,85 @@ class SellerKitsPage extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(tr('New kit')),
       ),
-      body: kitsAsync.when(
-        loading: () => const LoadingView(),
-        error: (e, _) =>
-            Center(child: Text(tr('Could not load kits: {0}', [e]))),
-        data: (kits) => kits.isEmpty
-            ? EmptyView(
-                icon: Icons.checklist_outlined,
-                title: tr('No kits yet'),
-                subtitle: tr(
-                    'Bundle your products into a ritual checklist — e.g. "Satyanarayan Puja" — so buyers can add everything they need in one tap.'),
-              )
-            : ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                itemCount: kits.length,
-                itemBuilder: (context, i) {
-                  final kit = kits[i];
-                  final unavailable =
-                      kit.items.length - kit.availableItems.length;
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: Opacity(
-                      opacity: kit.isActive ? 1 : 0.6,
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(12),
-                        leading: ProductImage(
-                            url: kit.coverImage,
-                            category: 'Pooja Kits',
-                            name: kit.name,
-                            width: 48,
-                            height: 48,
-                            borderRadius: BorderRadius.circular(AppRadius.sm)),
-                        title: Text(kit.name),
-                        subtitle: Text([
-                          tr('{0} items', [kit.items.length]),
-                          tr('Rs.{0}', [amount(kit.availablePrice)]),
-                          if (!kit.isActive) tr('Hidden'),
-                          if (unavailable > 0)
-                            tr('{0} out of stock', [unavailable]),
-                        ].join(' · ')),
-                        onTap: () =>
-                            context.push(RouteNames.sellerKitEditPath(kit.id)),
-                        trailing: PopupMenuButton<String>(
-                          tooltip: tr('Kit actions'),
-                          onSelected: (v) => switch (v) {
-                            'toggle' => _run(
-                                context,
-                                () => ref
-                                    .read(kitDataSourceProvider)
-                                    .setActive(kit.id, !kit.isActive),
-                                kit.isActive
-                                    ? tr('Kit hidden')
-                                    : tr('Kit visible')),
-                            'view' =>
-                              context.push(RouteNames.kitDetailPath(kit.id)),
-                            _ => _confirmDelete(context, ref, kit),
-                          },
-                          itemBuilder: (_) => [
-                            PopupMenuItem(
-                                value: 'view', child: Text(tr('Preview'))),
-                            PopupMenuItem(
-                                value: 'toggle',
-                                child: Text(kit.isActive
-                                    ? tr('Hide from buyers')
-                                    : tr('Show to buyers'))),
-                            PopupMenuItem(
-                                value: 'delete', child: Text(tr('Delete'))),
-                          ],
+      body: Refreshable(
+          onRefresh: () => ref.refresh(myKitsProvider.future),
+          child: kitsAsync.when(
+            loading: () => const LoadingView(),
+            error: (e, _) => ErrorView(
+                title: tr('Could not load kits'),
+                error: e,
+                onRetry: () => ref.invalidate(myKitsProvider)),
+            data: (kits) => kits.isEmpty
+                ? EmptyView(
+                    icon: Icons.checklist_outlined,
+                    title: tr('No kits yet'),
+                    subtitle: tr(
+                        'Bundle your products into a ritual checklist — e.g. "Satyanarayan Puja" — so buyers can add everything they need in one tap.'),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                    itemCount: kits.length,
+                    itemBuilder: (context, i) {
+                      final kit = kits[i];
+                      final unavailable =
+                          kit.items.length - kit.availableItems.length;
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: Opacity(
+                          opacity: kit.isActive ? 1 : 0.6,
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.all(12),
+                            leading: ProductImage(
+                                url: kit.coverImage,
+                                category: 'Pooja Kits',
+                                name: kit.name,
+                                width: 48,
+                                height: 48,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.sm)),
+                            title: Text(kit.name),
+                            subtitle: Text([
+                              tr('{0} items', [kit.items.length]),
+                              tr('Rs.{0}', [amount(kit.availablePrice)]),
+                              if (!kit.isActive) tr('Hidden'),
+                              if (unavailable > 0)
+                                tr('{0} out of stock', [unavailable]),
+                            ].join(' · ')),
+                            onTap: () => context
+                                .push(RouteNames.sellerKitEditPath(kit.id)),
+                            trailing: PopupMenuButton<String>(
+                              tooltip: tr('Kit actions'),
+                              onSelected: (v) => switch (v) {
+                                'toggle' => _run(
+                                    context,
+                                    () => ref
+                                        .read(kitDataSourceProvider)
+                                        .setActive(kit.id, !kit.isActive),
+                                    kit.isActive
+                                        ? tr('Kit hidden')
+                                        : tr('Kit visible')),
+                                'view' => context
+                                    .push(RouteNames.kitDetailPath(kit.id)),
+                                _ => _confirmDelete(context, ref, kit),
+                              },
+                              itemBuilder: (_) => [
+                                PopupMenuItem(
+                                    value: 'view', child: Text(tr('Preview'))),
+                                PopupMenuItem(
+                                    value: 'toggle',
+                                    child: Text(kit.isActive
+                                        ? tr('Hide from buyers')
+                                        : tr('Show to buyers'))),
+                                PopupMenuItem(
+                                    value: 'delete', child: Text(tr('Delete'))),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-      ),
+                      );
+                    },
+                  ),
+          )),
     );
   }
 }

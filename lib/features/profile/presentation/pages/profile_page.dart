@@ -58,6 +58,46 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         SnackBar(content: Text(tr('Your account has been deleted.'))));
   }
 
+  Widget _shortcut(BuildContext context, String key, IconData icon,
+      String label, VoidCallback onTap) {
+    final colors = AppColors.of(context);
+    return Expanded(
+      child: Material(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: ValueKey(key),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 76),
+            padding: const EdgeInsets.symmetric(
+                vertical: AppSpace.md, horizontal: AppSpace.xs),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: colors.border),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: colors.accentStrong),
+                const SizedBox(height: AppSpace.xs),
+                Text(label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: AppText.small,
+                        fontWeight: FontWeight.w600,
+                        color: colors.text)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _tile(
       BuildContext context, IconData icon, String label, VoidCallback onTap,
       {String? trailingText}) {
@@ -179,19 +219,48 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 ),
               ),
             ),
-            // Grouped so the list reads at a glance. PlainCard is a
-            // Material, so the rows' tap ripple shows.
+            // The three things people open most, one tap each; the rest
+            // in short groups so the page reads at a glance. PlainCard is
+            // a Material, so the rows' tap ripple shows.
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.lg),
+              child: Row(children: [
+                _shortcut(
+                    context,
+                    'profile-orders',
+                    Icons.receipt_long_outlined,
+                    tr('My Orders'),
+                    () => context.push(RouteNames.orders)),
+                const SizedBox(width: AppSpace.sm),
+                _shortcut(context, 'profile-wishlist', Icons.favorite_border,
+                    tr('Wishlist'), () => context.push(RouteNames.wishlist)),
+                const SizedBox(width: AppSpace.sm),
+                _shortcut(context, 'profile-points', Icons.stars_rounded,
+                    tr('Punya points'), () => context.push(RouteNames.points)),
+              ]),
+            ),
             SectionTitle(tr('Shopping')),
             PlainCard(
               child: Column(
                 children: [
-                  _tile(context, Icons.receipt_long_outlined, tr('My Orders'),
-                      () => context.push(RouteNames.orders)),
+                  _tile(context, Icons.location_on_outlined, tr('Addresses'),
+                      () => context.push(RouteNames.addresses)),
                   _tile(
                       context,
                       Icons.event_repeat_outlined,
                       tr('Repeat orders'),
                       () => context.push(RouteNames.repeatOrders)),
+                  _tile(context, Icons.notifications_none, tr('Notifications'),
+                      () => context.push(RouteNames.notifications)),
+                ],
+              ),
+            ),
+            SectionTitle(tr('Puja & festivals')),
+            PlainCard(
+              child: Column(
+                children: [
+                  _tile(context, Icons.auto_awesome_outlined, tr('Plan a puja'),
+                      () => context.push(RouteNames.planner)),
                   _tile(
                       context,
                       Icons.temple_hindu_outlined,
@@ -202,19 +271,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       Icons.event_note_outlined,
                       tr('Family puja dates'),
                       () => context.push(RouteNames.pujaDates)),
-                  _tile(context, Icons.stars_rounded, tr('Punya points'),
-                      () => context.push(RouteNames.points)),
                   _tile(
                       context,
                       Icons.inventory_outlined,
                       tr('Bulk & temple orders'),
                       () => context.push(RouteNames.bulkOrders)),
-                  _tile(context, Icons.favorite_border, tr('Wishlist'),
-                      () => context.push(RouteNames.wishlist)),
-                  _tile(context, Icons.location_on_outlined, tr('Addresses'),
-                      () => context.push(RouteNames.addresses)),
-                  _tile(context, Icons.notifications_none, tr('Notifications'),
-                      () => context.push(RouteNames.notifications)),
                 ],
               ),
             ),

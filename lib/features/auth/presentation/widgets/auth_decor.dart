@@ -168,7 +168,7 @@ class AuthButton extends StatelessWidget {
                               fontSize: AppText.subtitle,
                               fontWeight: FontWeight.w700,
                               color: AppColors.onAccent)),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpace.sm),
                       Icon(icon, size: 19, color: AppColors.onAccent),
                     ],
                   ),
@@ -236,7 +236,7 @@ class AuthModeSwitch extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, size: 17, color: color),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpace.sm),
               Flexible(
                 child: Text(label,
                     overflow: TextOverflow.ellipsis,

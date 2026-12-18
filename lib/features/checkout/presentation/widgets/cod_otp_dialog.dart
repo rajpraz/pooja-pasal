@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/api_client.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -68,7 +69,7 @@ class _CodOtpDialogState extends ConsumerState<_CodOtpDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(widget.reason),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           if (!sent)
             TextField(
               key: const ValueKey('cod-otp-phone'),
@@ -80,7 +81,7 @@ class _CodOtpDialogState extends ConsumerState<_CodOtpDialog> {
             )
           else ...[
             Text(tr('We sent a 6-digit code to {0}.', [_sentTo])),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             TextField(
               key: const ValueKey('cod-otp-code'),
               controller: _code,

@@ -17,6 +17,7 @@ import 'package:pooja_pasal/features/kits/domain/pooja_kit.dart';
 import 'package:pooja_pasal/features/kits/presentation/kit_providers.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// Creates ([kitId] null) or edits a kit. Items are picked from the
@@ -201,7 +202,7 @@ class _KitFormState extends ConsumerState<_KitForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.xs),
         Text(tr('Bundle discount'),
             style: const TextStyle(fontWeight: FontWeight.w600)),
         Row(
@@ -220,7 +221,7 @@ class _KitFormState extends ConsumerState<_KitForm> {
                 onChanged: (v) => setState(() => _discount = v ?? 0),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.md),
             Expanded(
               child: DropdownButtonFormField<int>(
                 key: const ValueKey('kit-discount-min'),
@@ -292,8 +293,10 @@ class _KitFormState extends ConsumerState<_KitForm> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.md),
             TextFormField(
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
               controller: _name,
               maxLength: 160,
               decoration: InputDecoration(
@@ -303,6 +306,7 @@ class _KitFormState extends ConsumerState<_KitForm> {
                   (v ?? '').trim().isEmpty ? tr('Give the kit a name') : null,
             ),
             TextFormField(
+              textInputAction: TextInputAction.next,
               controller: _ritual,
               maxLength: 120,
               decoration: InputDecoration(
@@ -319,7 +323,7 @@ class _KitFormState extends ConsumerState<_KitForm> {
               ],
               onChanged: (v) => setState(() => _festival = v ?? ''),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             TextFormField(
               controller: _description,
               maxLines: 3,
@@ -349,14 +353,14 @@ class _KitFormState extends ConsumerState<_KitForm> {
                         color: AppColors.primary, fontWeight: FontWeight.w700)),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             for (final item in _items) _itemRow(item),
             OutlinedButton.icon(
               onPressed: _addProducts,
               icon: const Icon(Icons.add),
               label: Text(tr('Add products')),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.xl),
             SizedBox(
               height: 50,
               child: ElevatedButton(
@@ -390,7 +394,7 @@ class _KitFormState extends ConsumerState<_KitForm> {
                     width: 40,
                     height: 40,
                     borderRadius: BorderRadius.circular(AppRadius.sm)),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.sm),
                 Expanded(
                     child: Text(item.name,
                         maxLines: 2, overflow: TextOverflow.ellipsis)),
@@ -418,6 +422,7 @@ class _KitFormState extends ConsumerState<_KitForm> {
               ],
             ),
             TextField(
+              textInputAction: TextInputAction.next,
               controller: item.note,
               maxLength: 160,
               decoration: InputDecoration(
@@ -459,6 +464,7 @@ class _ProductPickerState extends ConsumerState<_ProductPicker> {
             Padding(
               padding: const EdgeInsets.all(16),
               child: TextField(
+                textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.search),
                     hintText: tr('Search your products')),
@@ -468,7 +474,12 @@ class _ProductPickerState extends ConsumerState<_ProductPicker> {
             Expanded(
               child: products.when(
                 loading: () => const LoadingView(),
-                error: (e, _) => Center(child: Text('$e')),
+                error: (e, _) => ErrorView(
+                    title: tr('Could not load products'),
+                    error: e,
+                    onRetry: () =>
+                        ref.invalidate(sellerProductsProvider(widget.sellerId)),
+                    compact: true),
                 data: (list) {
                   final options = list
                       .where((p) =>

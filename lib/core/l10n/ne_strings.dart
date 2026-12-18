@@ -508,7 +508,6 @@ const Map<String, String> neStrings = {
   'No more products to add.': 'थप्न अरू सामान छैन।',
   'Rs.{0} · Stock {1}': 'रु.{0} · स्टक {1}',
   'Add {0} product(s)': '{0} सामान थप्नुहोस्',
-  'Could not load kits: {0}': 'किट लोड हुन सकेन: {0}',
   'No pooja kits yet': 'अझै पूजा किट छैन',
   'Shops will add ritual samagri lists here soon.':
       'पसलहरूले चाँडै पूजा सामग्रीका सूची राख्नेछन्।',
@@ -1203,6 +1202,18 @@ const Map<String, String> neStrings = {
   'What sold, and when': 'के, कहिले बिक्यो',
   'What you are owed, and payments made': 'पाउनुपर्ने रकम र भएका भुक्तानी',
   'Account': 'खाता',
+  'Add the items you buy often, then set how often to send them.':
+      'प्रायः किन्ने सामान थप्नुहोस्, अनि कति-कति दिनमा पठाउने छान्नुहोस्।',
+  'Delete this repeat order?': 'यो नियमित अर्डर हटाउने?',
+  'It will stop being placed. Your past orders stay.':
+      'यो अब राखिने छैन। पुराना अर्डरहरू रहन्छन्।',
+  'Could not load repeat orders': 'नियमित अर्डर लोड हुन सकेन',
+  'Could not load this kit': 'यो किट लोड हुन सकेन',
+  'Could not load kits': 'किटहरू लोड हुन सकेनन्',
+  'Could not load coupons': 'कुपनहरू लोड हुन सकेनन्',
+  'Rated {0} from {1} reviews': '{1} समीक्षाबाट {0} रेटिङ',
+  '{0}, was {1}': '{0}, पहिले {1}',
+  'Puja & festivals': 'पूजा र चाडपर्व',
   '{0} hours': '{0} घण्टा',
   '1 day': '१ दिन',
   '{0} days': '{0} दिन',

@@ -198,15 +198,18 @@ class _HomePageState extends ConsumerState<HomePage> {
 
                   // What the buyer is most likely here for, before browsing:
                   // the next festival, and their last order in one tap.
+                  // One main message: the coming festival in its season,
+                  // otherwise the way in to the puja planner.
                   const TodayStrip(),
-                  const FestivalBanner(),
-                  const OrderAgainCard(),
-                  const _PlannerCard(),
+                  if (ref.watch(nextFestivalProvider) != null)
+                    const FestivalBanner()
+                  else
+                    const _PlannerCard(),
 
                   // Admin banners (hidden when none are set).
                   if (banners.isNotEmpty) ...[
                     HomeBannerCarousel(banners: banners),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppSpace.xxl),
                   ],
 
                   // Categories (admin order); hidden once loaded if there are none.
@@ -220,7 +223,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       actionIcon: Icons.chevron_right,
                       onAction: () => context.push(RouteNames.categories),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.md),
                     // One swipeable row: every category, no second row.
                     SizedBox(
                       height: 88,
@@ -265,8 +268,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                         },
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: AppSpace.xl),
                   ],
+
+                  // A returning buyer's last order, once they've seen
+                  // what's new. Takes no space for a first-time buyer.
+                  const OrderAgainCard(),
 
                   // Festival collections (admin-managed); hidden when there are none.
                   if (festivals.isNotEmpty) ...[
@@ -278,18 +285,19 @@ class _HomePageState extends ConsumerState<HomePage> {
                       actionIcon: Icons.chevron_right,
                       onAction: () => context.push(RouteNames.festivals),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.md),
                     SizedBox(
                       height: 120,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: festivals.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 12),
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(width: AppSpace.md),
                         itemBuilder: (context, index) => FestivalTile(
                             festival: festivals[index], width: 100),
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: AppSpace.xl),
                   ],
 
                   // Ritual checklists; hidden until some shop has a kit.
@@ -309,7 +317,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                               fontSize: AppText.small, color: colors.muted)),
                     ),
                     KitRow(kits: kits),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: AppSpace.xl),
                   ],
 
                   // Featured products (bounded first page; full paginated
@@ -322,7 +330,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     actionIcon: Icons.chevron_right,
                     onAction: () => context.push(RouteNames.products),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.md),
                   featuredAsync.when(
                     loading: () => const SkeletonGrid(),
                     error: (err, st) => ErrorView(
@@ -352,7 +360,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       );
                     },
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.sm),
                 ],
               ),
             ),
@@ -422,7 +430,7 @@ class _CategoryPlaceholder extends StatelessWidget {
           decoration: BoxDecoration(
               color: border, borderRadius: BorderRadius.circular(AppRadius.md)),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         Container(
           width: 44,
           height: 8,

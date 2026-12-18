@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
@@ -22,6 +21,7 @@ import 'package:pooja_pasal/features/products/presentation/providers/product_pro
 import 'package:pooja_pasal/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:pooja_pasal/features/seller/dashboard/domain/entities/seller_dashboard_stats.dart';
 import 'package:pooja_pasal/features/seller/dashboard/presentation/providers/seller_dashboard_stats_provider.dart';
+import 'package:pooja_pasal/features/seller/dashboard/presentation/widgets/dashboard_parts.dart';
 import 'package:pooja_pasal/features/seller/dashboard/presentation/widgets/festival_plan_card.dart';
 import 'package:pooja_pasal/features/seller/orders/presentation/pages/seller_orders_page.dart';
 import 'package:pooja_pasal/features/seller/products/presentation/widgets/flash_sale_sheet.dart';
@@ -56,7 +56,7 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
     final added = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => _RestockSheet(product: product),
+      builder: (context) => RestockSheet(product: product),
     );
     if (added == null || added <= 0 || !mounted) return;
     try {
@@ -255,7 +255,7 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(icon),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.xs),
                 Text(label,
                     textAlign: TextAlign.center,
                     maxLines: 2,
@@ -290,7 +290,7 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                             style: const TextStyle(
                                 color: Colors.white70,
                                 fontSize: AppText.bodySmall)),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpace.xs),
                         Text(tr('Rs.{0}', [amount(stats.todaySales)]),
                             style: const TextStyle(
                                 color: Colors.white,
@@ -315,18 +315,18 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                 ],
               ),
               const SizedBox(height: AppSpace.lg),
-              _WeekBars(sales: stats.lastWeekSales),
+              WeekBars(sales: stats.lastWeekSales),
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.xl),
         Text(tr('To do'),
             style: const TextStyle(
                 fontFamily: AppText.headingFamily,
                 fontFamilyFallback: AppText.headingFallback,
                 fontSize: AppText.subtitle,
                 fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         if (todo.isEmpty)
           Container(
             key: const ValueKey('all-caught-up'),
@@ -336,7 +336,7 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                 borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Row(children: [
               Icon(Icons.check_circle_outline, color: AppColors.success),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.sm),
               Expanded(
                   child:
                       Text(tr('All caught up. Nothing needs you right now.'))),
@@ -344,25 +344,25 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
           )
         else
           ...todo,
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.xl),
         Row(children: [
           quick(Icons.add_circle_outline, tr('Add Product'),
               RouteNames.sellerProductNew),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.sm),
           quick(Icons.point_of_sale, tr('Counter sales'),
               RouteNames.sellerCounterSales),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.sm),
           quick(Icons.bar_chart_outlined, tr('Sales report'),
               RouteNames.sellerReports),
         ]),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.lg),
         Row(children: [
           Expanded(
               child: StatCard(
                   icon: Icons.storefront_outlined,
                   label: tr('Total Products'),
                   value: '${stats.totalProducts}')),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.sm),
           Expanded(
               child: StatCard(
                   icon: Icons.local_shipping_outlined,
@@ -408,7 +408,7 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             child: Row(children: [
               Icon(icon, color: color),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.md),
               Expanded(
                   child: Text(text,
                       style: TextStyle(
@@ -661,144 +661,6 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
               color: color,
               fontSize: AppText.micro,
               fontWeight: FontWeight.w600)),
-    );
-  }
-}
-
-/// The last 7 days' sales as small bars on the sales card (today brightest),
-/// so a seller sees at a glance whether the week is up or down.
-class _WeekBars extends StatelessWidget {
-  final List<double> sales;
-  const _WeekBars({required this.sales});
-
-  @override
-  Widget build(BuildContext context) {
-    final peak = sales.fold<double>(0, (a, b) => b > a ? b : a);
-    return Semantics(
-      label: tr('Sales over the last 7 days'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            key: const ValueKey('week-bars'),
-            height: 36,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (var i = 0; i < sales.length; i++) ...[
-                  Expanded(
-                    child: Container(
-                      // Days with no sales still show a stub.
-                      height: peak == 0 ? 3 : 3 + 33 * (sales[i] / peak),
-                      decoration: BoxDecoration(
-                        color: Colors.white
-                            .withValues(alpha: i == sales.length - 1 ? 1 : 0.4),
-                        borderRadius: BorderRadius.circular(AppRadius.xs / 2),
-                      ),
-                    ),
-                  ),
-                  if (i < sales.length - 1) const SizedBox(width: AppSpace.xs),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpace.xs),
-          Row(
-            children: [
-              Text(tr('Last 7 days'),
-                  style: const TextStyle(
-                      color: Colors.white70, fontSize: AppText.caption)),
-              const Spacer(),
-              Text(tr('Today'),
-                  style: const TextStyle(
-                      color: Colors.white70, fontSize: AppText.caption)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// "How many did you get?": quick amounts or any number.
-class _RestockSheet extends StatefulWidget {
-  final Product product;
-  const _RestockSheet({required this.product});
-
-  @override
-  State<_RestockSheet> createState() => _RestockSheetState();
-}
-
-class _RestockSheetState extends State<_RestockSheet> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final typed = int.tryParse(_controller.text.trim()) ?? 0;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(AppSpace.xxl, 0, AppSpace.xxl,
-          AppSpace.xxl + MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(tr('Add stock'),
-              style: TextStyle(
-                  fontFamily: AppText.headingFamily,
-                  fontFamilyFallback: AppText.headingFallback,
-                  fontSize: AppText.title,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.text)),
-          const SizedBox(height: AppSpace.xs),
-          Text(
-              tr('{0} · {1} in stock now',
-                  [widget.product.name, widget.product.stock]),
-              style: TextStyle(color: AppColors.muted)),
-          const SizedBox(height: AppSpace.lg),
-          Row(
-            children: [
-              for (final n in const [5, 10, 25]) ...[
-                Expanded(
-                  child: OutlinedButton(
-                    key: ValueKey('restock-add-$n'),
-                    onPressed: () => Navigator.pop(context, n),
-                    child: Text('+$n'),
-                  ),
-                ),
-                if (n != 25) const SizedBox(width: AppSpace.sm),
-              ],
-            ],
-          ),
-          const SizedBox(height: AppSpace.lg),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _controller,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: InputDecoration(hintText: tr('Other amount')),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              const SizedBox(width: AppSpace.sm),
-              ElevatedButton(
-                onPressed:
-                    typed > 0 ? () => Navigator.pop(context, typed) : null,
-                style:
-                    ElevatedButton.styleFrom(minimumSize: const Size(88, 52)),
-                child: Text(tr('Add')),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

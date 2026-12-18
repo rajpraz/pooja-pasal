@@ -56,7 +56,7 @@ class AdminOrderDetailPage extends ConsumerWidget {
                   ? tr('This may restore reserved stock and cannot be undone.')
                   : tr('The buyer will be notified of this change.')),
               if (refund) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.md),
                 TextField(
                   key: const ValueKey('refund-note'),
                   controller: noteController,
@@ -172,13 +172,13 @@ class AdminOrderDetailPage extends ConsumerWidget {
                       color: orderStatusColor(order.status)),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               if (order.customerName.trim().isNotEmpty)
                 AdminCard(
                   child: Row(
                     children: [
                       InitialAvatar(name: order.customerName),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,7 +214,7 @@ class AdminOrderDetailPage extends ConsumerWidget {
                           tr('Rs.{0} • {1} item(s)',
                               [amount(order.totalAmount), order.items.length]),
                           style: const TextStyle(fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpace.xs),
                       Text(
                           tr('Payment: {0} • {1}', [
                             paymentMethodLabel(order.paymentMethod),
@@ -223,7 +223,7 @@ class AdminOrderDetailPage extends ConsumerWidget {
                           ]),
                           style: TextStyle(color: AppColors.muted)),
                       if (order.buyerRiskLevel != 'ok') ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpace.xs),
                         Text(
                             key: const ValueKey('admin-buyer-risk'),
                             tr('This buyer refused {0} cash on delivery orders before',
@@ -234,14 +234,14 @@ class AdminOrderDetailPage extends ConsumerWidget {
                                     ? AppColors.error
                                     : AppColors.accentStrong)),
                       ],
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpace.xs),
                       Text(
                           tr('Placed: {0}', [
                             order.createdAt?.toString().substring(0, 16) ?? '—'
                           ]),
                           style: TextStyle(
                               color: AppColors.muted, fontSize: AppText.small)),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpace.sm),
                       Text(tr('Shipping to: {0}', [order.shippingAddress]),
                           style: TextStyle(color: AppColors.muted)),
                       PujaDateInfo(order: order),
@@ -250,10 +250,10 @@ class AdminOrderDetailPage extends ConsumerWidget {
                 ),
               ),
               if (order.shops.isNotEmpty) ShopPartsCard(order: order),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               Text(tr('Items'),
                   style: const TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
               for (final item in order.items)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
@@ -267,10 +267,10 @@ class AdminOrderDetailPage extends ConsumerWidget {
                     ],
                   ),
                 ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               Text(tr('Status history'),
                   style: const TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
               if (order.statusHistory.isEmpty)
                 Text(tr('No history recorded.'),
                     style: TextStyle(color: AppColors.muted))
@@ -282,7 +282,7 @@ class AdminOrderDetailPage extends ConsumerWidget {
                       children: [
                         Icon(Icons.circle,
                             size: 8, color: orderStatusColor(entry.status)),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpace.sm),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,16 +306,16 @@ class AdminOrderDetailPage extends ConsumerWidget {
                     ),
                   ),
               if (_needsRefundRecord(order)) ...[
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.xl),
                 Text(tr('Payment'),
                     style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.xs),
                 Text(
                     tr('This order was paid but is {0}. After refunding it from the {1} dashboard, record it here.',
                         [order.status, paymentMethodLabel(order.paymentMethod)]),
                     style: TextStyle(
                         color: AppColors.muted, fontSize: AppText.small)),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.sm),
                 OutlinedButton.icon(
                   onPressed: isBusy
                       ? null
@@ -325,10 +325,10 @@ class AdminOrderDetailPage extends ConsumerWidget {
                 ),
               ],
               if (nextOptions.isNotEmpty) ...[
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.xl),
                 Text(tr('Change status'),
                     style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.sm),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,

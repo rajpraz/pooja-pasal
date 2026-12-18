@@ -110,7 +110,7 @@ class WishlistPage extends ConsumerWidget {
                             fontSize: AppText.title,
                             fontWeight: FontWeight.bold,
                             color: colors.text)),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: AppSpace.md),
                     Expanded(
                       child: GridView.builder(
                         padding: EdgeInsets.only(
@@ -169,13 +169,13 @@ class _WishlistTile extends ConsumerWidget {
                 children: [
                   Expanded(
                       child: Skeleton(height: double.infinity, radius: 12)),
-                  SizedBox(height: 10),
+                  SizedBox(height: AppSpace.sm),
                   Skeleton(width: 110),
-                  SizedBox(height: 6),
+                  SizedBox(height: AppSpace.sm),
                   Skeleton(width: 70, height: 11),
-                  SizedBox(height: 10),
+                  SizedBox(height: AppSpace.sm),
                   Skeleton(width: 60, height: 16),
-                  SizedBox(height: 8),
+                  SizedBox(height: AppSpace.sm),
                 ],
               ),
             ),
@@ -209,11 +209,11 @@ class _WishlistTile extends ConsumerWidget {
                 color: colors.muted, size: 32),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         Text(message,
             maxLines: 2,
             style: TextStyle(color: colors.muted, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.sm),
         SizedBox(
           width: double.infinity,
           child: OutlinedButton(onPressed: onRemove, child: Text(tr('Remove'))),
@@ -281,12 +281,12 @@ class _WishlistTile extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           Text(product.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.xs),
           Text(tr('Rs.{0}', [amount(product.price)]),
               style: TextStyle(
                   color: colors.primary, fontWeight: FontWeight.w600)),

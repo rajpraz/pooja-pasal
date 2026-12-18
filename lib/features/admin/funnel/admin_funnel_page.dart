@@ -90,7 +90,7 @@ class _AdminFunnelPageState extends ConsumerState<AdminFunnelPage> {
                           style: TextStyle(
                               fontWeight: FontWeight.w700, color: colors.text)),
                     ]),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.xs),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                       child: LinearProgressIndicator(

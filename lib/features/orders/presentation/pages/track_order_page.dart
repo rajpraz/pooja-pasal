@@ -189,7 +189,7 @@ class _OrderTrackBody extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(tr('What went wrong?')),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.sm),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -203,7 +203,7 @@ class _OrderTrackBody extends ConsumerWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.sm),
                 TextField(
                   key: const ValueKey('return-details'),
                   controller: reason,
@@ -422,10 +422,10 @@ class _OrderTrackBody extends ConsumerWidget {
           const SizedBox(height: AppSpace.lg),
           money,
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.md),
         if (isStuckOnlinePayment(order)) ...[
           RetryPaymentButton(order: order),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.sm),
         ],
         Row(
           children: [
@@ -438,7 +438,7 @@ class _OrderTrackBody extends ConsumerWidget {
                   child: Text(tr('Cancel Order')),
                 ),
               ),
-            if (canCancel) const SizedBox(width: 10),
+            if (canCancel) const SizedBox(width: AppSpace.sm),
             if (canReturn)
               Expanded(
                 child: OutlinedButton(
@@ -446,7 +446,7 @@ class _OrderTrackBody extends ConsumerWidget {
                   child: Text(tr('Request Return')),
                 ),
               ),
-            if (canReturn) const SizedBox(width: 10),
+            if (canReturn) const SizedBox(width: AppSpace.sm),
             Expanded(
               child: OutlinedButton(
                 onPressed: () => reorder(context, ref, order),
@@ -457,14 +457,14 @@ class _OrderTrackBody extends ConsumerWidget {
         ),
         DeliveryTrackingCard(order: order),
         if (order.shops.isNotEmpty) ShopPartsCard(order: order),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.xl),
         Text(tr('Items'),
             style: const TextStyle(
                 fontFamily: AppText.headingFamily,
                 fontFamilyFallback: AppText.headingFallback,
                 fontSize: AppText.subtitle,
                 fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         for (final item in order.items)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -474,7 +474,7 @@ class _OrderTrackBody extends ConsumerWidget {
                 Expanded(child: Text('${item.name} × ${item.qty}')),
                 Text(tr('Rs.{0}', [amount(item.price * item.qty)])),
                 if (_delivered(item)) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpace.sm),
                   TextButton(
                     onPressed: () => showReviewDialog(context, ref,
                         orderId: order.id, item: item),
@@ -522,7 +522,7 @@ class _OrderTrackBody extends ConsumerWidget {
                 ),
             ],
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: AppSpace.lg),
           Padding(
             padding: const EdgeInsets.only(bottom: 26.0),
             child: Column(

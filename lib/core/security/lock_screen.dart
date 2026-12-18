@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/security/biometric_lock.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
@@ -71,25 +72,25 @@ class _LockScreenState extends ConsumerState<LockScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Image.asset('assests/icon.png', width: 160, height: 160),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpace.xxl),
                 Text(tr('Pooja Pasal is locked'),
                     style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                         color: AppColors.text)),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpace.sm),
                 Text(tr(biometricPromptText(_kind)),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.muted)),
                 if (_error != null) ...[
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.md),
                   Text(_error!,
                       key: const ValueKey('lock-error'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           color: AppColors.error, fontWeight: FontWeight.w600)),
                 ],
-                const SizedBox(height: 28),
+                const SizedBox(height: AppSpace.xxl),
                 SizedBox(
                   width: 260,
                   child: ElevatedButton.icon(

@@ -42,7 +42,7 @@ class OrderAgainCard extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
           child: Row(children: [
             Icon(Icons.replay_rounded, color: AppColors.accentStrong),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

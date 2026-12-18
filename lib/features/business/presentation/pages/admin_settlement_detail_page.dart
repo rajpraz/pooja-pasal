@@ -8,6 +8,7 @@ import 'package:pooja_pasal/core/widgets/open_link.dart';
 import 'package:pooja_pasal/features/business/domain/settlement.dart';
 import 'package:pooja_pasal/features/business/presentation/business_providers.dart';
 import 'package:pooja_pasal/features/business/presentation/widgets/statement_view.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// One shop's statement, where the admin records money that was moved
@@ -47,7 +48,10 @@ class AdminSettlementDetailPage extends ConsumerWidget {
             ),
       body: statement.when(
         loading: () => const LoadingView(),
-        error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
+        error: (e, _) => ErrorView(
+            title: tr('Could not load payouts'),
+            error: e,
+            onRetry: () => ref.invalidate(shopStatementProvider(sellerId))),
         data: (data) => StatementView(statement: data, forSeller: false),
       ),
     );

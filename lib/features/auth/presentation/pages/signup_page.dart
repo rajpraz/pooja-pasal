@@ -129,7 +129,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const DiyaLogo(size: 88),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppSpace.md),
                         Text(
                           isSeller
                               ? tr('Become a Seller')
@@ -143,7 +143,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                             color: AppColors.primaryDark,
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppSpace.sm),
                         Text(
                           isSeller
                               ? tr(
@@ -154,9 +154,9 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                           style: TextStyle(
                               fontSize: AppText.body, color: AppColors.text),
                         ),
-                        const SizedBox(height: 22),
+                        const SizedBox(height: AppSpace.xl),
                         AuthCard(child: _form(isSeller)),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpace.lg),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -197,9 +197,9 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
       children: [
         AuthModeSwitch(
             loginActive: false, onLogin: _goToLogin, onSignUp: () {}),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.xl),
         AuthLabel(tr('I WANT TO')),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         SizedBox(
           width: double.infinity,
           child: SegmentedButton<String>(
@@ -217,7 +217,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
             onSelectionChanged: (v) => setState(() => _role = v.first),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.lg),
         _field(tr('FULL NAME'), _nameController, Icons.person_outline,
             tr('Enter your full name'),
             hints: const [AutofillHints.name]),
@@ -248,14 +248,14 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
             onToggle: () => setState(() => _obsecure1 = !_obsecure1),
             hints: const [AutofillHints.newPassword],
             last: true),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         AuthButton(
           label: tr('Create Account'),
           icon: Icons.check_circle_outline,
           loading: _isSaving,
           onTap: _signUp,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.md),
         // Both app stores require the privacy policy to be reachable here.
         Center(
           child: Wrap(
@@ -298,7 +298,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AuthLabel(label),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           TextFormField(
             controller: controller,
             keyboardType: type,

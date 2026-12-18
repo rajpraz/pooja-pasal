@@ -190,7 +190,7 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.sm),
           Center(
             child: Text(widget.shop.shopName,
                 style: const TextStyle(
@@ -202,7 +202,7 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
                 style: TextStyle(
                     fontSize: AppText.caption, color: AppColors.muted)),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           _field(_tagline, tr('Tagline'),
               hint: tr('e.g. Pooja samagri since 1985'), maxLength: 160),
           _field(_about, tr('About your pasal'),
@@ -271,9 +271,9 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           _field(_pan, tr('PAN number (printed on bills)'), maxLength: 20),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           SizedBox(
             height: 50,
             child: ElevatedButton(

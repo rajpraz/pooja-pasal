@@ -44,7 +44,7 @@ Future<AddressChoice?> showAddressPicker(BuildContext context,
                     fontFamilyFallback: AppText.headingFallback,
                     fontSize: AppText.subtitle,
                     fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             if (uid != null)
               Consumer(
                 builder: (context, ref, _) => ref
@@ -132,27 +132,27 @@ Future<String?> showContactDetailsSheet(
                     fontFamilyFallback: AppText.headingFallback,
                     fontSize: AppText.subtitle,
                     fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             TextFormField(
               controller: name,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(labelText: tr('Name')),
               validator: required,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.sm),
             TextFormField(
               controller: phone,
               keyboardType: TextInputType.phone,
               decoration: InputDecoration(labelText: tr('Phone number')),
               validator: required,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.sm),
             TextFormField(
               controller: address,
               decoration: InputDecoration(labelText: tr('Delivery address')),
               validator: required,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(

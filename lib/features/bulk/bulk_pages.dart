@@ -8,6 +8,7 @@ import 'package:pooja_pasal/core/network/json_reader.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/open_link.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
@@ -151,6 +152,7 @@ class _BulkOrderPageState extends ConsumerState<BulkOrderPage> {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpace.sm),
               child: TextField(
+                textInputAction: TextInputAction.next,
                 key: ValueKey(key),
                 controller: controller,
                 keyboardType: type,
@@ -233,7 +235,7 @@ class AdminBulkRequestsPage extends ConsumerWidget {
                   onSelected: (_) => setState(() => status = s),
                 ),
             ]),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             TextField(
                 controller: note,
                 maxLines: 3,
@@ -267,73 +269,77 @@ class AdminBulkRequestsPage extends ConsumerWidget {
     final rows = ref.watch(adminBulkRequestsProvider);
     return Scaffold(
       appBar: AppBar(title: Text(tr('Bulk requests'))),
-      body: rows.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(
-            title: tr('Could not load requests'),
-            error: e,
-            onRetry: () => ref.invalidate(adminBulkRequestsProvider)),
-        data: (list) => list.isEmpty
-            ? EmptyView(
-                icon: Icons.inventory_outlined,
-                title: tr('No bulk requests yet'),
-                subtitle: tr('Temple and group orders will show up here.'))
-            : ListView(
-                padding: const EdgeInsets.all(AppSpace.page),
-                children: [
-                  for (final r in list)
-                    Container(
-                      key: ValueKey('bulk-${r.id}'),
-                      margin: const EdgeInsets.only(bottom: AppSpace.md),
-                      padding: const EdgeInsets.all(AppSpace.md),
-                      decoration: AppCard.decoration(context: context),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(children: [
-                            Expanded(
-                                child: Text(r.organisation,
-                                    style: AppText.heading(16,
-                                        color: colors.text))),
-                            Text(r.status,
-                                style: TextStyle(
-                                    color: r.status == 'new'
-                                        ? colors.accentStrong
-                                        : colors.muted,
-                                    fontWeight: FontWeight.w600)),
-                          ]),
-                          Text(
-                              [
-                                r.contactName,
-                                r.phone,
-                                if (r.city.isNotEmpty) r.city,
-                                if (r.eventDate != null) r.eventDate!,
-                              ].join(' · '),
-                              style: TextStyle(color: colors.muted)),
-                          const SizedBox(height: AppSpace.xs),
-                          Text(r.items, style: TextStyle(color: colors.text)),
-                          if (r.adminNote.isNotEmpty)
-                            Text(tr('Note: {0}', [r.adminNote]),
-                                style: TextStyle(color: colors.muted)),
-                          Wrap(spacing: AppSpace.sm, children: [
-                            TextButton.icon(
-                              onPressed: () => ref.read(linkOpenerProvider)(
-                                  Uri(scheme: 'tel', path: r.phone)),
-                              icon: const Icon(Icons.call_outlined, size: 18),
-                              label: Text(tr('Call')),
-                            ),
-                            TextButton(
-                              key: ValueKey('bulk-update-${r.id}'),
-                              onPressed: () => _update(context, ref, r),
-                              child: Text(tr('Update')),
-                            ),
-                          ]),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-      ),
+      body: Refreshable(
+          onRefresh: () => ref.refresh(adminBulkRequestsProvider.future),
+          child: rows.when(
+            loading: () => const LoadingView(),
+            error: (e, _) => ErrorView(
+                title: tr('Could not load requests'),
+                error: e,
+                onRetry: () => ref.invalidate(adminBulkRequestsProvider)),
+            data: (list) => list.isEmpty
+                ? EmptyView(
+                    icon: Icons.inventory_outlined,
+                    title: tr('No bulk requests yet'),
+                    subtitle: tr('Temple and group orders will show up here.'))
+                : ListView(
+                    padding: const EdgeInsets.all(AppSpace.page),
+                    children: [
+                      for (final r in list)
+                        Container(
+                          key: ValueKey('bulk-${r.id}'),
+                          margin: const EdgeInsets.only(bottom: AppSpace.md),
+                          padding: const EdgeInsets.all(AppSpace.md),
+                          decoration: AppCard.decoration(context: context),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(children: [
+                                Expanded(
+                                    child: Text(r.organisation,
+                                        style: AppText.heading(16,
+                                            color: colors.text))),
+                                Text(r.status,
+                                    style: TextStyle(
+                                        color: r.status == 'new'
+                                            ? colors.accentStrong
+                                            : colors.muted,
+                                        fontWeight: FontWeight.w600)),
+                              ]),
+                              Text(
+                                  [
+                                    r.contactName,
+                                    r.phone,
+                                    if (r.city.isNotEmpty) r.city,
+                                    if (r.eventDate != null) r.eventDate!,
+                                  ].join(' · '),
+                                  style: TextStyle(color: colors.muted)),
+                              const SizedBox(height: AppSpace.xs),
+                              Text(r.items,
+                                  style: TextStyle(color: colors.text)),
+                              if (r.adminNote.isNotEmpty)
+                                Text(tr('Note: {0}', [r.adminNote]),
+                                    style: TextStyle(color: colors.muted)),
+                              Wrap(spacing: AppSpace.sm, children: [
+                                TextButton.icon(
+                                  onPressed: () => ref.read(linkOpenerProvider)(
+                                      Uri(scheme: 'tel', path: r.phone)),
+                                  icon:
+                                      const Icon(Icons.call_outlined, size: 18),
+                                  label: Text(tr('Call')),
+                                ),
+                                TextButton(
+                                  key: ValueKey('bulk-update-${r.id}'),
+                                  onPressed: () => _update(context, ref, r),
+                                  child: Text(tr('Update')),
+                                ),
+                              ]),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+          )),
     );
   }
 }

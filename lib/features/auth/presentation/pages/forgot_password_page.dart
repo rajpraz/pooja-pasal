@@ -57,18 +57,18 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                 children: [
                   Icon(Icons.mark_email_read_outlined,
                       size: 64, color: AppColors.success),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   Text(tr('Check your email'),
                       style: const TextStyle(
                           fontSize: AppText.number,
                           fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   Text(
                       tr('If an account exists for {0}, we\'ve sent password reset instructions.',
                           [_emailController.text.trim()]),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AppColors.muted)),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpace.xxl),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton(
@@ -89,11 +89,11 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           fontSize: AppText.headline,
                           fontWeight: FontWeight.bold,
                           color: AppColors.primary)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   Text(
                       tr('Enter your email and we\'ll send you instructions to reset it.'),
                       style: TextStyle(color: AppColors.muted)),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: AppSpace.xxl),
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -102,7 +102,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                       labelText: tr('Email'),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpace.xxl),
                   SizedBox(
                     width: double.infinity,
                     height: 50,

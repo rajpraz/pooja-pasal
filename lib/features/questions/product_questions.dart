@@ -108,7 +108,7 @@ class ProductQuestionsSection extends ConsumerWidget {
                   children: [
                     Text(tr('Q: {0}', [q.question]),
                         style: const TextStyle(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.xxs),
                     Text(tr('A: {0}', [q.answer]),
                         style: TextStyle(color: colors.text)),
                   ]),
@@ -233,7 +233,7 @@ class _AnswerCardState extends ConsumerState<_AnswerCard> {
           children: [
             Text(q.productName,
                 style: TextStyle(color: colors.muted, fontSize: AppText.small)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.xs),
             Text(q.question,
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             Text(

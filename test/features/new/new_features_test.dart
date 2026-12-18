@@ -159,6 +159,17 @@ void main() {
     expect(business.billFor, 's1');
   });
 
+  testWidgets('deleting a repeat order asks first', (tester) async {
+    await pump(tester, const RepeatOrdersPage());
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('repeat-delete-confirm')), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('repeat-delete-confirm')), findsNothing);
+    expect(find.text('Every week'), findsOneWidget, reason: 'still listed');
+  });
+
   for (final nepali in [false, true]) {
     final language = nepali ? 'Nepali' : 'English';
 

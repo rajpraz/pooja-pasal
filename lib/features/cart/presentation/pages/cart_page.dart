@@ -11,6 +11,7 @@ import 'package:pooja_pasal/core/utils/formatters.dart';
 import 'package:pooja_pasal/core/widgets/app_bottom_nav.dart';
 import 'package:pooja_pasal/core/widgets/curvy_nav_bar.dart';
 import 'package:pooja_pasal/core/widgets/product_image.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/cart/domain/cart_groups.dart';
 import 'package:pooja_pasal/features/cart/domain/entities/cart_line_validation.dart';
@@ -20,7 +21,7 @@ import 'package:pooja_pasal/features/cart/presentation/widgets/cart_shop_header.
 import 'package:pooja_pasal/features/checkout/presentation/checkout_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
-import 'package:pooja_pasal/shared/widgets/loading_view.dart';
+import 'package:pooja_pasal/shared/widgets/skeleton.dart';
 
 class CartPage extends ConsumerWidget {
   const CartPage({super.key});
@@ -111,192 +112,200 @@ class CartPage extends ConsumerWidget {
                 onPressed: () => _confirmClearCart(context, ref, uid))
         ],
       ),
-      body: validationAsync.when(
-        loading: () => const LoadingView(),
-        error: (err, st) => ErrorView(
-            title: tr('Could not load cart'),
-            error: err,
-            onRetry: () => ref.invalidate(cartProvider(uid))),
-        data: (lines) {
-          final totalPrice = PricingService.subtotalFromValidated(lines);
-          // The server's price (each shop's delivery fee, kit discounts);
-          // the local estimate shows until it arrives.
-          final summary = ref.watch(cartSummaryProvider).value;
-          final kitDiscount = summary?.bundleDiscount ?? 0;
-          final deliveryFee =
-              summary?.deliveryFee ?? PricingService.deliveryFee;
-          final grandTotal = summary != null && summary.subtotal > 0
-              ? summary.total
-              : PricingService.totalFromValidated(lines);
-          final hasBlockingIssue = lines.any((line) => !line.isPurchasable);
+      body: Refreshable(
+          onRefresh: () => ref.refresh(cartValidationProvider(uid).future),
+          child: validationAsync.when(
+            loading: () => const SingleChildScrollView(
+                padding: EdgeInsets.all(AppSpace.page), child: SkeletonList()),
+            error: (err, st) => ErrorView(
+                title: tr('Could not load cart'),
+                error: err,
+                onRetry: () => ref.invalidate(cartProvider(uid))),
+            data: (lines) {
+              final totalPrice = PricingService.subtotalFromValidated(lines);
+              // The server's price (each shop's delivery fee, kit discounts);
+              // the local estimate shows until it arrives.
+              final summary = ref.watch(cartSummaryProvider).value;
+              final kitDiscount = summary?.bundleDiscount ?? 0;
+              final deliveryFee =
+                  summary?.deliveryFee ?? PricingService.deliveryFee;
+              final grandTotal = summary != null && summary.subtotal > 0
+                  ? summary.total
+                  : PricingService.totalFromValidated(lines);
+              final hasBlockingIssue = lines.any((line) => !line.isPurchasable);
 
-          return Column(
-            children: [
-              Expanded(
-                child: lines.isEmpty
-                    ? Padding(
-                        padding: EdgeInsets.only(
-                            bottom:
-                                inShell ? CurvyNavBar.clearance(context) : 0),
-                        child: EmptyView(
-                          icon: Icons.shopping_cart_outlined,
-                          title: tr('Your cart is empty'),
-                          subtitle:
-                              tr('Add puja essentials to start your order.'),
-                          action: ElevatedButton(
-                            onPressed: () => context.go(RouteNames.home),
-                            child: Text(tr('Browse Products')),
-                          ),
-                        ),
-                      )
-                    : ListView(
-                        children: [
-                          // Each shop delivers (and charges) on its own.
-                          for (final group in groupCartByShop(
-                              lines, summary?.shops ?? const [])) ...[
-                            CartShopHeader(group: group),
-                            for (final line in group.lines)
-                              _CartLineTile(
-                                line: line,
-                                onIncrease: () =>
-                                    _updateQty(context, ref, uid, line, 1),
-                                onDecrease: () =>
-                                    _updateQty(context, ref, uid, line, -1),
-                                onRemove: () => _removeItem(
-                                    context, ref, uid, line.item.productId),
+              return Column(
+                children: [
+                  Expanded(
+                    child: lines.isEmpty
+                        ? Padding(
+                            padding: EdgeInsets.only(
+                                bottom: inShell
+                                    ? CurvyNavBar.clearance(context)
+                                    : 0),
+                            child: EmptyView(
+                              icon: Icons.shopping_cart_outlined,
+                              title: tr('Your cart is empty'),
+                              subtitle: tr(
+                                  'Add puja essentials to start your order.'),
+                              action: ElevatedButton(
+                                onPressed: () => context.go(RouteNames.home),
+                                child: Text(tr('Browse Products')),
                               ),
-                          ],
-                        ],
-                      ),
-              ),
-              if (lines.isNotEmpty)
-                Container(
-                  padding: EdgeInsets.fromLTRB(16, 16, 16,
-                      16 + (inShell ? CurvyNavBar.clearance(context) : 0)),
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    boxShadow: [
-                      BoxShadow(
-                          color: colors.shadow,
-                          spreadRadius: 1,
-                          blurRadius: 6,
-                          offset: const Offset(0, -2))
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      if (hasBlockingIssue)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: colors.error.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(AppRadius.sm),
-                          ),
-                          child: Row(
+                            ),
+                          )
+                        : ListView(
                             children: [
-                              Icon(Icons.error_outline,
-                                  color: colors.error, size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                    tr(
-                                        'Some items are unavailable or low on stock. Remove or adjust them to continue.'),
-                                    style: TextStyle(
-                                        color: colors.error,
-                                        fontSize: AppText.small)),
-                              ),
+                              // Each shop delivers (and charges) on its own.
+                              for (final group in groupCartByShop(
+                                  lines, summary?.shops ?? const [])) ...[
+                                CartShopHeader(group: group),
+                                for (final line in group.lines)
+                                  _CartLineTile(
+                                    line: line,
+                                    onIncrease: () =>
+                                        _updateQty(context, ref, uid, line, 1),
+                                    onDecrease: () =>
+                                        _updateQty(context, ref, uid, line, -1),
+                                    onRemove: () => _removeItem(
+                                        context, ref, uid, line.item.productId),
+                                  ),
+                              ],
                             ],
                           ),
-                        ),
-                      Row(
-                        children: [
-                          Icon(Icons.local_shipping_outlined,
-                              size: 16, color: colors.muted),
-                          const SizedBox(width: 6),
-                          Text(tr('Estimated delivery: 2-4 days'),
-                              style: TextStyle(
-                                  fontSize: AppText.small,
-                                  color: colors.muted)),
+                  ),
+                  if (lines.isNotEmpty)
+                    Container(
+                      padding: EdgeInsets.fromLTRB(16, 16, 16,
+                          16 + (inShell ? CurvyNavBar.clearance(context) : 0)),
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        boxShadow: [
+                          BoxShadow(
+                              color: colors.shadow,
+                              spreadRadius: 1,
+                              blurRadius: 6,
+                              offset: const Offset(0, -2))
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(S.of(context).subtotal,
-                                style: const TextStyle(
-                                    fontSize: AppText.subtitle)),
-                            Text(tr('Rs.{0}', [amount(totalPrice)]),
-                                style: const TextStyle(
-                                    fontSize: AppText.subtitle,
-                                    fontWeight: FontWeight.w600))
-                          ]),
-                      // Coupons are applied at checkout; kit bundle discounts
-                      // already show here.
-                      if (kitDiscount > 0) ...[
-                        const SizedBox(height: 6),
-                        Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Column(
+                        children: [
+                          if (hasBlockingIssue)
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: colors.error.withValues(alpha: 0.08),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.sm),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.error_outline,
+                                      color: colors.error, size: 18),
+                                  const SizedBox(width: AppSpace.sm),
+                                  Expanded(
+                                    child: Text(
+                                        tr(
+                                            'Some items are unavailable or low on stock. Remove or adjust them to continue.'),
+                                        style: TextStyle(
+                                            color: colors.error,
+                                            fontSize: AppText.small)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          Row(
                             children: [
-                              Text(S.of(context).kitDiscount,
-                                  style: const TextStyle(
-                                      fontSize: AppText.subtitle)),
-                              Text(tr('- Rs.{0}', [amount(kitDiscount)]),
-                                  style: const TextStyle(
-                                      fontSize: AppText.subtitle))
-                            ]),
-                      ],
-                      const SizedBox(height: 6),
-                      Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(S.of(context).delivery,
-                                style: const TextStyle(
-                                    fontSize: AppText.subtitle)),
-                            Text(
-                                deliveryFee == 0
-                                    ? S.of(context).deliveryFree
-                                    : tr('Rs.{0}', [amount(deliveryFee)]),
-                                style:
-                                    const TextStyle(fontSize: AppText.subtitle))
-                          ]),
-                      const Divider(height: 16),
-                      Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(S.of(context).total,
-                                style: const TextStyle(
-                                    fontSize: AppText.title,
-                                    fontWeight: FontWeight.bold)),
-                            Text(tr('Rs.{0}', [amount(grandTotal)]),
-                                style: const TextStyle(
-                                    fontSize: AppText.title,
-                                    fontWeight: FontWeight.bold))
-                          ]),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                              onPressed: hasBlockingIssue
-                                  ? null
-                                  : () => _checkout(context, totalPrice),
-                              child: Text(S.of(context).proceedToCheckout))),
-                      TextButton.icon(
-                        onPressed: hasBlockingIssue
-                            ? null
-                            : () => context.push(RouteNames.newRepeatOrder),
-                        icon: const Icon(Icons.event_repeat_outlined, size: 18),
-                        label: Text(tr('Order these regularly')),
+                              Icon(Icons.local_shipping_outlined,
+                                  size: 16, color: colors.muted),
+                              const SizedBox(width: AppSpace.sm),
+                              Text(tr('Estimated delivery: 2-4 days'),
+                                  style: TextStyle(
+                                      fontSize: AppText.small,
+                                      color: colors.muted)),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpace.sm),
+                          Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(S.of(context).subtotal,
+                                    style: const TextStyle(
+                                        fontSize: AppText.subtitle)),
+                                Text(tr('Rs.{0}', [amount(totalPrice)]),
+                                    style: const TextStyle(
+                                        fontSize: AppText.subtitle,
+                                        fontWeight: FontWeight.w600))
+                              ]),
+                          // Coupons are applied at checkout; kit bundle discounts
+                          // already show here.
+                          if (kitDiscount > 0) ...[
+                            const SizedBox(height: AppSpace.sm),
+                            Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(S.of(context).kitDiscount,
+                                      style: const TextStyle(
+                                          fontSize: AppText.subtitle)),
+                                  Text(tr('- Rs.{0}', [amount(kitDiscount)]),
+                                      style: const TextStyle(
+                                          fontSize: AppText.subtitle))
+                                ]),
+                          ],
+                          const SizedBox(height: AppSpace.sm),
+                          Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(S.of(context).delivery,
+                                    style: const TextStyle(
+                                        fontSize: AppText.subtitle)),
+                                Text(
+                                    deliveryFee == 0
+                                        ? S.of(context).deliveryFree
+                                        : tr('Rs.{0}', [amount(deliveryFee)]),
+                                    style: const TextStyle(
+                                        fontSize: AppText.subtitle))
+                              ]),
+                          const Divider(height: 16),
+                          Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(S.of(context).total,
+                                    style: const TextStyle(
+                                        fontSize: AppText.title,
+                                        fontWeight: FontWeight.bold)),
+                                Text(tr('Rs.{0}', [amount(grandTotal)]),
+                                    style: const TextStyle(
+                                        fontSize: AppText.title,
+                                        fontWeight: FontWeight.bold))
+                              ]),
+                          const SizedBox(height: AppSpace.sm),
+                          SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                  onPressed: hasBlockingIssue
+                                      ? null
+                                      : () => _checkout(context, totalPrice),
+                                  child:
+                                      Text(S.of(context).proceedToCheckout))),
+                          TextButton.icon(
+                            onPressed: hasBlockingIssue
+                                ? null
+                                : () => context.push(RouteNames.newRepeatOrder),
+                            icon: const Icon(Icons.event_repeat_outlined,
+                                size: 18),
+                            label: Text(tr('Order these regularly')),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
+                    ),
+                ],
+              );
+            },
+          )),
       bottomNavigationBar: inShell ? null : const AppBottomNav(currentIndex: 2),
     );
   }
@@ -352,14 +361,14 @@ class _CartLineTile extends StatelessWidget {
               width: 56,
               height: 56,
               borderRadius: BorderRadius.circular(AppRadius.sm)),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(line.item.name,
                     style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.xs),
                 Row(
                   children: [
                     Text(tr('Rs.{0}', [amount(line.effectivePrice)]),
@@ -367,7 +376,7 @@ class _CartLineTile extends StatelessWidget {
                             color: colors.primary,
                             fontWeight: FontWeight.w600)),
                     if (line.priceChanged) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpace.sm),
                       Text(tr('(was Rs.{0})', [amount(line.item.price)]),
                           style: TextStyle(
                               color: colors.muted,
@@ -385,7 +394,7 @@ class _CartLineTile extends StatelessWidget {
                             fontSize: AppText.small,
                             fontWeight: FontWeight.w600)),
                   ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.sm),
                 Row(
                   children: [
                     IconButton(

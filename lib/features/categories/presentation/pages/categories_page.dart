@@ -97,7 +97,7 @@ class CategoriesPage extends ConsumerWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             _buildImage(category),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: AppSpace.sm),
                             Text(
                               tr(category.name),
                               textAlign: TextAlign.center,
@@ -110,7 +110,7 @@ class CategoriesPage extends ConsumerWidget {
                               ),
                             ),
                             if (count > 0) ...[
-                              const SizedBox(height: 2),
+                              const SizedBox(height: AppSpace.xxs),
                               Text(
                                   tr('{0} item{1}',
                                       [count, count == 1 ? '' : 's']),
@@ -166,7 +166,7 @@ class CategoryProductsPage extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.search_off, size: 58, color: colors.muted),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.md),
                   Text(tr('No items found for this category'),
                       style: TextStyle(color: colors.muted)),
                 ],
@@ -211,14 +211,14 @@ class CategoryProductsPage extends ConsumerWidget {
                                     fontSize: AppText.subtitle,
                                     fontWeight: FontWeight.bold,
                                   )),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpace.sm),
                               Text(product.description,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                       color: colors.muted,
                                       fontSize: AppText.bodySmall)),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpace.sm),
                               Text(tr('Rs.{0}', [amount(product.price)]),
                                   style: TextStyle(
                                       fontSize: AppText.body,

@@ -333,16 +333,17 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   Text(tr('Product Name'),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   TextField(
+                    textInputAction: TextInputAction.next,
                     controller: _nameController,
                     decoration:
                         InputDecoration(hintText: tr('e.g. Brass Diya Set')),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   Row(
                     children: [
                       Expanded(
@@ -352,8 +353,9 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                             Text(tr('Price (Rs.)'),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: AppSpace.sm),
                             TextField(
+                              textInputAction: TextInputAction.next,
                               controller: _priceController,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
@@ -364,7 +366,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: AppSpace.lg),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -372,8 +374,9 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                             Text(tr('Stock Qty'),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: AppSpace.sm),
                             TextField(
+                              textInputAction: TextInputAction.next,
                               controller: _stockController,
                               keyboardType: TextInputType.number,
                               decoration:
@@ -384,11 +387,12 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   Text(tr('Barcode (optional)'),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   TextField(
+                    textInputAction: TextInputAction.done,
                     key: const ValueKey('product-barcode'),
                     controller: _barcodeController,
                     decoration: InputDecoration(
@@ -403,10 +407,10 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   Text(tr('Category'),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   DropdownButtonFormField<String>(
                     initialValue: _category,
                     hint: Text(categoriesLoading
@@ -419,14 +423,14 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                     onChanged: (value) =>
                         setState(() => _category = value ?? _category),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   Text(tr('Festival Tag (optional)'),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.xs),
                   Text(tr('Feature this product on a festival collection page'),
                       style: TextStyle(
                           color: AppColors.muted, fontSize: AppText.small)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   Row(
                     children: [
                       Expanded(
@@ -451,17 +455,17 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   Text(tr('Description'),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   TextField(
                     controller: _descriptionController,
                     maxLines: 3,
                     decoration: InputDecoration(
                         hintText: tr('Tell buyers about this product')),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: AppSpace.xxl),
                   SizedBox(
                     width: double.infinity,
                     height: 50,

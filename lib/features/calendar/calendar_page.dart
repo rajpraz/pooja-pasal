@@ -9,9 +9,11 @@ import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/puja_glyph.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/calendar/calendar_data.dart';
 import 'package:pooja_pasal/features/calendar/calendar_event.dart';
+import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// "Today", "Tomorrow" or "in 10 days".
@@ -47,60 +49,75 @@ class CalendarPage extends ConsumerWidget {
     final s = S.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(tr('Festival calendar'))),
-      body: events.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
-        data: (list) => ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (user != null)
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(tr('Remind me before festivals')),
-                value: user.festivalReminders,
-                onChanged: (v) => _setReminders(context, ref, v),
-              ),
-            if (list.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text(tr('No dates on the calendar yet.'),
-                    textAlign: TextAlign.center),
-              ),
-            for (final event in list)
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 46,
-                    height: 46,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.brand,
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    child: PujaGlyphView.onColour(
-                        event.isFestival
-                            ? PujaGlyph.forFestival(event.name)
-                            : PujaGlyph.moon,
-                        size: 32),
+      body: Refreshable(
+          onRefresh: () => ref.refresh(calendarProvider.future),
+          child: events.when(
+            loading: () => const LoadingView(),
+            error: (e, _) => ErrorView(
+                title: tr('Could not load the calendar'),
+                error: e,
+                onRetry: () => ref.invalidate(calendarProvider)),
+            data: (list) => ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (user != null)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(tr('Remind me before festivals')),
+                    value: user.festivalReminders,
+                    onChanged: (v) => _setReminders(context, ref, v),
                   ),
-                  title: Text(event.shownName,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(
-                      '${s.day(event.date)}\n${daysAwayLabel(event.daysFrom(today))}'),
-                  isThreeLine: true,
-                  trailing: event.isFestival
-                      ? TextButton(
-                          onPressed: () => _shopFor(context, event),
-                          child: Text(tr('Shop')))
-                      : null,
-                ),
-              ),
-          ],
-        ),
-      ),
+                if (list.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Text(tr('No dates on the calendar yet.'),
+                        textAlign: TextAlign.center),
+                  ),
+                for (final event in list)
+                  Card(
+                    child: ListTile(
+                      leading: Container(
+                        width: 46,
+                        height: 46,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: AppColors.brand,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
+                        child: PujaGlyphView.onColour(
+                            event.isFestival
+                                ? PujaGlyph.forFestival(event.name)
+                                : PujaGlyph.moon,
+                            size: 32),
+                      ),
+                      title: Text(event.shownName,
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text(
+                          '${s.day(event.date)}\n${daysAwayLabel(event.daysFrom(today))}'),
+                      isThreeLine: true,
+                      trailing: event.isFestival
+                          ? TextButton(
+                              onPressed: () => _shopFor(context, event),
+                              child: Text(tr('Shop')))
+                          : null,
+                    ),
+                  ),
+              ],
+            ),
+          )),
     );
   }
 }
+
+/// The next festival within two months, if any: Home's main message in a
+/// festival season.
+final nextFestivalProvider = Provider<CalendarEvent?>((ref) {
+  final events = ref.watch(calendarProvider).value ?? const [];
+  final today = DateTime.now();
+  return events
+      .where((e) => e.isFestival && e.daysFrom(today) <= 60)
+      .firstOrNull;
+});
 
 /// Home's hero: the next festival within two months, counted down, with
 /// one tap to shop for it. The app's reason to open it in a festival season.
@@ -109,12 +126,9 @@ class FestivalBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final events = ref.watch(calendarProvider).value ?? const [];
-    final today = DateTime.now();
-    final next = events
-        .where((e) => e.isFestival && e.daysFrom(today) <= 60)
-        .firstOrNull;
+    final next = ref.watch(nextFestivalProvider);
     if (next == null) return const SizedBox.shrink();
+    final today = DateTime.now();
     final days = next.daysFrom(today);
     const cream = Color(0xFFFFF3DC);
     return Padding(

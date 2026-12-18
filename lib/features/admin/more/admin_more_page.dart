@@ -66,7 +66,7 @@ class AdminMorePage extends ConsumerWidget {
               children: [
                 InitialAvatar(
                     name: name, size: 52, imageUrl: user?.photoUrl ?? ''),
-                const SizedBox(width: 14),
+                const SizedBox(width: AppSpace.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +76,7 @@ class AdminMorePage extends ConsumerWidget {
                               fontSize: AppText.subtitle,
                               fontWeight: FontWeight.w700,
                               color: AppColors.text)),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpace.xxs),
                       Text(user?.email ?? '',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -91,19 +91,19 @@ class AdminMorePage extends ConsumerWidget {
             ),
           ),
           if (stats != null) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpace.xxs),
             Row(
               children: [
                 _Total(
                     value: formatCount(stats.totalUsers),
                     label: tr('Users'),
                     onTap: () => context.push(RouteNames.adminUsers)),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.sm),
                 _Total(
                     value: formatCount(stats.totalSellers),
                     label: tr('Sellers'),
                     onTap: () => context.go(RouteNames.adminSellers)),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.sm),
                 _Total(
                     value:
                         '${formatCount(stats.activeProducts)}/${formatCount(stats.totalProducts)}',
@@ -193,7 +193,7 @@ class _Total extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                       color: AppColors.text)),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpace.xxs),
             Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -272,7 +272,7 @@ class _Group extends StatelessWidget {
               ),
               child: Icon(item.icon, size: 19, color: color),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

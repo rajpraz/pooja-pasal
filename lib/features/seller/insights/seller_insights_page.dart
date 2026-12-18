@@ -163,7 +163,7 @@ class _Compare extends StatelessWidget {
       decoration: AppCard.decoration(context: context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: TextStyle(color: colors.muted)),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.xs),
         Wrap(
             crossAxisAlignment: WrapCrossAlignment.end,
             spacing: AppSpace.sm,

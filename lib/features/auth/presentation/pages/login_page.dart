@@ -306,7 +306,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const DiyaLogo(),
-                              const SizedBox(height: 18),
+                              const SizedBox(height: AppSpace.lg),
                               Text(
                                 tr('Pooja Pasal'),
                                 style: TextStyle(
@@ -321,7 +321,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: AppSpace.sm),
                               Text(
                                 tr('Pure Puja Essentials Delivered to Your Doorstep'),
                                 textAlign: TextAlign.center,
@@ -329,9 +329,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                     fontSize: AppText.body,
                                     color: AppColors.text),
                               ),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: AppSpace.xxl),
                               _formCard(),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: AppSpace.lg),
                               const _TrustRow(),
                             ],
                           ),
@@ -355,9 +355,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             onLogin: () {},
             onSignUp: _signUp,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpace.xl),
           AuthLabel(tr('EMAIL ADDRESS')),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           TextFormField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
@@ -368,7 +368,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               hintText: 'yourname@domain.com',
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -385,7 +385,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           TextFormField(
             controller: _passwordController,
             obscureText: _obsecure,
@@ -404,7 +404,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               hintText: tr('Enter your password'),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           InkWell(
             borderRadius: BorderRadius.circular(AppRadius.sm),
             onTap: () => setState(() => _rememberMe = !_rememberMe),
@@ -423,7 +423,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       onChanged: (v) => setState(() => _rememberMe = v ?? true),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpace.sm),
                   Text(tr('Remember me'),
                       style: TextStyle(
                           fontSize: AppText.bodySmall, color: AppColors.text)),
@@ -431,12 +431,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           Row(
             children: [
               Expanded(child: AuthButton(label: tr('Log in'), onTap: _login)),
               if (_biometricSupported) ...[
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.md),
                 Semantics(
                   button: true,
                   label: tr('Log in with fingerprint or face'),
@@ -484,7 +484,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ),
               ),
             ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpace.xl),
           Row(
             children: [
               Expanded(child: Divider(color: AppColors.border)),
@@ -503,7 +503,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               Expanded(child: Divider(color: AppColors.border)),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           Row(
             children: [
               Expanded(
@@ -517,7 +517,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   onTap: _googleLogin,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.md),
               Expanded(
                 child: _altButton(
                   icon: Icon(Icons.phone_android,
@@ -553,7 +553,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               icon,
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.sm),
               Text(label,
                   style: TextStyle(
                       fontSize: AppText.bodySmall,
@@ -578,7 +578,7 @@ class _TrustRow extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 14, color: AppColors.accent),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpace.xs),
             Text(label,
                 style: TextStyle(
                     fontSize: AppText.caption,

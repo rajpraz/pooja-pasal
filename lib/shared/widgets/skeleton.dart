@@ -88,13 +88,13 @@ class SkeletonGrid extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: Skeleton(height: double.infinity, radius: 12)),
-              SizedBox(height: 10),
+              SizedBox(height: AppSpace.sm),
               Skeleton(width: 110),
-              SizedBox(height: 6),
+              SizedBox(height: AppSpace.sm),
               Skeleton(width: 70, height: 11),
-              SizedBox(height: 10),
+              SizedBox(height: AppSpace.sm),
               Skeleton(width: 60, height: 16),
-              SizedBox(height: 8),
+              SizedBox(height: AppSpace.sm),
             ],
           ),
         ),
@@ -120,13 +120,13 @@ class SkeletonList extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
               child: Row(children: [
                 Skeleton(width: 56, height: 56, radius: 12),
-                SizedBox(width: 12),
+                SizedBox(width: AppSpace.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Skeleton(width: 180),
-                      SizedBox(height: 8),
+                      SizedBox(height: AppSpace.sm),
                       Skeleton(width: 110, height: 11),
                     ],
                   ),

@@ -5,6 +5,7 @@ import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/network/api_client.dart';
 import 'package:pooja_pasal/core/network/json_reader.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
@@ -60,80 +61,86 @@ class PointsPage extends ConsumerWidget {
     final points = ref.watch(pointsProvider);
     return Scaffold(
       appBar: AppBar(title: Text(tr('Punya points'))),
-      body: points.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(
-            title: tr('Could not load your points'),
-            error: e,
-            onRetry: () => ref.invalidate(pointsProvider)),
-        data: (p) => ListView(
-          padding: const EdgeInsets.all(AppSpace.page),
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpace.lg),
-              decoration: BoxDecoration(
-                  color: colors.primary,
-                  borderRadius: BorderRadius.circular(AppRadius.lg)),
-              child: Column(children: [
-                const Icon(Icons.stars_rounded, color: Colors.white, size: 36),
+      body: Refreshable(
+          onRefresh: () => ref.refresh(pointsProvider.future),
+          child: points.when(
+            loading: () => const LoadingView(),
+            error: (e, _) => ErrorView(
+                title: tr('Could not load your points'),
+                error: e,
+                onRetry: () => ref.invalidate(pointsProvider)),
+            data: (p) => ListView(
+              padding: const EdgeInsets.all(AppSpace.page),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppSpace.lg),
+                  decoration: BoxDecoration(
+                      color: colors.primary,
+                      borderRadius: BorderRadius.circular(AppRadius.lg)),
+                  child: Column(children: [
+                    const Icon(Icons.stars_rounded,
+                        color: Colors.white, size: 36),
+                    const SizedBox(height: AppSpace.sm),
+                    Text('${p.balance}',
+                        key: const ValueKey('points-balance'),
+                        style: AppText.heading(40, color: Colors.white)),
+                    Text(
+                        tr('points · worth Rs.{0}',
+                            [p.balance < 0 ? 0 : p.balance]),
+                        style: const TextStyle(color: Colors.white)),
+                  ]),
+                ),
+                const SizedBox(height: AppSpace.lg),
+                Text(tr('How it works'),
+                    style: AppText.heading(16, color: colors.text)),
                 const SizedBox(height: AppSpace.sm),
-                Text('${p.balance}',
-                    key: const ValueKey('points-balance'),
-                    style: AppText.heading(40, color: Colors.white)),
-                Text(
-                    tr('points · worth Rs.{0}',
-                        [p.balance < 0 ? 0 : p.balance]),
-                    style: const TextStyle(color: Colors.white)),
-              ]),
+                for (final line in [
+                  tr('Earn 1 point for every Rs.{0} once your order is delivered.',
+                      [p.earnPerRupees]),
+                  tr('Each point is Rs.1 off at checkout, up to {0}% of the items.',
+                      [p.maxPercent]),
+                  tr('Points from a returned order are taken back; points used on a cancelled order come back.'),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpace.xs),
+                    child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.check_circle_outline,
+                              size: 18, color: colors.success),
+                          const SizedBox(width: AppSpace.sm),
+                          Expanded(
+                              child: Text(line,
+                                  style: TextStyle(color: colors.text))),
+                        ]),
+                  ),
+                const SizedBox(height: AppSpace.lg),
+                Text(tr('History'),
+                    style: AppText.heading(16, color: colors.text)),
+                if (p.entries.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpace.sm),
+                    child: Text(tr('Your first delivered order earns points.'),
+                        style: TextStyle(color: colors.muted)),
+                  ),
+                for (final e in p.entries)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(e.note.isEmpty ? e.kind : e.note),
+                    subtitle: e.createdAt == null
+                        ? null
+                        : Text(MaterialLocalizations.of(context)
+                            .formatMediumDate(e.createdAt!.toLocal())),
+                    trailing: Text(
+                        e.points > 0 ? '+${e.points}' : '${e.points}',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color:
+                                e.points > 0 ? colors.success : colors.error)),
+                  ),
+              ],
             ),
-            const SizedBox(height: AppSpace.lg),
-            Text(tr('How it works'),
-                style: AppText.heading(16, color: colors.text)),
-            const SizedBox(height: AppSpace.sm),
-            for (final line in [
-              tr('Earn 1 point for every Rs.{0} once your order is delivered.',
-                  [p.earnPerRupees]),
-              tr('Each point is Rs.1 off at checkout, up to {0}% of the items.',
-                  [p.maxPercent]),
-              tr('Points from a returned order are taken back; points used on a cancelled order come back.'),
-            ])
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpace.xs),
-                child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.check_circle_outline,
-                          size: 18, color: colors.success),
-                      const SizedBox(width: AppSpace.sm),
-                      Expanded(
-                          child:
-                              Text(line, style: TextStyle(color: colors.text))),
-                    ]),
-              ),
-            const SizedBox(height: AppSpace.lg),
-            Text(tr('History'), style: AppText.heading(16, color: colors.text)),
-            if (p.entries.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpace.sm),
-                child: Text(tr('Your first delivered order earns points.'),
-                    style: TextStyle(color: colors.muted)),
-              ),
-            for (final e in p.entries)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(e.note.isEmpty ? e.kind : e.note),
-                subtitle: e.createdAt == null
-                    ? null
-                    : Text(MaterialLocalizations.of(context)
-                        .formatMediumDate(e.createdAt!.toLocal())),
-                trailing: Text(e.points > 0 ? '+${e.points}' : '${e.points}',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: e.points > 0 ? colors.success : colors.error)),
-              ),
-          ],
-        ),
-      ),
+          )),
     );
   }
 }

@@ -42,7 +42,7 @@ class StatCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.sm)),
             child: Icon(icon, color: color ?? colors.primary, size: 20),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.sm),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

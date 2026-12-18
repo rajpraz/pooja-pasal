@@ -221,6 +221,18 @@ void main() {
     expect(find.text('Earned on order #AB12'), findsOneWidget);
   });
 
+  testWidgets('pulling down on points reloads them', (tester) async {
+    await _pump(tester, const PointsPage(), responses: {
+      'GET /points': {
+        'data': {'balance': 30, 'entries': <Object>[]}
+      },
+    });
+    expect(_sent.where((r) => r.startsWith('GET /api/points')).length, 1);
+    await tester.fling(find.byType(ListView).first, const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(_sent.where((r) => r.startsWith('GET /api/points')).length, 2);
+  });
+
   testWidgets('a bulk request needs the essentials, then is sent',
       (tester) async {
     await _pump(tester, const BulkOrderPage(), responses: {

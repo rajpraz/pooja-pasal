@@ -41,7 +41,7 @@ class PujaDateInfo extends StatelessWidget {
             Row(
               children: [
                 Icon(Icons.event_outlined, size: 16, color: color),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpace.sm),
                 Flexible(
                   child: Text(s.pujaOn(s.day(neededBy)),
                       style: TextStyle(
@@ -74,7 +74,7 @@ class PujaDateInfo extends StatelessWidget {
                 children: [
                   Icon(Icons.sticky_note_2_outlined,
                       size: 16, color: AppColors.muted),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpace.sm),
                   Expanded(
                     child: Text('"${order.buyerNote}"',
                         style: TextStyle(

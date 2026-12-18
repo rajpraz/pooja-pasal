@@ -104,7 +104,7 @@ class AdminReviewsPage extends ConsumerWidget {
                                   name: product?.name ?? ''),
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: AppSpace.sm),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,7 +116,7 @@ class AdminReviewsPage extends ConsumerWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                const SizedBox(height: 3),
+                                const SizedBox(height: AppSpace.xs),
                                 Row(
                                   children: [
                                     for (var i = 0; i < 5; i++)
@@ -143,20 +143,20 @@ class AdminReviewsPage extends ConsumerWidget {
                         ],
                       ),
                       if (review.text.trim().isNotEmpty) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppSpace.sm),
                         Text(review.text,
                             style: TextStyle(
                                 fontSize: AppText.bodySmall,
                                 height: 1.4,
                                 color: AppColors.text)),
                       ],
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpace.sm),
                       Divider(height: 1, color: AppColors.border),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpace.sm),
                       Row(
                         children: [
                           InitialAvatar(name: reviewer, size: 26),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpace.sm),
                           Expanded(
                             child: Text(
                               [

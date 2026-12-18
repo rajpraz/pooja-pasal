@@ -60,7 +60,7 @@ class ProductDeliveryInfo extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Row(children: [
                 Icon(icon, size: 16, color: AppColors.primary),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.sm),
                 Expanded(
                     child: Text(text,
                         style: const TextStyle(fontSize: AppText.bodySmall))),

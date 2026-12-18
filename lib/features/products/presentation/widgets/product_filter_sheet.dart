@@ -79,7 +79,7 @@ class _ProductFilterSheetState extends ConsumerState<_ProductFilterSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             Text(tr('Sort by'),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             Wrap(
@@ -93,10 +93,10 @@ class _ProductFilterSheetState extends ConsumerState<_ProductFilterSheet> {
                       ))
                   .toList(),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             Text(tr('Category'),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             categoriesAsync.when(
               loading: () => const LinearProgressIndicator(),
               error: (err, st) => const SizedBox.shrink(),
@@ -119,7 +119,7 @@ class _ProductFilterSheetState extends ConsumerState<_ProductFilterSheet> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             Text(tr('Price range'),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             RangeSlider(
@@ -135,7 +135,7 @@ class _ProductFilterSheetState extends ConsumerState<_ProductFilterSheet> {
                     minPrice: values.start, maxPrice: values.end);
               }),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(tr('In stock only')),
@@ -164,7 +164,7 @@ class _ProductFilterSheetState extends ConsumerState<_ProductFilterSheet> {
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -177,7 +177,7 @@ class _ProductFilterSheetState extends ConsumerState<_ProductFilterSheet> {
                 child: Text(tr('Apply')),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
           ],
         ),
       ),

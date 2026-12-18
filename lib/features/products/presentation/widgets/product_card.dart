@@ -180,6 +180,7 @@ class ProductCard extends ConsumerWidget {
                           child: _Badge(
                               key: const ValueKey('sale-badge'),
                               label: tr('-{0}%', [product.salePercentOff]),
+                              spoken: tr('{0}% off', [product.salePercentOff]),
                               color: colors.error),
                         ),
                       if (product.isLowStock)
@@ -248,7 +249,7 @@ class ProductCard extends ConsumerWidget {
                                 fontSize: AppText.bodySmall,
                                 fontWeight: FontWeight.w600,
                                 color: colors.text)),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpace.xxs),
                         Text(
                             product.sellerName.isEmpty
                                 ? product.category
@@ -258,48 +259,65 @@ class ProductCard extends ConsumerWidget {
                             style: TextStyle(
                                 fontSize: AppText.caption,
                                 color: colors.muted)),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: AppSpace.xs),
                         if (product.ratingCount > 0)
-                          Row(
-                            children: [
-                              Icon(Icons.star_rounded,
-                                  size: 14, color: colors.accent),
-                              const SizedBox(width: 2),
-                              Text(
-                                  '${product.ratingAverage.toStringAsFixed(1)} · ${product.ratingCount}',
-                                  style: TextStyle(
-                                      fontSize: AppText.caption,
-                                      color: colors.muted)),
-                            ],
-                          )
+                          Semantics(
+                              label: tr('Rated {0} from {1} reviews', [
+                                product.ratingAverage.toStringAsFixed(1),
+                                product.ratingCount
+                              ]),
+                              excludeSemantics: true,
+                              child: Row(
+                                children: [
+                                  Icon(Icons.star_rounded,
+                                      size: 14, color: colors.accent),
+                                  const SizedBox(width: AppSpace.xxs),
+                                  Text(
+                                      '${product.ratingAverage.toStringAsFixed(1)} · ${product.ratingCount}',
+                                      style: TextStyle(
+                                          fontSize: AppText.caption,
+                                          color: colors.muted)),
+                                ],
+                              ))
                         else
-                          const SizedBox(height: 14),
+                          const SizedBox(height: AppSpace.md),
                         const Spacer(),
                         Row(
                           children: [
                             Expanded(
-                              child: Text.rich(
-                                  TextSpan(
-                                    text: tr('Rs.{0}', [amount(product.price)]),
-                                    children: [
-                                      if (product.onSale)
-                                        TextSpan(
-                                            text:
-                                                ' ${amount(product.regularPrice)}',
-                                            style: TextStyle(
-                                                fontSize: AppText.caption,
-                                                fontWeight: FontWeight.w400,
-                                                color: colors.muted,
-                                                decoration: TextDecoration
-                                                    .lineThrough)),
-                                    ],
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                      fontSize: AppText.body,
-                                      fontWeight: FontWeight.w700,
-                                      color: colors.primary)),
+                              child: Semantics(
+                                label: product.onSale
+                                    ? tr('{0}, was {1}', [
+                                        tr('Rs.{0}', [amount(product.price)]),
+                                        tr('Rs.{0}',
+                                            [amount(product.regularPrice)])
+                                      ])
+                                    : tr('Rs.{0}', [amount(product.price)]),
+                                excludeSemantics: true,
+                                child: Text.rich(
+                                    TextSpan(
+                                      text:
+                                          tr('Rs.{0}', [amount(product.price)]),
+                                      children: [
+                                        if (product.onSale)
+                                          TextSpan(
+                                              text:
+                                                  ' ${amount(product.regularPrice)}',
+                                              style: TextStyle(
+                                                  fontSize: AppText.caption,
+                                                  fontWeight: FontWeight.w400,
+                                                  color: colors.muted,
+                                                  decoration: TextDecoration
+                                                      .lineThrough)),
+                                      ],
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        fontSize: AppText.body,
+                                        fontWeight: FontWeight.w700,
+                                        color: colors.primary)),
+                              ),
                             ),
                             IconButton.filled(
                               onPressed: soldOut
@@ -338,7 +356,11 @@ class _Badge extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _Badge({super.key, required this.label, required this.color});
+  /// What a screen reader says, when [label] reads badly aloud ("-20%").
+  final String? spoken;
+
+  const _Badge(
+      {super.key, required this.label, required this.color, this.spoken});
 
   @override
   Widget build(BuildContext context) {
@@ -347,6 +369,7 @@ class _Badge extends StatelessWidget {
       decoration: BoxDecoration(
           color: color, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Text(label,
+          semanticsLabel: spoken,
           style: const TextStyle(
               color: Colors.white,
               fontSize: AppText.micro,

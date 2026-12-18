@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/payments/domain/entities/esewa_initiation.dart';
@@ -153,9 +154,9 @@ class _EsewaPaymentPageState extends ConsumerState<EsewaPaymentPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.error_outline, color: AppColors.error, size: 48),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.md),
                     Text(_error!, textAlign: TextAlign.center),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpace.lg),
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(false),
                       child: Text(tr('Back to Checkout')),
@@ -176,7 +177,7 @@ class _EsewaPaymentPageState extends ConsumerState<EsewaPaymentPage> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const CircularProgressIndicator(),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpace.md),
                           Text(
                             _verifying
                                 ? tr('Confirming payment...')

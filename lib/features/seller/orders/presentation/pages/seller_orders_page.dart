@@ -20,7 +20,7 @@ import 'package:pooja_pasal/features/payments/presentation/providers/payment_pro
 import 'package:pooja_pasal/features/seller/orders/presentation/widgets/delivery_details_sheet.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
-import 'package:pooja_pasal/shared/widgets/loading_view.dart';
+import 'package:pooja_pasal/shared/widgets/skeleton.dart';
 
 /// Local UI-only filter over the already-loaded `sellerOrdersProvider`
 /// stream — a seller's order volume doesn't warrant a request per filter
@@ -185,7 +185,8 @@ class SellerOrdersPage extends ConsumerWidget {
     final activeFilter = ref.watch(_sellerOrderStatusFilterProvider);
 
     return ordersAsync.when(
-      loading: () => const LoadingView(),
+      loading: () => const SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpace.page), child: SkeletonList()),
       error: (err, st) => ErrorView(
           title: tr('Could not load orders'),
           error: err,
@@ -213,7 +214,7 @@ class SellerOrdersPage extends ConsumerWidget {
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 scrollDirection: Axis.horizontal,
                 itemCount: _filterTabs.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, __) => const SizedBox(width: AppSpace.sm),
                 itemBuilder: (context, index) {
                   final tab = _filterTabs[index];
                   final selected = tab == activeFilter;

@@ -14,7 +14,7 @@ import 'package:pooja_pasal/features/orders/domain/order_labels.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
-import 'package:pooja_pasal/shared/widgets/loading_view.dart';
+import 'package:pooja_pasal/shared/widgets/skeleton.dart';
 
 class OrderHistoryPage extends ConsumerWidget {
   const OrderHistoryPage({super.key});
@@ -55,7 +55,8 @@ class OrderHistoryPage extends ConsumerWidget {
             ref.invalidate(buyerOrdersProvider(uid));
           },
           child: ordersAsync.when(
-            loading: () => const LoadingView(),
+            loading: () => const SingleChildScrollView(
+                padding: EdgeInsets.all(AppSpace.page), child: SkeletonList()),
             error: (err, st) => ErrorView(
                 title: tr('Could not load orders'),
                 error: err,
@@ -96,7 +97,7 @@ class OrderHistoryPage extends ConsumerWidget {
                               Row(
                                 children: [
                                   _Thumbnails(items: order.items),
-                                  const SizedBox(width: 12),
+                                  const SizedBox(width: AppSpace.md),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment:
@@ -116,7 +117,7 @@ class OrderHistoryPage extends ConsumerWidget {
                                                 fontSize: AppText.body,
                                                 fontWeight: FontWeight.w600,
                                                 color: AppColors.text)),
-                                        const SizedBox(height: 3),
+                                        const SizedBox(height: AppSpace.xs),
                                         Text(
                                             '${formatRs(order.totalAmount)} · ${_formatDate(order.createdAt)}',
                                             style: TextStyle(
@@ -127,7 +128,7 @@ class OrderHistoryPage extends ConsumerWidget {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: AppSpace.md),
                               // Where the order is, then the money: two
                               // different things, each in plain words.
                               Row(

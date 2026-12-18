@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
@@ -15,6 +16,7 @@ import 'package:pooja_pasal/features/calendar/calendar_data.dart';
 import 'package:pooja_pasal/features/cart/domain/entities/cart_item.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
 import 'package:pooja_pasal/features/repeat_orders/repeat_order.dart';
+import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
 /// Turns what is in the cart into a repeat order.
@@ -123,13 +125,17 @@ class _NewRepeatOrderPageState extends ConsumerState<NewRepeatOrderPage> {
       body: items == null
           ? const LoadingView()
           : items.isEmpty
-              ? Center(child: Text(tr('Your cart is empty')))
+              ? EmptyView(
+                  icon: Icons.shopping_cart_outlined,
+                  title: tr('Your cart is empty'),
+                  subtitle: tr(
+                      'Add the items you buy often, then set how often to send them.'))
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
                     for (final item in items)
                       Text('${item.qty} × ${item.name}'),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpace.lg),
                     Wrap(spacing: 8, children: [
                       for (final f in [
                         'daily',
@@ -151,7 +157,7 @@ class _NewRepeatOrderPageState extends ConsumerState<NewRepeatOrderPage> {
                         trailing: const Icon(Icons.calendar_today),
                         onTap: _pickStart,
                       ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpace.sm),
                     if (_addresses.isEmpty)
                       OutlinedButton(
                         onPressed: () async {
@@ -181,11 +187,11 @@ class _NewRepeatOrderPageState extends ConsumerState<NewRepeatOrderPage> {
                     CityDropdown(
                         value: _city,
                         onChanged: (c) => setState(() => _city = c)),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.md),
                     Text(
                         tr('Each order is placed the day before, at that day\'s prices, and paid in cash on delivery. You can pause or delete it any time.'),
                         style: TextStyle(color: AppColors.muted)),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpace.lg),
                     ElevatedButton(
                       onPressed: _saving ? null : _save,
                       child: Text(tr('Save repeat order')),

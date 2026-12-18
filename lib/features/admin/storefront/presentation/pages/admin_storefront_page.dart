@@ -189,7 +189,7 @@ class _BannersTabState extends ConsumerState<_BannersTab> {
                               borderRadius:
                                   BorderRadius.circular(AppRadius.sm)),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppSpace.sm),
                         Row(
                           children: [
                             Expanded(
@@ -333,32 +333,32 @@ class _SupportTabState extends ConsumerState<_SupportTab> {
           Text(tr('Contact'),
               style: const TextStyle(
                   fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.xs),
           Text(tr('Leave a field blank to hide it.'),
               style:
                   TextStyle(color: AppColors.muted, fontSize: AppText.small)),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           TextField(
             controller: _phone,
             onChanged: (_) => _changed(),
             keyboardType: TextInputType.phone,
             decoration: InputDecoration(labelText: tr('Support phone')),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           TextField(
             controller: _email,
             onChanged: (_) => _changed(),
             keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(labelText: tr('Support email')),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           TextField(
             controller: _hours,
             onChanged: (_) => _changed(),
             decoration: InputDecoration(
                 labelText: tr('Hours'), hintText: tr('e.g. Sun–Fri, 9am–6pm')),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpace.xxl),
           Row(
             children: [
               Expanded(

@@ -72,7 +72,7 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
                   fontFamilyFallback: AppText.headingFallback,
                   fontSize: AppText.subtitle,
                   fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           if (info.faqs.length > 4) ...[
             TextField(
               onChanged: (v) => setState(() => _filter = v),
@@ -82,7 +82,7 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
                 isDense: true,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
           ],
           if (faqs.isEmpty)
             Padding(
@@ -117,7 +117,7 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
                   ),
                 ),
               )),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpace.xl),
         ],
         if (hasContact) ...[
           Text(tr('Contact Us'),
@@ -127,12 +127,12 @@ class _HelpSupportPageState extends ConsumerState<HelpSupportPage> {
                   fontSize: AppText.subtitle,
                   fontWeight: FontWeight.bold)),
           if (info.hours.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.xs),
             Text(info.hours,
                 style:
                     TextStyle(color: AppColors.muted, fontSize: AppText.small)),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           Material(
             color: AppColors.surface,
             clipBehavior: Clip.antiAlias,

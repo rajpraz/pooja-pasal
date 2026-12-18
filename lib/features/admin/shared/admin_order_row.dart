@@ -32,7 +32,7 @@ class AdminOrderRow extends StatelessWidget {
         child: Row(
           children: [
             InitialAvatar(name: buyer, size: 40),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,7 +42,7 @@ class AdminOrderRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontWeight: FontWeight.w600, color: AppColors.text)),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.xxs),
                   Text(
                       [
                         '#$shortId',
@@ -58,14 +58,14 @@ class AdminOrderRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.sm),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(formatRs(order.totalAmount),
                     style: TextStyle(
                         fontWeight: FontWeight.w700, color: AppColors.text)),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.xs),
                 StatusPill(
                     label:
                         orderStatusLabel(order.status, pickup: order.isPickup),

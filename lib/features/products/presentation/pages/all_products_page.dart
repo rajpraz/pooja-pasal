@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/features/products/domain/entities/product.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_filter_providers.dart';
@@ -81,7 +82,7 @@ class _AllProductsPageState extends ConsumerState<AllProductsPage> {
                 children: [
                   Icon(Icons.inventory_2_outlined,
                       size: 56, color: AppColors.muted),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.md),
                   Text(tr('No products match your filters.'),
                       style: TextStyle(color: AppColors.muted)),
                 ],

@@ -13,7 +13,7 @@ import 'package:pooja_pasal/features/notifications/domain/entities/app_notificat
 import 'package:pooja_pasal/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
-import 'package:pooja_pasal/shared/widgets/loading_view.dart';
+import 'package:pooja_pasal/shared/widgets/skeleton.dart';
 
 class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
@@ -156,7 +156,9 @@ class NotificationsPage extends ConsumerWidget {
                 ref.invalidate(notificationsProvider(uid));
               },
               child: ref.watch(notificationsProvider(uid)).when(
-                    loading: () => const LoadingView(),
+                    loading: () => const SingleChildScrollView(
+                        padding: EdgeInsets.all(AppSpace.page),
+                        child: SkeletonList()),
                     error: (err, st) => ErrorView(
                         title: tr('Could not load notifications'),
                         error: err,
@@ -176,7 +178,8 @@ class NotificationsPage extends ConsumerWidget {
                       return ListView.separated(
                         padding: const EdgeInsets.all(16),
                         itemCount: groups.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(height: AppSpace.sm),
                         itemBuilder: (context, index) {
                           final group = groups[index];
                           return _NotificationCard(
@@ -239,7 +242,7 @@ class _NotificationCard extends StatelessWidget {
                 ),
                 child: Icon(icon, color: color, size: 20),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -270,13 +273,13 @@ class _NotificationCard extends StatelessWidget {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: AppSpace.xs),
                     Text(latest.body,
                         style: TextStyle(
                             color: AppColors.muted,
                             fontSize: AppText.bodySmall)),
                     if (earlier.isNotEmpty) ...[
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpace.sm),
                       for (final n in earlier)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 4),
@@ -312,7 +315,7 @@ class _NotificationCard extends StatelessWidget {
                                 fontSize: AppText.small)),
                     ],
                     if (orderId != null && orderId.isNotEmpty) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpace.sm),
                       Text(tr('View order'),
                           style: TextStyle(
                               color: AppColors.accent,

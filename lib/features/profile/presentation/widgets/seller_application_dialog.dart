@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pooja_pasal/app/theme/app_tokens.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/features/auth/domain/entities/app_user.dart';
@@ -31,13 +32,16 @@ Future<void> showSellerApplicationDialog(
               children: [
                 Text(tr(
                     'Tell us about your shop. An admin reviews every application.')),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.md),
                 TextFormField(
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
                   controller: shopName,
                   decoration: InputDecoration(labelText: tr('Shop name')),
                   validator: required,
                 ),
                 TextFormField(
+                  textInputAction: TextInputAction.done,
                   controller: phone,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(labelText: tr('Phone')),

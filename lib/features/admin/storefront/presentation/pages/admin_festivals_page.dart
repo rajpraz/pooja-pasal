@@ -10,6 +10,7 @@ import 'package:pooja_pasal/core/network/upload_service.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
 import 'package:pooja_pasal/core/widgets/puja_glyph.dart';
+import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/admin/shared/admin_ui.dart';
 import 'package:pooja_pasal/features/storefront/domain/entities/festival.dart';
 import 'package:pooja_pasal/features/storefront/presentation/providers/storefront_providers.dart';
@@ -62,117 +63,119 @@ class AdminFestivalsPage extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(tr('New festival')),
       ),
-      body: festivalsAsync.when(
-        loading: () => const LoadingView(),
-        error: (err, st) => ErrorView(
-            title: tr('Could not load festivals'),
-            error: err,
-            onRetry: () => ref.invalidate(allFestivalsProvider)),
-        data: (festivals) {
-          if (festivals.isEmpty) {
-            return EmptyView(
-              icon: Icons.temple_hindu_outlined,
-              title: tr('No festivals yet'),
-              subtitle: tr(
-                  'Tap "New festival" to add a collection like Dashain or Tihar.'),
-            );
-          }
-          return ListView.builder(
-            padding: EdgeInsets.fromLTRB(16, 12, 16,
-                fabClearance + MediaQuery.paddingOf(context).bottom),
-            itemCount: festivals.length + 1,
-            itemBuilder: (context, i) {
-              if (i == 0) {
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-                  child: Text(
-                      tr(
-                          'Festival collections on the home screen, in this order. Tap one to edit it.'),
-                      style: TextStyle(
-                          color: AppColors.muted, fontSize: AppText.small)),
+      body: Refreshable(
+          onRefresh: () => ref.refresh(allFestivalsProvider.future),
+          child: festivalsAsync.when(
+            loading: () => const LoadingView(),
+            error: (err, st) => ErrorView(
+                title: tr('Could not load festivals'),
+                error: err,
+                onRetry: () => ref.invalidate(allFestivalsProvider)),
+            data: (festivals) {
+              if (festivals.isEmpty) {
+                return EmptyView(
+                  icon: Icons.temple_hindu_outlined,
+                  title: tr('No festivals yet'),
+                  subtitle: tr(
+                      'Tap "New festival" to add a collection like Dashain or Tihar.'),
                 );
               }
-              final f = festivals[i - 1];
-              return AdminCard(
-                onTap: () => _openForm(context, existing: f),
-                padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
-                child: Row(
-                  children: [
-                    Opacity(
-                      opacity: f.isActive ? 1 : 0.45,
-                      child: Container(
-                        width: 52,
-                        height: 52,
-                        clipBehavior: Clip.antiAlias,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              f.displayColor.withValues(alpha: 0.75),
-                              f.displayColor,
+              return ListView.builder(
+                padding: EdgeInsets.fromLTRB(16, 12, 16,
+                    fabClearance + MediaQuery.paddingOf(context).bottom),
+                itemCount: festivals.length + 1,
+                itemBuilder: (context, i) {
+                  if (i == 0) {
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                      child: Text(
+                          tr(
+                              'Festival collections on the home screen, in this order. Tap one to edit it.'),
+                          style: TextStyle(
+                              color: AppColors.muted, fontSize: AppText.small)),
+                    );
+                  }
+                  final f = festivals[i - 1];
+                  return AdminCard(
+                    onTap: () => _openForm(context, existing: f),
+                    padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+                    child: Row(
+                      children: [
+                        Opacity(
+                          opacity: f.isActive ? 1 : 0.45,
+                          child: Container(
+                            width: 52,
+                            height: 52,
+                            clipBehavior: Clip.antiAlias,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(AppRadius.md),
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  f.displayColor.withValues(alpha: 0.75),
+                                  f.displayColor,
+                                ],
+                              ),
+                            ),
+                            child: f.imageUrl.isEmpty
+                                ? PujaGlyphView.onColour(
+                                    PujaGlyph.forFestival(f.name),
+                                    size: 36)
+                                : Image.network(f.imageUrl,
+                                    width: 52,
+                                    height: 52,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) =>
+                                        PujaGlyphView.onColour(
+                                            PujaGlyph.forFestival(f.name),
+                                            size: 36)),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpace.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(f.name,
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: f.isActive
+                                          ? AppColors.text
+                                          : AppColors.muted)),
+                              const SizedBox(height: AppSpace.xs),
+                              Text(
+                                [
+                                  if (f.isActive && f.productCount == 1)
+                                    tr('1 product on sale')
+                                  else if (f.isActive)
+                                    tr('{0} products on sale', [f.productCount])
+                                  else
+                                    tr('Hidden from buyers'),
+                                  if (f.tagline.isNotEmpty) f.tagline,
+                                ].join(' • '),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: AppText.small),
+                              ),
                             ],
                           ),
                         ),
-                        child: f.imageUrl.isEmpty
-                            ? PujaGlyphView.onColour(
-                                PujaGlyph.forFestival(f.name),
-                                size: 36)
-                            : Image.network(f.imageUrl,
-                                width: 52,
-                                height: 52,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) =>
-                                    PujaGlyphView.onColour(
-                                        PujaGlyph.forFestival(f.name),
-                                        size: 36)),
-                      ),
+                        Switch.adaptive(
+                          value: f.isActive,
+                          activeTrackColor: AppColors.success,
+                          onChanged: (_) => _toggle(context, ref, f),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(f.name,
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: f.isActive
-                                      ? AppColors.text
-                                      : AppColors.muted)),
-                          const SizedBox(height: 3),
-                          Text(
-                            [
-                              if (f.isActive && f.productCount == 1)
-                                tr('1 product on sale')
-                              else if (f.isActive)
-                                tr('{0} products on sale', [f.productCount])
-                              else
-                                tr('Hidden from buyers'),
-                              if (f.tagline.isNotEmpty) f.tagline,
-                            ].join(' • '),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                color: AppColors.muted,
-                                fontSize: AppText.small),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Switch.adaptive(
-                      value: f.isActive,
-                      activeTrackColor: AppColors.success,
-                      onChanged: (_) => _toggle(context, ref, f),
-                    ),
-                  ],
-                ),
+                  );
+                },
               );
             },
-          );
-        },
-      ),
+          )),
     );
   }
 }
@@ -272,7 +275,7 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
             Text(widget.existing == null ? 'New Festival' : 'Edit Festival',
                 style: const TextStyle(
                     fontSize: AppText.subtitle, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             InkWell(
               onTap: _pick,
               borderRadius: BorderRadius.circular(AppRadius.md),
@@ -292,7 +295,7 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
                             children: [
                               const Icon(Icons.add_a_photo_outlined,
                                   color: Colors.white),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: AppSpace.sm),
                               Text(tr('Add a photo (optional)'),
                                   style: const TextStyle(color: Colors.white)),
                             ],
@@ -308,22 +311,22 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
                 icon: const Icon(Icons.delete_outline, size: 18),
                 label: Text(tr('Remove photo')),
               ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             TextField(
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
                 decoration:
                     InputDecoration(labelText: tr('Name (e.g. Tihar)'))),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             TextField(
                 controller: _tagline,
                 maxLength: 160,
                 decoration:
                     InputDecoration(labelText: tr('Tagline (optional)'))),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.xs),
             Text(tr('Colour'),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -347,7 +350,7 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
                   ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             TextField(
               controller: _color,
               onChanged: (_) => setState(() {}),
@@ -355,7 +358,7 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
                   labelText: tr('Hex colour (blank = automatic)'),
                   hintText: '#E8590C'),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             TextField(
                 controller: _sort,
                 keyboardType: TextInputType.number,
@@ -367,7 +370,7 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
               value: _isActive,
               onChanged: (v) => setState(() => _isActive = v),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -382,7 +385,7 @@ class _FestivalFormSheetState extends ConsumerState<_FestivalFormSheet> {
                         : 'Save Changes'),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
           ],
         ),
       ),

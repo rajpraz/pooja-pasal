@@ -689,7 +689,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                     if (!_pickup) ...[
                       CityDropdown(value: _city, onChanged: _setCity),
                       DeliveryAreaNotice(quote: _quote, city: _city),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: AppSpace.lg),
                       CheckoutSection(
                         title: tr('When should it arrive?'),
                         child: DeliverySlotPicker(
@@ -765,7 +765,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                         totals: totals,
                         couponCode: _couponCode,
                         pickup: _pickup),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: AppSpace.lg),
                     CheckoutSection(
                       title: s.itemsInOrder,
                       child: _cartItems.isEmpty

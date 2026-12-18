@@ -75,7 +75,7 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
             ],
             onChanged: (i) => _show(index: i),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           FutureBuilder<SalesReport>(
             future: _report,
             builder: (context, snapshot) {
@@ -146,7 +146,7 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
           ),
         ),
         if (report.topProducts.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           Text(tr('Best sellers'),
               style: const TextStyle(
                   fontFamily: AppText.headingFamily,
@@ -162,13 +162,13 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
               trailing: Text(rs(amount)),
             ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.md),
         ElevatedButton.icon(
           onPressed: () => _open((r) => r.printUrl),
           icon: const Icon(Icons.print_outlined),
           label: Text(tr('Print or save as PDF')),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         OutlinedButton.icon(
           onPressed: () => _open((r) => r.csvUrl),
           icon: const Icon(Icons.table_view_outlined),

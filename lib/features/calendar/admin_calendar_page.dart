@@ -119,7 +119,7 @@ class AdminCalendarPage extends ConsumerWidget {
                                   fontSize: AppText.number,
                                   fontWeight: FontWeight.w800,
                                   height: 1)),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: AppSpace.xs),
                           Text(
                               const [
                                 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', //
@@ -132,7 +132,7 @@ class AdminCalendarPage extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpace.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,14 +144,14 @@ class AdminCalendarPage extends ConsumerWidget {
                               style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.text)),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: AppSpace.xxs),
                           Text(s.day(event.date),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                   color: AppColors.muted,
                                   fontSize: AppText.small)),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: AppSpace.xs),
                           Wrap(
                             spacing: 6,
                             runSpacing: 4,
@@ -300,9 +300,11 @@ class _EventDialogState extends ConsumerState<_EventDialog> {
             onChanged: (v) => setState(() => _kind = v ?? 'festival'),
           ),
           TextField(
+              textCapitalization: TextCapitalization.words,
               controller: _name,
               decoration: InputDecoration(labelText: tr('Name (English)'))),
           TextField(
+              textCapitalization: TextCapitalization.words,
               controller: _nameNe,
               decoration: InputDecoration(labelText: tr('Name (Nepali)'))),
           TextField(

@@ -30,13 +30,13 @@ class EmptyView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             StateBadge(icon: icon),
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpace.lg),
             Text(title,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                     fontSize: AppText.title, fontWeight: FontWeight.w600)),
             if (subtitle != null) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.sm),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 320),
                 child: Text(subtitle!,
@@ -45,7 +45,7 @@ class EmptyView extends StatelessWidget {
               ),
             ],
             if (action != null) ...[
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.xl),
               FilledButtonTheme(
                 data: FilledButtonThemeData(
                   style: FilledButton.styleFrom(

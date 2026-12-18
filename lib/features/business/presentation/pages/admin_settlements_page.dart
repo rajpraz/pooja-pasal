@@ -72,7 +72,7 @@ class AdminSettlementsPage extends ConsumerWidget {
                         icon: Icons.north_east_rounded,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpace.sm),
                     Expanded(
                       child: _TotalTile(
                         label: tr('Shops owe you'),
@@ -136,7 +136,7 @@ class _TotalTile extends StatelessWidget {
                 child:
                     Icon(icon, size: 14, color: zero ? AppColors.muted : color),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.sm),
               Expanded(
                 child: Text(label,
                     maxLines: 1,
@@ -146,7 +146,7 @@ class _TotalTile extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -180,7 +180,7 @@ class _ShopRow extends StatelessWidget {
       child: Row(
         children: [
           InitialAvatar(name: shop.shopName),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,7 +190,7 @@ class _ShopRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontWeight: FontWeight.w600, color: AppColors.text)),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.xxs),
                 Text(
                     [
                       if (shop.summary.settledOrders == 1)
@@ -207,7 +207,7 @@ class _ShopRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.sm),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -215,7 +215,7 @@ class _ShopRow extends StatelessWidget {
                 Text(formatRs(balance.abs()),
                     style: TextStyle(
                         fontWeight: FontWeight.w700, color: AppColors.text)),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.xs),
               StatusPill(
                 label: label,
                 color: color,

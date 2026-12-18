@@ -15,7 +15,6 @@ import 'package:pooja_pasal/features/admin/funnel/admin_funnel_page.dart';
 import 'package:pooja_pasal/features/bulk/bulk_pages.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/delivery_tracking_card.dart';
-import 'package:pooja_pasal/features/pandit/pandit_pages.dart';
 import 'package:pooja_pasal/features/planner/puja_guide_page.dart';
 import 'package:pooja_pasal/features/planner/puja_occasions.dart';
 import 'package:pooja_pasal/features/points/points_page.dart';
@@ -162,8 +161,6 @@ void main() {
     expect(routeForPush('price_drop', '', productId: 'p1'),
         RouteNames.productDetailPath('p1'));
     expect(routeForPush('points', 'o1'), RouteNames.points);
-    expect(routeForPush('puja_booking', ''), RouteNames.myBookings);
-    expect(routeForPush('seller_booking', ''), RouteNames.sellerServices);
     expect(routeForPush('bulk_request', ''), RouteNames.adminBulkRequests);
     expect(routeForPush('bulk_update', ''), RouteNames.bulkOrders);
     expect(routeForPush('order_tracking', 'o1'),
@@ -203,75 +200,6 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('call-rider-s1')));
     expect(opened.map((u) => u.toString()),
         ['https://pathao.test/t/PTH1', 'tel:9800000001']);
-  });
-
-  testWidgets('booking a pandit sends the date, time and address',
-      (tester) async {
-    await _pump(tester, const PujaServicesPage(), responses: {
-      'GET /puja-services': {
-        'data': [
-          {
-            'id': 'sv1',
-            'shopName': 'Pashupati Pasal',
-            'name': 'Satyanarayan Puja',
-            'occasion': 'satyanarayan',
-            'price': 5100,
-            'durationMinutes': 120,
-          }
-        ]
-      },
-    });
-    expect(find.text('Satyanarayan Puja'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('book-sv1')));
-    await tester.pumpAndSettle();
-    expect(
-        tester
-            .widget<FilledButton>(find.byKey(const ValueKey('booking-send')))
-            .onPressed,
-        isNull,
-        reason: 'needs a date, address and phone');
-
-    await tester.tap(find.byKey(const ValueKey('booking-date')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-        find.byKey(const ValueKey('booking-address')), 'Baneshwor, KTM');
-    await tester.enterText(
-        find.byKey(const ValueKey('booking-phone')), '9800000002');
-    await tester.pump();
-    await tester.ensureVisible(find.byKey(const ValueKey('booking-send')));
-    await tester.tap(find.byKey(const ValueKey('booking-send')));
-    await tester.pumpAndSettle();
-    final post = _sent.firstWhere((r) => r.startsWith('POST'));
-    expect(post, startsWith('POST /api/puja-services/sv1/book'));
-    expect(post, contains('"time":"09:00"'));
-    expect(post, contains('"address":"Baneshwor, KTM"'));
-  });
-
-  testWidgets('the shop confirms a pending booking', (tester) async {
-    await _pump(tester, const SellerServicesPage(), responses: {
-      'GET /seller/bookings': {
-        'data': [
-          {
-            'id': 'b1',
-            'serviceName': 'Satyanarayan Puja',
-            'date': '2026-12-25',
-            'time': '09:30',
-            'status': 'pending',
-            'buyerName': 'Sita',
-            'address': 'Baneshwor',
-            'phone': '9800000002',
-          }
-        ]
-      },
-      'GET /seller/puja-services': {'data': <Object>[]},
-    });
-    expect(find.textContaining('Sita'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('booking-confirm-b1')));
-    await tester.pumpAndSettle();
-    expect(_sent.where((r) => r.startsWith('POST')).single,
-        'POST /api/seller/bookings/b1/status {"status":"confirmed"}');
   });
 
   testWidgets('points page shows the balance and history', (tester) async {

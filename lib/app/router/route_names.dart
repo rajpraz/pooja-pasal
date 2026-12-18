@@ -80,10 +80,6 @@ class RouteNames {
   static const buildThali = '/build-thali';
   static const sellerQuestions = '/seller/questions';
   static const sellerInsights = '/seller/insights';
-  static const pandits = '/pandits';
-  static String panditsFor(String occasion) => '/pandits?occasion=$occasion';
-  static const myBookings = '/bookings';
-  static const sellerServices = '/seller/services';
   static const points = '/points';
   static const bulkOrders = '/bulk-orders';
   static const pujaGuide = '/puja-guide/:occasionId';

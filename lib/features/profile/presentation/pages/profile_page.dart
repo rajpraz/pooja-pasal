@@ -206,11 +206,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       () => context.push(RouteNames.points)),
                   _tile(
                       context,
-                      Icons.self_improvement_outlined,
-                      tr('Book a pandit'),
-                      () => context.push(RouteNames.pandits)),
-                  _tile(
-                      context,
                       Icons.inventory_outlined,
                       tr('Bulk & temple orders'),
                       () => context.push(RouteNames.bulkOrders)),

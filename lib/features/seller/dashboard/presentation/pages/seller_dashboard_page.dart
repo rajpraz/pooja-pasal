@@ -621,8 +621,6 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
               () => context.push(RouteNames.sellerCoupons)),
           tile(Icons.forum_outlined, tr('Buyer questions'),
               () => context.push(RouteNames.sellerQuestions)),
-          tile(Icons.self_improvement_outlined, tr('Puja services'),
-              () => context.push(RouteNames.sellerServices)),
         ]),
         group(tr('Money'), [
           tile(Icons.account_balance_wallet_outlined, tr('Payouts'),

@@ -261,10 +261,6 @@ String routeForPush(String type, String orderId, {String productId = ''}) {
           : RouteNames.productDetailPath(productId);
     case 'points':
       return RouteNames.points;
-    case 'puja_booking':
-      return RouteNames.myBookings;
-    case 'seller_booking':
-      return RouteNames.sellerServices;
     case 'bulk_request':
       return RouteNames.adminBulkRequests;
     case 'bulk_update':

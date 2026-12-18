@@ -145,13 +145,6 @@ class _PujaGuidePageState extends State<PujaGuidePage> {
             icon: const Icon(Icons.shopping_basket_outlined),
             label: Text(tr('Get these items')),
           ),
-          const SizedBox(height: AppSpace.sm),
-          OutlinedButton.icon(
-            key: const ValueKey('guide-book-pandit'),
-            onPressed: () => context.push(RouteNames.panditsFor(occasion.id)),
-            icon: const Icon(Icons.self_improvement_outlined),
-            label: Text(tr('Book a pandit for this')),
-          ),
         ],
       ),
     );

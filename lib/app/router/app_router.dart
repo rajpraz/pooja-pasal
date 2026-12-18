@@ -52,7 +52,6 @@ import 'package:pooja_pasal/features/kits/presentation/pages/seller_kits_page.da
 import 'package:pooja_pasal/features/notifications/presentation/pages/notification_page.dart';
 import 'package:pooja_pasal/features/orders/presentation/pages/order_history_page.dart';
 import 'package:pooja_pasal/features/orders/presentation/pages/track_order_page.dart';
-import 'package:pooja_pasal/features/pandit/pandit_pages.dart';
 import 'package:pooja_pasal/features/payments/presentation/pages/esewa_payment_page.dart';
 import 'package:pooja_pasal/features/planner/build_thali_page.dart';
 import 'package:pooja_pasal/features/planner/planner_pages.dart';
@@ -222,16 +221,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: RouteNames.sellerInsights,
           builder: (context, state) => const SellerInsightsPage()),
-      GoRoute(
-          path: RouteNames.pandits,
-          builder: (context, state) => PujaServicesPage(
-              occasion: state.uri.queryParameters['occasion'])),
-      GoRoute(
-          path: RouteNames.myBookings,
-          builder: (context, state) => const MyBookingsPage()),
-      GoRoute(
-          path: RouteNames.sellerServices,
-          builder: (context, state) => const SellerServicesPage()),
       GoRoute(
           path: RouteNames.points,
           builder: (context, state) => const PointsPage()),

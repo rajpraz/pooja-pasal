@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:pooja_pasal/app/router/route_names.dart';
 import 'package:pooja_pasal/app/theme/app_colors.dart';
 import 'package:pooja_pasal/app/theme/app_theme.dart';
@@ -21,20 +22,31 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fakes.dart';
 
-class FakeBiometrics implements BiometricAuthenticator {
-  FakeBiometrics({this.available = true, this.passes = true});
+class FakeBiometrics extends BiometricAuthenticator {
+  FakeBiometrics(
+      {this.available = true,
+      this.passes = true,
+      this.failWith = BiometricResult.cancelled,
+      this.biometricKind = BiometricKind.fingerprint});
 
   bool available;
   bool passes;
+
+  /// What a check that doesn't pass returns.
+  BiometricResult failWith;
+  BiometricKind biometricKind;
   int prompts = 0;
 
   @override
   Future<bool> isAvailable() async => available;
 
   @override
-  Future<bool> authenticate(String reason) async {
+  Future<BiometricKind> kind() async => biometricKind;
+
+  @override
+  Future<BiometricResult> check(String reason) async {
     prompts++;
-    return passes;
+    return passes ? BiometricResult.success : failWith;
   }
 }
 
@@ -198,6 +210,20 @@ void main() {
       expect(await BiometricSettings.isEnabled(), isFalse);
       expect(await SavedLogin.read(), isNull);
       expect(find.text('Could not turn on biometric unlock'), findsOneWidget);
+    });
+
+    testWidgets('cancelling the prompt stays quiet; a lockout explains',
+        (tester) async {
+      final bio = FakeBiometrics(passes: false);
+      await pump(tester, const Scaffold(body: BiometricSwitch()), bio: bio);
+      await tester.pumpAndSettle();
+      await flip(tester);
+      expect(find.text('Could not turn on biometric unlock'), findsNothing);
+
+      bio.failWith = BiometricResult.lockedOut;
+      await flip(tester);
+      expect(find.textContaining('Too many attempts'), findsOneWidget);
+      expect(await BiometricSettings.isEnabled(), isFalse);
     });
 
     testWidgets('turning it off forgets the token and revokes it',
@@ -409,6 +435,32 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('unlock-button')), findsNothing);
       expect(find.text('SECRET'), findsOneWidget);
+    });
+
+    testWidgets('while locked, screen readers and taps miss the app',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      await openGate(tester);
+      expect(find.semantics.byLabel('SECRET'), findsOneWidget);
+      await leaveFor(tester, const Duration(minutes: 2));
+      expect(find.semantics.byLabel('SECRET'), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('a lockout is explained on the lock screen', (tester) async {
+      final bio = await openGate(tester);
+      bio.failWith = BiometricResult.lockedOut;
+      await leaveFor(tester, const Duration(minutes: 2));
+      await tester.tap(find.byKey(const ValueKey('unlock-button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('lock-error')), findsOneWidget);
+      expect(find.textContaining('Too many attempts'), findsOneWidget);
+    });
+
+    testWidgets('a cancel says nothing', (tester) async {
+      await openGate(tester);
+      await leaveFor(tester, const Duration(minutes: 2));
+      expect(find.byKey(const ValueKey('lock-error')), findsNothing);
     });
 
     testWidgets('never locks when the setting is off', (tester) async {
@@ -710,5 +762,21 @@ void main() {
       final title = tester.widget<Text>(find.text('Pooja Pasal is locked'));
       expect(title.style?.color, AppPalette.dark.text);
     });
+  });
+
+  test('phone errors map to what the user is told', () {
+    BiometricResult r(LocalAuthExceptionCode c) =>
+        LocalAuthBiometrics.resultFor(c);
+    expect(r(LocalAuthExceptionCode.userCanceled), BiometricResult.cancelled);
+    expect(r(LocalAuthExceptionCode.systemCanceled), BiometricResult.cancelled);
+    expect(
+        r(LocalAuthExceptionCode.temporaryLockout), BiometricResult.lockedOut);
+    expect(
+        r(LocalAuthExceptionCode.biometricLockout), BiometricResult.lockedOut);
+    expect(
+        r(LocalAuthExceptionCode.noCredentialsSet), BiometricResult.notSetUp);
+    expect(r(LocalAuthExceptionCode.deviceError), BiometricResult.failed);
+    expect(biometricResultMessage(BiometricResult.cancelled), isNull);
+    expect(biometricResultMessage(BiometricResult.success), isNull);
   });
 }

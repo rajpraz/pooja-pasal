@@ -71,10 +71,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       await _firstBiometricLogin();
       return;
     }
-    final ok = await ref
+    final result = await ref
         .read(biometricAuthenticatorProvider)
-        .authenticate(tr('Log in to Pooja Pasal'));
-    if (!ok || !mounted) return;
+        .check(tr('Log in to Pooja Pasal'));
+    if (!mounted) return;
+    if (result != BiometricResult.success) {
+      final message = biometricResultMessage(result);
+      if (message != null) showMessage(context, tr(message));
+      return;
+    }
     setState(() => _isloading = true);
     final authRepository = ref.read(authRepositoryProvider);
     try {
@@ -248,9 +253,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       // Fingerprint login: remember the password (turning it on, if that is
       // what was asked), whether or not this page is still showing.
       if (enableBiometric) {
-        await container
+        final result = await container
             .read(biometricEnabledProvider.notifier)
             .turnOn(tr('Confirm to turn on biometric unlock'), email: email);
+        final message = biometricResultMessage(result);
+        if (message != null && mounted) showMessage(context, tr(message));
       } else {
         await SavedLogin.refreshIfEnabled(
             email, authRepository.issueDeviceLogin);

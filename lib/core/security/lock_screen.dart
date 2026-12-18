@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,23 +25,38 @@ class LockScreen extends ConsumerStatefulWidget {
 
 class _LockScreenState extends ConsumerState<LockScreen> {
   bool _checking = false;
+  BiometricKind _kind = BiometricKind.fingerprint;
+
+  /// Why the last check didn't unlock (locked out, not set up), if worth
+  /// saying. Shown on the screen: a snackbar would sit under the cover.
+  String? _error;
 
   @override
   void initState() {
     super.initState();
+    ref.read(biometricAuthenticatorProvider).kind().then((kind) {
+      if (mounted) setState(() => _kind = kind);
+    });
     // After the first frame, so the screen is up behind the phone's prompt.
     SchedulerBinding.instance.addPostFrameCallback((_) => _unlock());
   }
 
   Future<void> _unlock() async {
     if (_checking) return;
-    setState(() => _checking = true);
-    final ok = await ref
+    setState(() {
+      _checking = true;
+      _error = null;
+    });
+    final result = await ref
         .read(biometricAuthenticatorProvider)
-        .authenticate(tr('Unlock Pooja Pasal'));
+        .check(tr('Unlock Pooja Pasal'));
     if (!mounted) return;
-    setState(() => _checking = false);
-    if (ok) widget.onUnlocked();
+    final message = biometricResultMessage(result);
+    setState(() {
+      _checking = false;
+      _error = message == null ? null : tr(message);
+    });
+    if (result == BiometricResult.success) widget.onUnlocked();
   }
 
   @override
@@ -62,16 +78,24 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                         fontWeight: FontWeight.w700,
                         color: AppColors.text)),
                 const SizedBox(height: 6),
-                Text(tr('Use your fingerprint or face to continue'),
+                Text(tr(biometricPromptText(_kind)),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.muted)),
+                if (_error != null) ...[
+                  const SizedBox(height: 14),
+                  Text(_error!,
+                      key: const ValueKey('lock-error'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          color: AppColors.error, fontWeight: FontWeight.w600)),
+                ],
                 const SizedBox(height: 28),
                 SizedBox(
                   width: 260,
                   child: ElevatedButton.icon(
                     key: const ValueKey('unlock-button'),
                     onPressed: _checking ? null : _unlock,
-                    icon: const Icon(Icons.fingerprint),
+                    icon: Icon(biometricIcon(_kind)),
                     label: Text(tr('Unlock')),
                   ),
                 ),
@@ -88,6 +112,29 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     );
   }
 }
+
+/// The line under "Pooja Pasal is locked", named the way the phone names it.
+String biometricPromptText(BiometricKind kind) {
+  final apple = defaultTargetPlatform == TargetPlatform.iOS;
+  switch (kind) {
+    case BiometricKind.face:
+      return apple ? 'Use Face ID to continue' : 'Use your face to continue';
+    case BiometricKind.fingerprint:
+      return apple
+          ? 'Use Touch ID to continue'
+          : 'Use your fingerprint to continue';
+    case BiometricKind.deviceLock:
+      return "Use your phone's screen lock to continue";
+    case BiometricKind.none:
+      return 'Use your fingerprint or face to continue';
+  }
+}
+
+IconData biometricIcon(BiometricKind kind) => switch (kind) {
+      BiometricKind.face => Icons.face_retouching_natural,
+      BiometricKind.deviceLock => Icons.lock_outline,
+      _ => Icons.fingerprint,
+    };
 
 /// Shown over the app while it isn't in front, so the phone's recent-apps
 /// preview shows the logo instead of the user's orders or address.
@@ -127,6 +174,9 @@ class _BiometricGateState extends ConsumerState<BiometricGate>
   DateTime? _leftAt;
   bool _covered = false;
 
+  /// Whether the lock was on when the app left the front.
+  bool _wasProtecting = false;
+
   @override
   void initState() {
     super.initState();
@@ -141,7 +191,9 @@ class _BiometricGateState extends ConsumerState<BiometricGate>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final cover = state != AppLifecycleState.resumed && _protecting;
+    final protecting = _protecting;
+    if (state == AppLifecycleState.paused) _wasProtecting = protecting;
+    final cover = state != AppLifecycleState.resumed && protecting;
     if (cover != _covered) setState(() => _covered = cover);
     if (state == AppLifecycleState.paused) {
       _leftAt = widget.now();
@@ -150,7 +202,13 @@ class _BiometricGateState extends ConsumerState<BiometricGate>
       _leftAt = null;
       if (left != null &&
           widget.now().difference(left) >= biometricGracePeriod) {
-        _lockIfNeeded();
+        if (_wasProtecting) {
+          // Known to be on: lock in this same frame, so the app's content
+          // never shows between the cover going and the lock coming.
+          ref.read(appLockedProvider.notifier).lock();
+        } else {
+          _lockIfNeeded();
+        }
       }
     }
   }
@@ -177,7 +235,12 @@ class _BiometricGateState extends ConsumerState<BiometricGate>
     ref.watch(biometricEnabledProvider);
     return Stack(
       children: [
-        widget.child,
+        // While locked, screen readers and taps must not reach the app
+        // underneath (its orders and address are still there).
+        ExcludeSemantics(
+          excluding: locked,
+          child: IgnorePointer(ignoring: locked, child: widget.child),
+        ),
         if (_covered && !locked) const Positioned.fill(child: PrivacyCover()),
         if (locked)
           Positioned.fill(

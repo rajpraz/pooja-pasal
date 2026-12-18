@@ -14,10 +14,16 @@ class BiometricSwitch extends ConsumerWidget {
   Future<void> _turnOn(BuildContext context, WidgetRef ref) async {
     final email = ref.read(authRepositoryProvider).currentUser?.email;
     if (email == null) return;
-    final on = await ref
+    final result = await ref
         .read(biometricEnabledProvider.notifier)
         .turnOn(tr('Confirm to turn on biometric unlock'), email: email);
-    if (!on && context.mounted) {
+    if (!context.mounted) return;
+    // Cancelling the phone's prompt is a choice, not an error.
+    if (result == BiometricResult.cancelled) return;
+    if (result == BiometricResult.lockedOut ||
+        result == BiometricResult.notSetUp) {
+      showMessage(context, tr(biometricResultMessage(result)!));
+    } else if (result != BiometricResult.success) {
       showMessage(context, tr('Could not turn on biometric unlock'));
     }
   }

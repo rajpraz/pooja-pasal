@@ -5,6 +5,14 @@ import 'package:local_auth/local_auth.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Which check the phone will show, so the app can name it the way the
+/// phone does ("Face ID" on an iPhone, "fingerprint" on most Android phones).
+enum BiometricKind { face, fingerprint, deviceLock, none }
+
+/// How a check ended. Like other apps, only a lockout or a missing set-up is
+/// worth a message: a cancel is the user's own choice and stays silent.
+enum BiometricResult { success, cancelled, lockedOut, notSetUp, failed }
+
 /// Asks the phone to check the user's fingerprint or face. An interface so
 /// tests don't need a phone.
 abstract class BiometricAuthenticator {
@@ -12,12 +20,20 @@ abstract class BiometricAuthenticator {
   /// pattern) the app can ask for.
   Future<bool> isAvailable();
 
-  /// Shows the phone's prompt. False when it fails or is cancelled. The
-  /// phone's PIN/pattern is accepted as a fallback after failed attempts.
-  Future<bool> authenticate(String reason);
+  /// What the phone will ask for: an enrolled face or fingerprint first,
+  /// else its PIN/pattern.
+  Future<BiometricKind> kind();
+
+  /// Shows the phone's prompt. The phone's PIN/pattern is accepted as a
+  /// fallback after failed attempts (or when no biometric is enrolled).
+  Future<BiometricResult> check(String reason);
+
+  /// [check], when only success matters.
+  Future<bool> authenticate(String reason) async =>
+      await check(reason) == BiometricResult.success;
 }
 
-class LocalAuthBiometrics implements BiometricAuthenticator {
+class LocalAuthBiometrics extends BiometricAuthenticator {
   final LocalAuthentication _auth = LocalAuthentication();
 
   @override
@@ -26,22 +42,76 @@ class LocalAuthBiometrics implements BiometricAuthenticator {
       // True when the phone has a fingerprint/face OR a PIN/pattern/password.
       return await _auth.isDeviceSupported();
     } catch (_) {
-      // local_auth 3 throws LocalAuthException, older versions
-      // PlatformException; either way: "not available".
       return false;
     }
   }
 
   @override
-  Future<bool> authenticate(String reason) async {
+  Future<BiometricKind> kind() async {
     try {
-      debugPrint('Biometric prompt requested: "$reason"');
-      return await _auth.authenticate(localizedReason: reason);
+      if (!await _auth.isDeviceSupported()) return BiometricKind.none;
+      final enrolled = await _auth.getAvailableBiometrics();
+      if (enrolled.contains(BiometricType.face)) return BiometricKind.face;
+      if (enrolled.contains(BiometricType.fingerprint)) {
+        return BiometricKind.fingerprint;
+      }
+      // Android often reports only a class (strong/weak), not the sensor.
+      if (enrolled.isNotEmpty) return BiometricKind.fingerprint;
+      return BiometricKind.deviceLock;
     } catch (_) {
-      // Cancelled, locked out, nothing set up, no activity: all "not
-      // unlocked". (local_auth 3 throws LocalAuthException for these.)
-      return false;
+      return BiometricKind.none;
     }
+  }
+
+  @override
+  Future<BiometricResult> check(String reason) async {
+    try {
+      final ok = await _auth.authenticate(localizedReason: reason);
+      return ok ? BiometricResult.success : BiometricResult.cancelled;
+    } on LocalAuthException catch (e) {
+      debugPrint('Biometric check failed: ${e.code.name}');
+      return resultFor(e.code);
+    } catch (e) {
+      debugPrint('Biometric check failed: $e');
+      return BiometricResult.failed;
+    }
+  }
+
+  /// What a plugin error means for the user.
+  @visibleForTesting
+  static BiometricResult resultFor(LocalAuthExceptionCode code) {
+    switch (code) {
+      case LocalAuthExceptionCode.userCanceled:
+      case LocalAuthExceptionCode.systemCanceled:
+      case LocalAuthExceptionCode.timeout:
+      case LocalAuthExceptionCode.userRequestedFallback:
+      case LocalAuthExceptionCode.authInProgress:
+        return BiometricResult.cancelled;
+      case LocalAuthExceptionCode.temporaryLockout:
+      case LocalAuthExceptionCode.biometricLockout:
+        return BiometricResult.lockedOut;
+      case LocalAuthExceptionCode.noCredentialsSet:
+      case LocalAuthExceptionCode.noBiometricsEnrolled:
+      case LocalAuthExceptionCode.noBiometricHardware:
+        return BiometricResult.notSetUp;
+      default:
+        return BiometricResult.failed;
+    }
+  }
+}
+
+/// The message to show after a check, or null when there is nothing to say.
+String? biometricResultMessage(BiometricResult result) {
+  switch (result) {
+    case BiometricResult.lockedOut:
+      return 'Too many attempts. Try again in a moment, or use your password.';
+    case BiometricResult.notSetUp:
+      return 'Set up a fingerprint, face or screen lock in your phone settings first.';
+    case BiometricResult.failed:
+      return "Couldn't check your fingerprint or face. Please try again.";
+    case BiometricResult.success:
+    case BiometricResult.cancelled:
+      return null;
   }
 }
 
@@ -134,21 +204,20 @@ class BiometricEnabledController extends AsyncNotifier<bool> {
   /// Needs someone signed in. Proves the user can pass the phone's check
   /// first (so they can't lock themselves out), then gets this phone a
   /// device token from the server and saves it before the setting is set.
-  /// Returns whether it is now on.
-  Future<bool> turnOn(String reason, {required String email}) async {
+  Future<BiometricResult> turnOn(String reason, {required String email}) async {
     final auth = ref.read(biometricAuthenticatorProvider);
-    if (!await auth.isAvailable() || !await auth.authenticate(reason)) {
-      return state.value ?? false;
-    }
+    if (!await auth.isAvailable()) return BiometricResult.notSetUp;
+    final checked = await auth.check(reason);
+    if (checked != BiometricResult.success) return checked;
     try {
       final token = await ref.read(authRepositoryProvider).issueDeviceLogin();
-      if (!await SavedLogin.save(email, token)) return false;
+      if (!await SavedLogin.save(email, token)) return BiometricResult.failed;
     } catch (_) {
-      return false;
+      return BiometricResult.failed;
     }
     await BiometricSettings.setEnabled(true);
     state = const AsyncData(true);
-    return true;
+    return BiometricResult.success;
   }
 
   /// Off also forgets the device token, and tells the server (if it can) so

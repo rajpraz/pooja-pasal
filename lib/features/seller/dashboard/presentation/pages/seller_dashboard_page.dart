@@ -24,6 +24,7 @@ import 'package:pooja_pasal/features/seller/dashboard/domain/entities/seller_das
 import 'package:pooja_pasal/features/seller/dashboard/presentation/providers/seller_dashboard_stats_provider.dart';
 import 'package:pooja_pasal/features/seller/dashboard/presentation/widgets/festival_plan_card.dart';
 import 'package:pooja_pasal/features/seller/orders/presentation/pages/seller_orders_page.dart';
+import 'package:pooja_pasal/features/seller/products/presentation/widgets/flash_sale_sheet.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
@@ -499,6 +500,9 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                                 style: TextStyle(
                                     fontSize: AppText.small,
                                     color: AppColors.muted)),
+                            if (product.onSale)
+                              _badge(tr('Sale -{0}%', [product.salePercentOff]),
+                                  AppColors.error),
                             if (!product.isActive)
                               _badge(tr('Inactive'), AppColors.muted)
                             else if (product.isOutOfStock)
@@ -547,6 +551,14 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
                         PopupMenuItem(
                           value: () => _restock(product),
                           child: Text(tr('Add stock')),
+                        ),
+                        PopupMenuItem(
+                          key: ValueKey('flash-sale-${product.id}'),
+                          value: () =>
+                              showFlashSaleSheet(context, ref, product),
+                          child: Text(product.onSale
+                              ? tr('Change flash sale')
+                              : tr('Flash sale')),
                         ),
                         PopupMenuItem(
                           value: () => _confirmToggleActive(product),
@@ -609,6 +621,8 @@ class _SellerDashboardPageState extends ConsumerState<SellerDashboardPage> {
               () => context.push(RouteNames.sellerCoupons)),
           tile(Icons.forum_outlined, tr('Buyer questions'),
               () => context.push(RouteNames.sellerQuestions)),
+          tile(Icons.self_improvement_outlined, tr('Puja services'),
+              () => context.push(RouteNames.sellerServices)),
         ]),
         group(tr('Money'), [
           tile(Icons.account_balance_wallet_outlined, tr('Payouts'),

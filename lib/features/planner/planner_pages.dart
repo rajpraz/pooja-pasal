@@ -14,6 +14,7 @@ import 'package:pooja_pasal/core/widgets/product_image.dart';
 import 'package:pooja_pasal/core/widgets/puja_glyph.dart';
 import 'package:pooja_pasal/features/auth/presentation/providers/auth_providers.dart';
 import 'package:pooja_pasal/features/cart/presentation/providers/cart_providers.dart';
+import 'package:pooja_pasal/features/planner/puja_guide_page.dart';
 import 'package:pooja_pasal/features/planner/puja_occasions.dart';
 import 'package:pooja_pasal/features/products/presentation/providers/product_providers.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
@@ -188,7 +189,16 @@ class _PujaPlanPageState extends ConsumerState<PujaPlanPage> {
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: AppBar(title: Text(occasion.name)),
+      appBar: AppBar(title: Text(occasion.name), actions: [
+        if (pujaGuideSteps.containsKey(occasion.id))
+          TextButton.icon(
+            key: const ValueKey('plan-guide'),
+            onPressed: () =>
+                context.push(RouteNames.pujaGuidePath(occasion.id)),
+            icon: const Icon(Icons.menu_book_outlined, size: 18),
+            label: Text(tr('How to')),
+          ),
+      ]),
       body: productsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(

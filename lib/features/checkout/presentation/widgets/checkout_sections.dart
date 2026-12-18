@@ -572,6 +572,8 @@ class OrderSummaryCard extends StatelessWidget {
             _row(
                 couponCode == null ? s.discount : '${s.discount} ($couponCode)',
                 '- ${money2(totals.discount)}'),
+          if (totals.pointsDiscount > 0)
+            _row(tr('Punya points'), '- ${money2(totals.pointsDiscount)}'),
           _row(
               pickup ? s.storePickup : s.delivery,
               totals.deliveryFee == 0
@@ -727,6 +729,44 @@ class GiftOption extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Use your Punya points" at checkout: shown once the buyer has some.
+class PointsOption extends StatelessWidget {
+  final int balance;
+
+  /// The most this order can take (20% of the items, at most the balance).
+  final int usable;
+  final bool using;
+  final ValueChanged<bool> onChanged;
+
+  const PointsOption(
+      {super.key,
+      required this.balance,
+      required this.usable,
+      required this.using,
+      required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return DecoratedBox(
+      decoration: AppCard.decoration(context: context),
+      child: SwitchListTile(
+        key: const ValueKey('use-points'),
+        secondary: Icon(Icons.stars_rounded, color: colors.accentStrong),
+        title: Text(usable > 0
+            ? tr('Use {0} Punya points', [usable])
+            : tr('Punya points')),
+        subtitle: Text(usable > 0
+            ? tr('Save Rs.{0} · you have {1}', [usable, balance])
+            : tr('You have {0}. Points can pay up to 20% of the items.',
+                [balance])),
+        value: using && usable > 0,
+        onChanged: usable > 0 ? onChanged : null,
       ),
     );
   }

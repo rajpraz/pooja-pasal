@@ -17,6 +17,7 @@ import 'package:pooja_pasal/features/orders/domain/order_labels.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/puja_date_info.dart';
 import 'package:pooja_pasal/features/payments/presentation/providers/payment_providers.dart';
+import 'package:pooja_pasal/features/seller/orders/presentation/widgets/delivery_details_sheet.dart';
 import 'package:pooja_pasal/shared/widgets/empty_view.dart';
 import 'package:pooja_pasal/shared/widgets/error_view.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
@@ -529,7 +530,7 @@ class SellerOrdersPage extends ConsumerWidget {
                                                   'Confirm Cash Payment Collected')),
                                             ),
                                           ),
-                                        Row(
+                                        Wrap(
                                           children: [
                                             TextButton.icon(
                                               key: ValueKey(
@@ -547,6 +548,31 @@ class SellerOrdersPage extends ConsumerWidget {
                                                   size: 18),
                                               label: Text(tr('Packing slip')),
                                             ),
+                                            if (const [
+                                              'confirmed',
+                                              'processing',
+                                              'shipped'
+                                            ].contains(
+                                                part?.status ?? order.status))
+                                              TextButton.icon(
+                                                key: ValueKey(
+                                                    'tracking-${order.id}'),
+                                                onPressed: () =>
+                                                    showDeliveryDetailsSheet(
+                                                        context,
+                                                        ref,
+                                                        order,
+                                                        part),
+                                                icon: const Icon(
+                                                    Icons
+                                                        .delivery_dining_outlined,
+                                                    size: 18),
+                                                label: Text(part?.hasTracking ??
+                                                        false
+                                                    ? tr(
+                                                        'Edit delivery details')
+                                                    : tr('Delivery details')),
+                                              ),
                                             if (part?.billReady ?? false)
                                               TextButton.icon(
                                                 onPressed: () => openPrintable(
@@ -562,7 +588,6 @@ class SellerOrdersPage extends ConsumerWidget {
                                                     size: 18),
                                                 label: Text(tr('Bill')),
                                               ),
-                                            const Spacer(),
                                             if (canCancel)
                                               TextButton(
                                                 onPressed: isBusy

@@ -255,6 +255,20 @@ String routeForPush(String type, String orderId, {String productId = ''}) {
       return productId.isEmpty
           ? RouteNames.notifications
           : RouteNames.productDetailPath(productId);
+    case 'price_drop':
+      return productId.isEmpty
+          ? RouteNames.wishlist
+          : RouteNames.productDetailPath(productId);
+    case 'points':
+      return RouteNames.points;
+    case 'puja_booking':
+      return RouteNames.myBookings;
+    case 'seller_booking':
+      return RouteNames.sellerServices;
+    case 'bulk_request':
+      return RouteNames.adminBulkRequests;
+    case 'bulk_update':
+      return RouteNames.bulkOrders;
     case 'seller_new_order':
     case 'low_stock':
     case 'out_of_stock':

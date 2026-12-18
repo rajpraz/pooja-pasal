@@ -23,6 +23,14 @@ class Product {
   /// Seller/admin lists only: buyers asking to be told when it's back.
   final int restockRequests;
 
+  /// The seller's own price. [price] is what a buyer pays now, which is
+  /// lower only while a flash sale runs. Edit forms and saves use this.
+  final double regularPrice;
+
+  /// Set only while a flash sale runs.
+  final double? salePrice;
+  final DateTime? saleEndsAt;
+
   const Product({
     required this.id,
     required this.name,
@@ -41,7 +49,17 @@ class Product {
     this.ratingCount = 0,
     this.lowStockThreshold = 5,
     this.restockRequests = 0,
-  });
+    double? regularPrice,
+    this.salePrice,
+    this.saleEndsAt,
+  }) : regularPrice = regularPrice ?? price;
+
+  bool get onSale => salePrice != null;
+
+  /// Percent off during a sale, rounded (0 when there is none).
+  int get salePercentOff => !onSale || regularPrice <= 0
+      ? 0
+      : ((1 - price / regularPrice) * 100).round();
 
   /// Same threshold check as the API's low-stock notification
   /// (`NotificationService::stockChanged`), so the seller-facing badge
@@ -72,6 +90,10 @@ class Product {
       ratingCount: map.integer('ratingCount'),
       lowStockThreshold: map.integer('lowStockThreshold', 5),
       restockRequests: map.integer('restockRequests'),
+      regularPrice:
+          map['regularPrice'] == null ? null : map.dbl('regularPrice'),
+      salePrice: map['salePrice'] == null ? null : map.dbl('salePrice'),
+      saleEndsAt: map.date('saleEndsAt'),
     );
   }
 
@@ -81,7 +103,8 @@ class Product {
     return {
       'name': name,
       'description': description,
-      'price': price,
+      // Never the sale price: a save mid-sale must keep the regular one.
+      'price': regularPrice,
       'category': category,
       'images': images,
       'stock': stock,
@@ -100,7 +123,7 @@ class Product {
       'images': images,
       'name': name,
       'price': price,
-      'oldPrice': null,
+      'oldPrice': onSale ? regularPrice : null,
       'description': description,
       'category': category,
       'stock': stock,

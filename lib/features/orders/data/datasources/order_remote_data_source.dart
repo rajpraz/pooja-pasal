@@ -77,6 +77,7 @@ class OrderRemoteDataSource {
     String? giftMessage,
     String? deliverySlot,
     String? codOtp,
+    int usePoints = 0,
   }) async {
     final data = await _api.post('/orders', {
       'items':
@@ -95,6 +96,7 @@ class OrderRemoteDataSource {
         'giftMessage': giftMessage.trim(),
       if (deliverySlot != null) 'deliverySlot': deliverySlot,
       if (codOtp != null) 'codOtp': codOtp,
+      if (usePoints > 0) 'usePoints': usePoints,
     }) as Map<String, dynamic>;
     _api.notifyChanged(const [
       ApiTopics.orders,

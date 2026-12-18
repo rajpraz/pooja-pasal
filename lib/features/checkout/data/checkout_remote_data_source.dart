@@ -12,6 +12,7 @@ abstract class CheckoutPricing {
     String? couponCode,
     String fulfilment = 'delivery',
     String? city,
+    int usePoints = 0,
   });
 }
 
@@ -26,6 +27,7 @@ class CheckoutRemoteDataSource implements CheckoutPricing {
     String? couponCode,
     String fulfilment = 'delivery',
     String? city,
+    int usePoints = 0,
   }) async {
     final payload = await _api.post('/checkout/quote', {
       'items':
@@ -33,6 +35,7 @@ class CheckoutRemoteDataSource implements CheckoutPricing {
       if (couponCode != null && couponCode.isNotEmpty) 'couponCode': couponCode,
       'fulfilment': fulfilment,
       if (city != null && city.isNotEmpty) 'city': city,
+      if (usePoints > 0) 'usePoints': usePoints,
     });
     return CheckoutQuote.fromJson(asJsonMap(payload));
   }

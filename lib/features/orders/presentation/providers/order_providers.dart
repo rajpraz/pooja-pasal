@@ -74,6 +74,7 @@ class OrderController extends AsyncNotifier<void> {
     String? giftMessage,
     String? deliverySlot,
     String? codOtp,
+    int usePoints = 0,
   }) async {
     state = const AsyncLoading();
     try {
@@ -91,6 +92,7 @@ class OrderController extends AsyncNotifier<void> {
         giftMessage: giftMessage,
         deliverySlot: deliverySlot,
         codOtp: codOtp,
+        usePoints: usePoints,
       );
       state = const AsyncData(null);
       return result;

@@ -173,6 +173,15 @@ class ProductCard extends ConsumerWidget {
                               label: product.festivalTag,
                               color: AppColors.brand),
                         ),
+                      if (product.onSale)
+                        Positioned(
+                          left: 6,
+                          top: product.festivalTag.isNotEmpty ? 30 : 6,
+                          child: _Badge(
+                              key: const ValueKey('sale-badge'),
+                              label: tr('-{0}%', [product.salePercentOff]),
+                              color: colors.error),
+                        ),
                       if (product.isLowStock)
                         Positioned(
                           left: 6,
@@ -269,7 +278,22 @@ class ProductCard extends ConsumerWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(tr('Rs.{0}', [amount(product.price)]),
+                              child: Text.rich(
+                                  TextSpan(
+                                    text: tr('Rs.{0}', [amount(product.price)]),
+                                    children: [
+                                      if (product.onSale)
+                                        TextSpan(
+                                            text:
+                                                ' ${amount(product.regularPrice)}',
+                                            style: TextStyle(
+                                                fontSize: AppText.caption,
+                                                fontWeight: FontWeight.w400,
+                                                color: colors.muted,
+                                                decoration: TextDecoration
+                                                    .lineThrough)),
+                                    ],
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -314,7 +338,7 @@ class _Badge extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _Badge({required this.label, required this.color});
+  const _Badge({super.key, required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) {

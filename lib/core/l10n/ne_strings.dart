@@ -1203,12 +1203,272 @@ const Map<String, String> neStrings = {
   'What sold, and when': 'के, कहिले बिक्यो',
   'What you are owed, and payments made': 'पाउनुपर्ने रकम र भएका भुक्तानी',
   'Account': 'खाता',
+  '{0} hours': '{0} घण्टा',
+  '1 day': '१ दिन',
+  '{0} days': '{0} दिन',
+  'Enter the sale price': 'सेल मूल्य लेख्नुहोस्',
+  'The sale price must be lower than the regular price.':
+      'सेल मूल्य नियमित मूल्यभन्दा कम हुनुपर्छ।',
+  'Flash sale': 'फ्ल्यास सेल',
+  '{0} · regular price Rs.{1}': '{0} · नियमित मूल्य रु.{1}',
+  'Sale price (Rs.)': 'सेल मूल्य (रु.)',
+  'Runs for': 'कति समय चल्ने',
+  'Buyers who saved this item are told about the lower price.':
+      'यो सामान सेभ गर्ने ग्राहकलाई घटेको मूल्यबारे खबर जान्छ।',
+  'Flash sale started': 'फ्ल्यास सेल सुरु भयो',
+  'Update sale': 'सेल अपडेट गर्नुहोस्',
+  'Start sale': 'सेल सुरु गर्नुहोस्',
+  'Sale ended': 'सेल सकियो',
+  'End sale now': 'अहिले सेल बन्द गर्नुहोस्',
+  'Sale -{0}%': 'सेल -{0}%',
+  'Change flash sale': 'फ्ल्यास सेल बदल्नुहोस्',
+  'Puja services': 'पूजा सेवा',
+  'Edit delivery details': 'डेलिभरी विवरण बदल्नुहोस्',
+  'Delivery details': 'डेलिभरी विवरण',
+  'Use a full link starting with https://':
+      'https:// बाट सुरु हुने पूरा लिंक राख्नुहोस्',
+  'Delivery details shared with the buyer': 'डेलिभरी विवरण ग्राहकलाई पठाइयो',
+  'Tracking number': 'ट्र्याकिङ नम्बर',
+  'Tracking link (optional)': 'ट्र्याकिङ लिंक (ऐच्छिक)',
+  'Rider name': 'राइडरको नाम',
+  'Rider phone': 'राइडरको फोन',
+  'Share with buyer': 'ग्राहकलाई पठाउनुहोस्',
+  'Book a pandit': 'पण्डित बुक गर्नुहोस्',
+  'My bookings': 'मेरा बुकिङ',
+  'Could not load services': 'सेवाहरू लोड गर्न सकिएन',
+  'No pandits listed for this yet': 'यसका लागि अहिलेसम्म पण्डित छैनन्',
+  'Try another occasion, or check back soon as shops add their services.':
+      'अर्को अवसर छान्नुहोस्, वा पसलहरूले सेवा थपेपछि फेरि हेर्नुहोस्।',
+  'about {0} min': 'करिब {0} मिनेट',
+  'Book': 'बुक गर्नुहोस्',
+  'Choose a time between 5 AM and 9 PM.':
+      'बिहान ५ देखि राति ९ बजेसम्मको समय छान्नुहोस्।',
+  'Booking sent. The shop will confirm soon.':
+      'बुकिङ पठाइयो। पसलले चाँडै पक्का गर्नेछ।',
+  '{0} · Rs.{1}, paid to the pandit': '{0} · रु.{1}, पण्डितलाई तिर्ने',
+  'Pick a date': 'मिति छान्नुहोस्',
+  'Where is the puja?': 'पूजा कहाँ हुन्छ?',
+  'Note for the pandit (optional)': 'पण्डितलाई सन्देश (ऐच्छिक)',
+  'Send booking': 'बुकिङ पठाउनुहोस्',
+  'Cancel this booking?': 'यो बुकिङ रद्द गर्ने?',
+  'Cancel booking': 'बुकिङ रद्द गर्नुहोस्',
+  'My puja bookings': 'मेरा पूजा बुकिङ',
+  'Could not load your bookings': 'तपाईंका बुकिङ लोड गर्न सकिएन',
+  'No bookings yet': 'अहिलेसम्म बुकिङ छैन',
+  'Book a pandit for your next puja.':
+      'अर्को पूजाको लागि पण्डित बुक गर्नुहोस्।',
+  'Get the puja items': 'पूजा सामग्री लिनुहोस्',
+  'Note: {0}': 'नोट: {0}',
+  'From the shop: {0}': 'पसलबाट: {0}',
+  'Tell the buyer why (optional)': 'ग्राहकलाई कारण बताउनुहोस् (ऐच्छिक)',
+  'Back': 'पछाडि',
+  'Bookings': 'बुकिङ',
+  'My services': 'मेरा सेवा',
+  'Add service': 'सेवा थप्नुहोस्',
+  'Could not load bookings': 'बुकिङ लोड गर्न सकिएन',
+  'Add a service and buyers can book you for their puja.':
+      'सेवा थप्नुहोस्, ग्राहकले आफ्नो पूजाको लागि बुक गर्न सक्छन्।',
+  'Decline': 'अस्वीकार गर्नुहोस्',
+  'Mark done': 'सम्पन्न भनी चिनो लगाउनुहोस्',
+  'Offer puja services': 'पूजा सेवा दिनुहोस्',
+  'List the pujas your pandit performs, with a price. Buyers book a date and you confirm.':
+      'तपाईंका पण्डितले गर्ने पूजा मूल्यसहित राख्नुहोस्। ग्राहकले मिति बुक गर्छन्, तपाईं पक्का गर्नुहुन्छ।',
+  'Add a puja service': 'पूजा सेवा थप्नुहोस्',
+  'Edit service': 'सेवा बदल्नुहोस्',
+  'e.g. Satyanarayan puja with katha': 'जस्तै: कथासहित सत्यनारायण पूजा',
+  'Occasion': 'अवसर',
+  'Minutes': 'मिनेट',
+  'City (leave empty for anywhere)': 'सहर (जहाँसुकै भए खाली छोड्नुहोस्)',
+  "What's included (optional)": 'के के समावेश छ (ऐच्छिक)',
+  'Delete service': 'सेवा हटाउनुहोस्',
+  'Rudrabhishek': 'रुद्राभिषेक',
+  'Bratabandha': 'व्रतबन्ध',
+  'Wedding puja': 'विवाह पूजा',
+  'Naming ceremony': 'न्वारन',
+  'Waiting for the shop': 'पसलको जवाफ पर्खँदै',
+  'Completed': 'सम्पन्न',
+  'Sent': 'पठाइयो',
+  'Team contacted you': 'टोलीले सम्पर्क गर्‍यो',
+  'Quote ready': 'मूल्य तयार',
+  'Closed': 'बन्द',
+  'Request sent. Our team will call you soon.':
+      'अनुरोध पठाइयो। हाम्रो टोलीले चाँडै फोन गर्नेछ।',
+  'Bulk & temple orders': 'थोक र मन्दिर अर्डर',
+  'Ordering for a temple, school, bhajan group or a big ceremony? Tell us what you need and we will send a quote with bulk prices.':
+      'मन्दिर, विद्यालय, भजन समूह वा ठूलो कार्यक्रमको लागि अर्डर? के चाहिन्छ बताउनुहोस्, हामी थोक मूल्यसहित पठाउँछौं।',
+  'Organisation or event': 'संस्था वा कार्यक्रम',
+  'City (optional)': 'सहर (ऐच्छिक)',
+  'Event date (optional)': 'कार्यक्रम मिति (ऐच्छिक)',
+  'What do you need?': 'तपाईंलाई के चाहिन्छ?',
+  'e.g. 500 diyo, 20 kg ghee, 200 incense packs':
+      'जस्तै: ५०० दियो, २० केजी घिउ, २०० प्याकेट धूप',
+  'Ask for a quote': 'मूल्य माग्नुहोस्',
+  'Your requests': 'तपाईंका अनुरोध',
+  'Team note': 'टोलीको नोट',
+  'Bulk requests': 'थोक अनुरोध',
+  'Could not load requests': 'अनुरोध लोड गर्न सकिएन',
+  'No bulk requests yet': 'अहिलेसम्म थोक अनुरोध छैन',
+  'Temple and group orders will show up here.':
+      'मन्दिर र समूहका अर्डर यहाँ देखिनेछन्।',
+  'Call': 'फोन गर्नुहोस्',
+  'Update': 'अपडेट गर्नुहोस्',
+  'These items are not in the shop right now.': 'यी सामान अहिले पसलमा छैनन्।',
+  'Monthly essentials box': 'मासिक आवश्यक सामग्री बाकस',
+  'Ghee, incense, wicks, camphor and sindoor every month.':
+      'हरेक महिना घिउ, धूप, बत्ती, कपुर र सिन्दूर।',
+  'Set up': 'सुरु गर्नुहोस्',
+  '{0}% off · sale ends {1}': '{0}% छुट · सेल {1} सकिन्छ',
+  'today {0} {1}': 'आज {0} {1}',
+  'tomorrow': 'भोलि',
+  '-{0}%': '-{0}%',
+  'Bathe, wear clean clothes and tidy the shrine.':
+      'नुहाएर सफा लुगा लगाउनुहोस् र पूजा कोठा सफा गर्नुहोस्।',
+  'Light the diyo and incense.': 'दियो र धूप बाल्नुहोस्।',
+  'Offer water, flowers and tika to the deities.':
+      'देवताहरूलाई जल, फूल र टीका चढाउनुहोस्।',
+  'Offer prasad, such as fruit or sweets.':
+      'फलफूल वा मिठाई जस्ता प्रसाद चढाउनुहोस्।',
+  'Say your prayer or mantra, do aarati, then share the prasad.':
+      'प्रार्थना वा मन्त्र गर्नुहोस्, आरती गर्नुहोस्, अनि प्रसाद बाँड्नुहोस्।',
+  'Fast from the morning and set a platform with a red or yellow cloth.':
+      'बिहानदेखि व्रत बस्नुहोस् र रातो वा पहेँलो कपडाले आसन बनाउनुहोस्।',
+  'Place the kalash with water, mango leaves and a coconut, and the picture of Satyanarayan.':
+      'जल, आँपको पात र नरिवलसहित कलश र सत्यनारायणको तस्बिर राख्नुहोस्।',
+  'Begin with Ganesh puja, then the kalash and navagraha puja.':
+      'पहिले गणेश पूजा, त्यसपछि कलश र नवग्रह पूजा गर्नुहोस्।',
+  'Offer flowers, tika, garland, fruit and panchamrit; light diyo and incense.':
+      'फूल, टीका, माला, फलफूल र पञ्चामृत चढाउनुहोस्; दियो र धूप बाल्नुहोस्।',
+  'Listen to the Satyanarayan katha.': 'सत्यनारायणको कथा सुन्नुहोस्।',
+  'Do aarati and share the prasad with everyone.':
+      'आरती गरेर सबैलाई प्रसाद बाँड्नुहोस्।',
+  'Choose an auspicious day and time with your pandit.':
+      'पण्डितसँग शुभ दिन र साइत छान्नुहोस्।',
+  'Enter carrying a kalash of water, right foot first.':
+      'जलभरिएको कलश बोकेर दाहिने खुट्टा अगाडि राखी भित्र पस्नुहोस्।',
+  'Do Ganesh puja and Vastu puja, and a havan if your family does.':
+      'गणेश पूजा र वास्तु पूजा गर्नुहोस्, परिवारमा चलन भए हवन पनि।',
+  'Light a diyo in every room and boil milk in the new kitchen until it rises.':
+      'हरेक कोठामा दियो बाल्नुहोस् र नयाँ भान्सामा दूध उम्लिएर माथि आउँजेल तताउनुहोस्।',
+  'Offer prasad and feed guests or priests.':
+      'प्रसाद चढाउनुहोस् र पाहुना वा पुरोहितलाई खुवाउनुहोस्।',
+  'Clean the house and make a rangoli at the entrance.':
+      'घर सफा गरी मूल ढोकामा रंगोली बनाउनुहोस्।',
+  'Draw small footprints from the door to the puja room.':
+      'ढोकादेखि पूजा कोठासम्म साना पाइला बनाउनुहोस्।',
+  "Set Laxmi's picture with coins, a kalash and the family's valuables.":
+      'लक्ष्मीको तस्बिरसँग सिक्का, कलश र परिवारका बहुमूल्य वस्तु राख्नुहोस्।',
+  'Offer flowers, tika, sel roti and sweets; light diyo across the house.':
+      'फूल, टीका, सेलरोटी र मिठाई चढाउनुहोस्; घरभरि दियो बाल्नुहोस्।',
+  'Do aarati in the evening and keep a diyo burning through the night.':
+      'साँझ आरती गर्नुहोस् र रातभरि दियो बालिराख्नुहोस्।',
+  'Sow jamara on Ghatasthapana and water it every day.':
+      'घटस्थापनामा जमरा राख्नुहोस् र हरेक दिन पानी हाल्नुहोस्।',
+  'Worship Durga each day with flowers and incense.':
+      'हरेक दिन फूल र धूपले दुर्गाको पूजा गर्नुहोस्।',
+  'On Tika day, mix rice, curd and vermilion for the tika.':
+      'टीकाको दिन चामल, दही र सिन्दूर मुछेर टीका बनाउनुहोस्।',
+  'Elders give tika and jamara with their blessings.':
+      'ठूलाबडाले आशीर्वादसहित टीका र जमरा लगाइदिन्छन्।',
+  'Share a meal with the family.': 'परिवारसँग मिलेर खाना खानुहोस्।',
+  'Fast through the day and bathe early.':
+      'दिनभरि व्रत बस्नुहोस् र बिहानै नुहाउनुहोस्।',
+  'Pour water and milk on the Shiva lingam.': 'शिवलिङ्गमा जल र दूध चढाउनुहोस्।',
+  'Offer bel leaves, dhatura and flowers.': 'बेलपत्र, धतुरो र फूल चढाउनुहोस्।',
+  'Light diyo and incense and chant Om Namah Shivaya.':
+      'दियो र धूप बालेर ॐ नमः शिवाय जप्नुहोस्।',
+  'Stay up at night with bhajan and break the fast next morning.':
+      'रातभरि भजन गर्दै जाग्राम बस्नुहोस् र भोलिपल्ट बिहान व्रत तोड्नुहोस्।',
+  'Eat dar with family the night before.':
+      'अघिल्लो राति परिवारसँग दर खानुहोस्।',
+  'Fast through the day, as your health allows.':
+      'स्वास्थ्यले दिएसम्म दिनभरि व्रत बस्नुहोस्।',
+  'Wear red and visit a Shiva temple.': 'रातो लुगा लगाएर शिव मन्दिर जानुहोस्।',
+  'Offer flowers, fruit and a diyo to Shiva and Parvati.':
+      'शिव र पार्वतीलाई फूल, फलफूल र दियो चढाउनुहोस्।',
+  'Sing and dance with other women, and break the fast after the puja.':
+      'अरू महिलासँग नाचगान गर्नुहोस्, र पूजापछि व्रत तोड्नुहोस्।',
+  'Do the shraddha on the tithi, with a pandit if you can.':
+      'तिथिमा, सके पण्डितसँग श्राद्ध गर्नुहोस्।',
+  'Bathe, wear clean clothes and prepare the place.':
+      'नुहाएर सफा लुगा लगाउनुहोस् र ठाउँ तयार पार्नुहोस्।',
+  'Make pinda from rice, sesame, barley and ghee.':
+      'चामल, तिल, जौ र घिउबाट पिण्ड बनाउनुहोस्।',
+  'Offer the pinda, sesame water (tarpan) and kush to the ancestors.':
+      'पितृलाई पिण्ड, तिलजल (तर्पण) र कुश चढाउनुहोस्।',
+  'Feed a priest or someone in need and give dakshina.':
+      'पुरोहित वा खाँचोमा परेकालाई खुवाएर दक्षिणा दिनुहोस्।',
+  'This guide is not available.': 'यो विधि उपलब्ध छैन।',
+  '{0}: how to': '{0}: विधि',
+  'A general outline. Customs differ between families and regions, so follow your family tradition or your pandit.':
+      'यो सामान्य रूपरेखा हो। परिवार र ठाउँअनुसार चलन फरक हुन्छ, त्यसैले आफ्नो कुल परम्परा वा पण्डितको सल्लाह मान्नुहोस्।',
+  'Step {0}': 'चरण {0}',
+  'You will need': 'तपाईंलाई चाहिने',
+  'Get these items': 'यी सामान लिनुहोस्',
+  'Book a pandit for this': 'यसका लागि पण्डित बुक गर्नुहोस्',
+  'How to': 'विधि',
+  'Temple and group quotes to follow up': 'मन्दिर र समूहका मूल्य अनुरोध',
+  'Shopping funnel': 'किनमेल फनेल',
+  'Where buyers drop off before ordering': 'अर्डर गर्नुअघि ग्राहक कहाँ छाड्छन्',
+  'How was it refunded?': 'पैसा कसरी फिर्ता गरियो?',
+  'e.g. Rs. 850 to eSewa, ref 12345': 'जस्तै: रु. ८५० eSewa मा, रेफ १२३४५',
+  'Refunded: {0}': 'फिर्ता गरियो: {0}',
+  'Viewed a product': 'सामान हेरे',
+  'Added to cart': 'कार्टमा थपे',
+  'Opened checkout': 'चेकआउट खोले',
+  'Placed an order': 'अर्डर गरे',
+  'Could not load the funnel': 'फनेल लोड गर्न सकिएन',
+  '↓ {0}% continue': '↓ {0}% अगाडि बढे',
+  '{0}% of people who viewed a product placed an order.':
+      'सामान हेर्नेमध्ये {0}% ले अर्डर गरे।',
+  'Each person counts once per step per day. The biggest drop shows where to improve first.':
+      'हरेक व्यक्ति दिनमा एक चरणमा एक पटक मात्र गनिन्छ। सबैभन्दा ठूलो गिरावटले पहिले कहाँ सुधार्ने देखाउँछ।',
+  'Punya points': 'पुण्य अंक',
+  'Use {0} Punya points': '{0} पुण्य अंक प्रयोग गर्नुहोस्',
+  'Save Rs.{0} · you have {1}': 'रु.{0} बचत · तपाईंसँग {1} छ',
+  'You have {0}. Points can pay up to 20% of the items.':
+      'तपाईंसँग {0} छ। अंकले सामानको २०% सम्म तिर्न सकिन्छ।',
+  'Could not load your points': 'तपाईंका अंक लोड गर्न सकिएन',
+  'points · worth Rs.{0}': 'अंक · रु.{0} बराबर',
+  'How it works': 'कसरी काम गर्छ',
+  'Earn 1 point for every Rs.{0} once your order is delivered.':
+      'अर्डर डेलिभर भएपछि हरेक रु.{0} मा १ अंक कमाउनुहोस्।',
+  'Each point is Rs.1 off at checkout, up to {0}% of the items.':
+      'चेकआउटमा हरेक अंक रु.१ छुट, सामानको {0}% सम्म।',
+  'Points from a returned order are taken back; points used on a cancelled order come back.':
+      'फिर्ता गरिएको अर्डरका अंक हटाइन्छ; रद्द अर्डरमा प्रयोग गरेका अंक फिर्ता आउँछन्।',
+  'History': 'इतिहास',
+  'Your first delivered order earns points.':
+      'तपाईंको पहिलो डेलिभर भएको अर्डरले अंक कमाउँछ।',
+  'What went wrong?': 'के समस्या भयो?',
+  'Tell us more (optional)': 'थप बताउनुहोस् (ऐच्छिक)',
+  'Punya points −Rs.{0}': 'पुण्य अंक −रु.{0}',
+  'Damaged': 'बिग्रिएको',
+  'Wrong item': 'गलत सामान',
+  'Missing item': 'सामान नपुगेको',
+  'Poor quality': 'गुणस्तर कमजोर',
+  "Shop's own rider": 'पसलकै राइडर',
+  'Other courier': 'अर्को कुरियर',
+  'Rider: {0}': 'राइडर: {0}',
+  'Track parcel': 'पार्सल ट्र्याक गर्नुहोस्',
+  'Call rider': 'राइडरलाई फोन गर्नुहोस्',
+  'Too many attempts. Try again in a moment, or use your password.':
+      'धेरै पटक प्रयास भयो। केही बेरपछि फेरि प्रयास गर्नुहोस्, वा पासवर्ड प्रयोग गर्नुहोस्।',
+  "Couldn't check your fingerprint or face. Please try again.":
+      'फिंगरप्रिन्ट वा अनुहार जाँच्न सकिएन। फेरि प्रयास गर्नुहोस्।',
+  'Use Face ID to continue': 'जारी राख्न Face ID प्रयोग गर्नुहोस्',
+  'Use your face to continue': 'जारी राख्न आफ्नो अनुहार प्रयोग गर्नुहोस्',
+  'Use Touch ID to continue': 'जारी राख्न Touch ID प्रयोग गर्नुहोस्',
+  'Use your fingerprint to continue':
+      'जारी राख्न फिंगरप्रिन्ट प्रयोग गर्नुहोस्',
+  "Use your phone's screen lock to continue":
+      'जारी राख्न फोनको स्क्रिन लक प्रयोग गर्नुहोस्',
   'A: {0}': 'उत्तर: {0}',
   'Q: {0}': 'प्रश्न: {0}',
   'Add a date': 'मिति थप्नुहोस्',
   'Add a family puja date': 'पारिवारिक पूजा मिति थप्नुहोस्',
   'Add a name first.': 'पहिले नाम लेख्नुहोस्।',
-  "Add a parent's shraddha, a barsik or a birthday puja. We'll remind you a week before, with the puja list ready.": 'आमाबुबाको श्राद्ध, बर्खी वा जन्मदिनको पूजा थप्नुहोस्। हामी एक हप्ता अघि पूजा सूचीसहित सम्झाउँछौं।',
+  "Add a parent's shraddha, a barsik or a birthday puja. We'll remind you a week before, with the puja list ready.":
+      'आमाबुबाको श्राद्ध, बर्खी वा जन्मदिनको पूजा थप्नुहोस्। हामी एक हप्ता अघि पूजा सूचीसहित सम्झाउँछौं।',
   'Add photos': 'फोटो थप्नुहोस्',
   'Add {0} items · Rs.{1}': '{0} सामान थप्नुहोस् · रु.{1}',
   'Anniversary': 'वार्षिकोत्सव',
@@ -1225,23 +1485,27 @@ const Map<String, String> neStrings = {
   'Could not load your dates': 'तपाईंका मितिहरू खुलेनन्',
   'Day on the Nepali calendar': 'नेपाली पात्रोको गते',
   'Download spreadsheet': 'स्प्रेडसिट डाउनलोड',
-  'Everything in stock has sold recently.': 'स्टकमा भएका सबै सामान भर्खरै बिकेका छन्।',
+  'Everything in stock has sold recently.':
+      'स्टकमा भएका सबै सामान भर्खरै बिकेका छन्।',
   'Family dates': 'पारिवारिक मिति',
   'Family puja dates': 'पारिवारिक पूजा मिति',
   'Get the puja list': 'पूजा सूची हेर्नुहोस्',
-  'In stock, but no sales for 60 days. Try a discount or a festival tag.': 'स्टकमा छ तर ६० दिनदेखि बिकेको छैन। छुट वा चाडको ट्याग राखेर हेर्नुहोस्।',
+  'In stock, but no sales for 60 days. Try a discount or a festival tag.':
+      'स्टकमा छ तर ६० दिनदेखि बिकेको छैन। छुट वा चाडको ट्याग राखेर हेर्नुहोस्।',
   'In {0} days · {1}': '{0} दिनमा · {1}',
   'Insights': 'जानकारी',
   'Listening…': 'सुन्दैछ…',
   'Mobile number': 'मोबाइल नम्बर',
   'Never miss a family puja': 'पारिवारिक पूजा नबिर्सनुहोस्',
   'No questions waiting': 'कुनै प्रश्न बाँकी छैन',
-  'No questions yet. Ask about size, material or what is in the pack.': 'अहिलेसम्म प्रश्न छैन। साइज, धातु वा प्याकेटमा के छ भनेर सोध्नुहोस्।',
+  'No questions yet. Ask about size, material or what is in the pack.':
+      'अहिलेसम्म प्रश्न छैन। साइज, धातु वा प्याकेटमा के छ भनेर सोध्नुहोस्।',
   'No sales in the last 30 days yet.': 'पछिल्लो ३० दिनमा बिक्री भएको छैन।',
   'Not selling': 'नबिकेका',
   'Other puja': 'अन्य पूजा',
   'Packing slip': 'प्याकिङ स्लिप',
-  'Pick one of each, or skip what you already have.': 'हरेकबाट एउटा छान्नुहोस्, घरमा भएको छोड्नुहोस्।',
+  'Pick one of each, or skip what you already have.':
+      'हरेकबाट एउटा छान्नुहोस्, घरमा भएको छोड्नुहोस्।',
   'Question removed': 'प्रश्न हटाइयो',
   'Questions': 'प्रश्नहरू',
   'Rs.{0} {1}': 'रु.{0} {1}',
@@ -1249,12 +1513,16 @@ const Map<String, String> neStrings = {
   'Search by voice': 'बोलेर खोज्नुहोस्',
   'Send': 'पठाउनुहोस्',
   'Send again': 'फेरि पठाउनुहोस्',
-  "Sent to the seller. We'll let you know when they answer.": 'विक्रेतालाई पठाइयो। उत्तर आएपछि हामी जानकारी दिन्छौं।',
+  "Sent to the seller. We'll let you know when they answer.":
+      'विक्रेतालाई पठाइयो। उत्तर आएपछि हामी जानकारी दिन्छौं।',
   'Stop listening': 'सुन्न रोक्नुहोस्',
-  'This buyer refused {0} cash on delivery orders before': 'यो ग्राहकले पहिले {0} वटा क्यास अन डेलिभरी अर्डर अस्वीकार गरेका छन्',
-  'Voice search needs microphone access. You can allow it in Settings.': 'बोलेर खोज्न माइक्रोफोन अनुमति चाहिन्छ। सेटिङमा अनुमति दिनुहोस्।',
+  'This buyer refused {0} cash on delivery orders before':
+      'यो ग्राहकले पहिले {0} वटा क्यास अन डेलिभरी अर्डर अस्वीकार गरेका छन्',
+  'Voice search needs microphone access. You can allow it in Settings.':
+      'बोलेर खोज्न माइक्रोफोन अनुमति चाहिन्छ। सेटिङमा अनुमति दिनुहोस्।',
   'We sent a 6-digit code to {0}.': '{0} मा ६ अङ्कको कोड पठाइयो।',
-  'When a buyer asks about one of your products, it shows up here.': 'ग्राहकले तपाईंको सामानबारे सोधेको प्रश्न यहाँ देखिन्छ।',
+  'When a buyer asks about one of your products, it shows up here.':
+      'ग्राहकले तपाईंको सामानबारे सोधेको प्रश्न यहाँ देखिन्छ।',
   'Your answer': 'तपाईंको उत्तर',
   "e.g. Ba's shraddha": 'जस्तै: बुबाको श्राद्ध',
   'e.g. Is this pure copper?': 'जस्तै: यो शुद्ध तामाको हो?',

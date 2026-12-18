@@ -31,6 +31,7 @@ class _FakeOrderRepository implements OrderRepository {
     String? giftMessage,
     String? deliverySlot,
     String? codOtp,
+    int usePoints = 0,
   }) async {
     calls.add('createOrder(items: ${items.length}, address: $shippingAddress, '
         'method: $paymentMethod, key: $idempotencyKey)');

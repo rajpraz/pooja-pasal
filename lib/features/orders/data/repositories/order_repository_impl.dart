@@ -39,6 +39,7 @@ class OrderRepositoryImpl implements OrderRepository {
     String? giftMessage,
     String? deliverySlot,
     String? codOtp,
+    int usePoints = 0,
   }) {
     return _dataSource.createOrder(
       items: items,
@@ -54,6 +55,7 @@ class OrderRepositoryImpl implements OrderRepository {
       giftMessage: giftMessage,
       deliverySlot: deliverySlot,
       codOtp: codOtp,
+      usePoints: usePoints,
     );
   }
 

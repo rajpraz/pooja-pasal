@@ -49,6 +49,13 @@ class OrderShopShare {
   final String status;
   final bool cashCollected;
 
+  /// Who carries this part (`own_rider`, `pathao`, …) and how to follow it.
+  final String? courier;
+  final String? trackingCode;
+  final String? trackingUrl;
+  final String? riderName;
+  final String? riderPhone;
+
   const OrderShopShare({
     required this.sellerId,
     required this.shopName,
@@ -60,7 +67,14 @@ class OrderShopShare {
     this.earning,
     this.status = 'pending',
     this.cashCollected = false,
+    this.courier,
+    this.trackingCode,
+    this.trackingUrl,
+    this.riderName,
+    this.riderPhone,
   });
+
+  bool get hasTracking => courier != null && courier!.isNotEmpty;
 
   /// A bill exists once the shop has confirmed (and stays if cancelled
   /// later, stamped as such by the server).
@@ -77,6 +91,11 @@ class OrderShopShare {
         earning: map['earning'] == null ? null : map.dbl('earning'),
         status: map.str('status', 'pending'),
         cashCollected: map.flag('cashCollected'),
+        courier: map.strOrNull('courier'),
+        trackingCode: map.strOrNull('trackingCode'),
+        trackingUrl: map.strOrNull('trackingUrl'),
+        riderName: map.strOrNull('riderName'),
+        riderPhone: map.strOrNull('riderPhone'),
       );
 }
 
@@ -137,6 +156,9 @@ class PoojaOrder {
   final double subtotal;
   final double deliveryFee;
   final double discount;
+
+  /// Reward points used on this order (Rs. 1 each).
+  final int pointsUsed;
   final double tax;
   final double totalAmount;
   final String status;
@@ -202,6 +224,7 @@ class PoojaOrder {
     this.subtotal = 0,
     this.deliveryFee = 0,
     this.discount = 0,
+    this.pointsUsed = 0,
     this.tax = 0,
     this.paymentStatus = 'pending',
     this.paymentMethod = 'cod',
@@ -241,6 +264,7 @@ class PoojaOrder {
       subtotal: map.dbl('subtotal'),
       deliveryFee: map.dbl('deliveryFee'),
       discount: map.dbl('discount'),
+      pointsUsed: map.integer('pointsUsed'),
       tax: map.dbl('tax'),
       totalAmount: map.dbl('totalAmount'),
       status: map.str('status', 'pending'),

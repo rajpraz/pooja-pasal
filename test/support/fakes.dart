@@ -163,6 +163,7 @@ class FakeOrderRepository implements OrderRepository {
     String? giftMessage,
     String? deliverySlot,
     String? codOtp,
+    int usePoints = 0,
   }) async {
     if (error != null) throw error!;
     placed.add({
@@ -177,6 +178,7 @@ class FakeOrderRepository implements OrderRepository {
       if (isGift) 'isGift': giftMessage ?? '',
       if (deliverySlot != null) 'deliverySlot': deliverySlot,
       if (codOtp != null) 'codOtp': codOtp,
+      if (usePoints > 0) 'usePoints': usePoints,
     });
     return result;
   }

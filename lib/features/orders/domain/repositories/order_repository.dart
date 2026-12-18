@@ -31,6 +31,7 @@ abstract class OrderRepository {
     String? giftMessage,
     String? deliverySlot,
     String? codOtp,
+    int usePoints = 0,
   });
 
   /// Requests a status change; the backend validates whether the

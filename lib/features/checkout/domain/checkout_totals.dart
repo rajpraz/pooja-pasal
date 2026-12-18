@@ -13,12 +13,16 @@ class CheckoutTotals {
   final double bundleDiscount;
   final double tax;
 
+  /// Reward points taken off (Rs. 1 each).
+  final double pointsDiscount;
+
   const CheckoutTotals(
       {required this.subtotal,
       required this.discount,
       required this.deliveryFee,
       this.bundleDiscount = 0,
-      this.tax = 0});
+      this.tax = 0,
+      this.pointsDiscount = 0});
 
   /// The server's quote: what will actually be charged.
   factory CheckoutTotals.fromQuote(CheckoutQuote quote) => CheckoutTotals(
@@ -27,6 +31,7 @@ class CheckoutTotals {
         bundleDiscount: quote.bundleDiscount,
         deliveryFee: quote.deliveryFee,
         tax: quote.tax,
+        pointsDiscount: quote.pointsUsed.toDouble(),
       );
 
   /// [items] priced as the server reported them; [fallbackSubtotal] is used
@@ -48,5 +53,6 @@ class CheckoutTotals {
     );
   }
 
-  double get total => subtotal - discount - bundleDiscount + deliveryFee + tax;
+  double get total =>
+      subtotal - discount - bundleDiscount - pointsDiscount + deliveryFee + tax;
 }

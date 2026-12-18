@@ -113,6 +113,10 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   /// The server's price for this cart, coupon and fulfilment. Null until
   /// it arrives (or if it can't be fetched): the local estimate shows then.
   CheckoutQuote? _quote;
+
+  /// The buyer turned on "use Punya points". The server caps how many.
+  bool _usePoints = false;
+  int get _pointsToUse => _usePoints ? 1000000 : 0;
   int _quoteRequest = 0;
 
   bool get _pickup => _fulfilment == 'pickup';
@@ -330,7 +334,8 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
         items: _cartItems,
         couponCode: couponCode,
         fulfilment: fulfilment,
-        city: _city);
+        city: _city,
+        usePoints: _pointsToUse);
     if (!mounted || request != _quoteRequest) return null;
     return quote;
   }
@@ -440,6 +445,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
               giftMessage: _giftController.text,
               deliverySlot: _pickup ? null : _deliverySlot,
               codOtp: codOtp,
+              usePoints: _quote?.pointsUsed ?? 0,
             );
       } on AppFunctionException catch (e) {
         if (!mounted) return;
@@ -722,6 +728,19 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                         onRemove: _removeCoupon,
                       ),
                     ),
+                    if ((_quote?.pointsBalance ?? 0) > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 18),
+                        child: PointsOption(
+                          balance: _quote!.pointsBalance,
+                          usable: _quote!.pointsMax,
+                          using: _usePoints,
+                          onChanged: (on) {
+                            setState(() => _usePoints = on);
+                            unawaited(_refreshQuote());
+                          },
+                        ),
+                      ),
                     CheckoutSection(
                       key: _paymentKey,
                       title: s.paymentMethod,

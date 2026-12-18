@@ -328,9 +328,35 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                     fontSize: AppText.display,
                     fontWeight: FontWeight.w700,
                     color: colors.text)),
+            if (product.onSale)
+              Text(tr('Rs.{0}', [amount(product.regularPrice)]),
+                  style: TextStyle(
+                      fontSize: AppText.body,
+                      color: colors.muted,
+                      decoration: TextDecoration.lineThrough)),
             _StockChip(product: product),
           ],
         ),
+        if (product.onSale && product.saleEndsAt != null) ...[
+          const SizedBox(height: AppSpace.xs),
+          Row(
+            key: const ValueKey('sale-ends'),
+            children: [
+              Icon(Icons.local_fire_department_outlined,
+                  size: 18, color: colors.error),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                    tr('{0}% off · sale ends {1}', [
+                      product.salePercentOff,
+                      saleEndsLabel(product.saleEndsAt!),
+                    ]),
+                    style: TextStyle(
+                        color: colors.error, fontWeight: FontWeight.w600)),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: AppSpace.lg),
 
         // ---- Who sells it, and how it reaches you
@@ -723,4 +749,18 @@ class _WishlistButton extends ConsumerWidget {
       onPressed: onPressed,
     );
   }
+}
+
+/// "today 6 PM", "tomorrow" or a date, for when a flash sale ends.
+String saleEndsLabel(DateTime endsAt, {DateTime? now}) {
+  final local = endsAt.toLocal();
+  final today = DateUtils.dateOnly(now ?? DateTime.now());
+  final day = DateUtils.dateOnly(local);
+  final diff = day.difference(today).inDays;
+  if (diff <= 0) {
+    final h = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    return tr('today {0} {1}', [h, local.hour < 12 ? 'AM' : 'PM']);
+  }
+  if (diff == 1) return tr('tomorrow');
+  return '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}';
 }

@@ -8,6 +8,7 @@ import 'package:pooja_pasal/core/l10n/strings.dart';
 import 'package:pooja_pasal/core/l10n/tr.dart';
 import 'package:pooja_pasal/core/utils/error_mapper.dart';
 import 'package:pooja_pasal/core/widgets/feedback.dart';
+import 'package:pooja_pasal/features/repeat_orders/monthly_box.dart';
 import 'package:pooja_pasal/features/repeat_orders/repeat_order.dart';
 import 'package:pooja_pasal/shared/widgets/loading_view.dart';
 
@@ -34,22 +35,29 @@ class RepeatOrdersPage extends ConsumerWidget {
         loading: () => const LoadingView(),
         error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
         data: (list) => list.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(
-                        tr('No repeat orders yet. Put items in your cart, then choose "Order these regularly".'),
-                        textAlign: TextAlign.center),
-                    TextButton(
-                        onPressed: () => context.push(RouteNames.cart),
-                        child: Text(tr('Go to cart'))),
-                  ]),
-                ),
+            ? ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  const MonthlyBoxCard(),
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Text(
+                            tr('No repeat orders yet. Put items in your cart, then choose "Order these regularly".'),
+                            textAlign: TextAlign.center),
+                        TextButton(
+                            onPressed: () => context.push(RouteNames.cart),
+                            child: Text(tr('Go to cart'))),
+                      ]),
+                    ),
+                  ),
+                ],
               )
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  const MonthlyBoxCard(),
                   for (final order in list)
                     Card(
                       child: Padding(

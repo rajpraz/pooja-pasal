@@ -202,6 +202,18 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       Icons.event_note_outlined,
                       tr('Family puja dates'),
                       () => context.push(RouteNames.pujaDates)),
+                  _tile(context, Icons.stars_rounded, tr('Punya points'),
+                      () => context.push(RouteNames.points)),
+                  _tile(
+                      context,
+                      Icons.self_improvement_outlined,
+                      tr('Book a pandit'),
+                      () => context.push(RouteNames.pandits)),
+                  _tile(
+                      context,
+                      Icons.inventory_outlined,
+                      tr('Bulk & temple orders'),
+                      () => context.push(RouteNames.bulkOrders)),
                   _tile(context, Icons.favorite_border, tr('Wishlist'),
                       () => context.push(RouteNames.wishlist)),
                   _tile(context, Icons.location_on_outlined, tr('Addresses'),

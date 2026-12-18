@@ -39,30 +39,61 @@ class AdminOrderDetailPage extends ConsumerWidget {
 
   Future<void> _changeStatus(
       BuildContext context, WidgetRef ref, String orderId, String to) async {
+    // A refund needs a record of how the money went back (shown to the
+    // buyer in the order history).
+    final refund = to == 'refunded';
+    final noteController = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(tr('Mark order as {0}?', [to])),
-        content: Text(to == 'cancelled' || to == 'returned' || to == 'refunded'
-            ? tr('This may restore reserved stock and cannot be undone.')
-            : tr('The buyer will be notified of this change.')),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(tr('Cancel'))),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(tr('Confirm'),
-                style: TextStyle(color: orderStatusColor(to))),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setState) => AlertDialog(
+          title: Text(tr('Mark order as {0}?', [to])),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(to == 'cancelled' || to == 'returned' || refund
+                  ? tr('This may restore reserved stock and cannot be undone.')
+                  : tr('The buyer will be notified of this change.')),
+              if (refund) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  key: const ValueKey('refund-note'),
+                  controller: noteController,
+                  maxLength: 300,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                      labelText: tr('How was it refunded?'),
+                      hintText: tr('e.g. Rs. 850 to eSewa, ref 12345')),
+                ),
+              ],
+            ],
           ),
-        ],
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(tr('Cancel'))),
+            TextButton(
+              key: const ValueKey('status-confirm'),
+              onPressed: refund && noteController.text.trim().length < 3
+                  ? null
+                  : () => Navigator.pop(dialogContext, true),
+              child: Text(tr('Confirm'),
+                  style: TextStyle(color: orderStatusColor(to))),
+            ),
+          ],
+        ),
       ),
     );
+    final note = noteController.text.trim();
+    noteController.dispose();
     if (confirmed != true || !context.mounted) return;
 
     try {
       await ref.read(orderControllerProvider.notifier).updateStatus(
-          orderId: orderId, status: to, note: tr('Updated by admin'));
+          orderId: orderId,
+          status: to,
+          note: refund ? tr('Refunded: {0}', [note]) : tr('Updated by admin'));
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(tr('Order marked as {0}.', [to]))));

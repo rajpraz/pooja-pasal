@@ -138,6 +138,11 @@ class AdminMorePage extends ConsumerWidget {
                 tr('View accounts, grant admin access'), RouteNames.adminUsers),
             _Item(Icons.rate_review_outlined, tr('Reviews'),
                 tr('Moderate buyer reviews'), RouteNames.adminReviews),
+            _Item(
+                Icons.inventory_outlined,
+                tr('Bulk requests'),
+                tr('Temple and group quotes to follow up'),
+                RouteNames.adminBulkRequests),
           ]),
           _Group(title: tr('Money'), items: [
             _Item(
@@ -145,6 +150,11 @@ class AdminMorePage extends ConsumerWidget {
                 tr('Seller payouts'),
                 tr('Who owes whom, record payments'),
                 RouteNames.adminSettlements),
+            _Item(
+                Icons.filter_alt_outlined,
+                tr('Shopping funnel'),
+                tr('Where buyers drop off before ordering'),
+                RouteNames.adminFunnel),
           ]),
           _Group(title: tr('App'), items: [
             _Item(Icons.palette_outlined, tr('Appearance & language'),

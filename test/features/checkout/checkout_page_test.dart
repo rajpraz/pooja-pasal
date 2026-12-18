@@ -31,6 +31,7 @@ class _FakePricing implements CheckoutPricing {
     String? couponCode,
     String fulfilment = 'delivery',
     String? city,
+    int usePoints = 0,
   }) async {
     fulfilments.add(fulfilment);
     cities.add(city);

@@ -23,7 +23,11 @@ class NewRepeatOrderPage extends ConsumerStatefulWidget {
   /// "Get it every week" passes just that product).
   final List<CartItem>? items;
 
-  const NewRepeatOrderPage({super.key, this.items});
+  /// `weekly` unless a preset (the monthly box) says otherwise.
+  final String initialFrequency;
+
+  const NewRepeatOrderPage(
+      {super.key, this.items, this.initialFrequency = 'weekly'});
 
   @override
   ConsumerState<NewRepeatOrderPage> createState() => _NewRepeatOrderPageState();
@@ -34,7 +38,7 @@ class _NewRepeatOrderPageState extends ConsumerState<NewRepeatOrderPage> {
   List<Address> _addresses = const [];
   Address? _address;
   String? _city;
-  String _frequency = 'weekly';
+  late String _frequency = widget.initialFrequency;
   late DateTime _start = _tomorrow.add(const Duration(days: 1));
   bool _saving = false;
 

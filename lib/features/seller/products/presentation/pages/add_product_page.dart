@@ -99,7 +99,7 @@ class _AddProductFormState extends ConsumerState<_AddProductForm> {
     final existing = widget.existing;
     if (existing != null) {
       _nameController.text = existing.name;
-      _priceController.text = existing.price.toString();
+      _priceController.text = existing.regularPrice.toString();
       _stockController.text = existing.stock.toString();
       _descriptionController.text = existing.description;
       _barcodeController.text = existing.barcode;

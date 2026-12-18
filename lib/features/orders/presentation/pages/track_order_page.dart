@@ -10,6 +10,7 @@ import 'package:pooja_pasal/core/widgets/refreshable.dart';
 import 'package:pooja_pasal/features/orders/domain/entities/order.dart';
 import 'package:pooja_pasal/features/orders/domain/order_labels.dart';
 import 'package:pooja_pasal/features/orders/presentation/providers/order_providers.dart';
+import 'package:pooja_pasal/features/orders/presentation/widgets/delivery_tracking_card.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/puja_date_info.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/reorder_action.dart';
 import 'package:pooja_pasal/features/orders/presentation/widgets/retry_payment_action.dart';
@@ -175,28 +176,65 @@ class _OrderTrackBody extends ConsumerWidget {
   /// restocks it and lets the seller and admin know).
   Future<void> _requestReturn(BuildContext context, WidgetRef ref) async {
     final reason = TextEditingController();
+    final reasons = returnReasons;
+    String? picked;
     final submitted = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(tr('Request a return?')),
-        content: TextField(
-          controller: reason,
-          autofocus: true,
-          maxLines: 3,
-          decoration: InputDecoration(
-              hintText: tr('What went wrong? (damaged, wrong item…)')),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setState) => AlertDialog(
+          title: Text(tr('Request a return?')),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tr('What went wrong?')),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final r in reasons)
+                      ChoiceChip(
+                        key: ValueKey('return-reason-${reasons.indexOf(r)}'),
+                        label: Text(r),
+                        selected: picked == r,
+                        onSelected: (_) => setState(() => picked = r),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const ValueKey('return-details'),
+                  controller: reason,
+                  maxLines: 3,
+                  maxLength: 400,
+                  decoration:
+                      InputDecoration(hintText: tr('Tell us more (optional)')),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(tr('Not now'))),
+            TextButton(
+                key: const ValueKey('return-submit'),
+                onPressed: picked == null
+                    ? null
+                    : () => Navigator.pop(dialogContext, true),
+                child: Text(tr('Request Return'))),
+          ],
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(tr('Not now'))),
-          TextButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(tr('Request Return'))),
-        ],
       ),
     );
-    final note = reason.text.trim();
+    final details = reason.text.trim();
+    final note = picked == null
+        ? details
+        : details.isEmpty
+            ? picked!
+            : '${picked!}: $details';
     reason.dispose();
     if (submitted != true || !context.mounted) return;
     try {
@@ -294,6 +332,8 @@ class _OrderTrackBody extends ConsumerWidget {
                         : tr('Coupon {0}', [order.couponCode]),
                     amount(order.discount)
                   ]),
+                if (order.pointsUsed > 0)
+                  tr('Punya points −Rs.{0}', [order.pointsUsed]),
                 order.isPickup
                     ? tr('Store pickup (free)')
                     : tr('Delivery Rs.{0}', [amount(order.deliveryFee)]),
@@ -415,6 +455,7 @@ class _OrderTrackBody extends ConsumerWidget {
             ),
           ],
         ),
+        DeliveryTrackingCard(order: order),
         if (order.shops.isNotEmpty) ShopPartsCard(order: order),
         const SizedBox(height: 20),
         Text(tr('Items'),
@@ -510,3 +551,13 @@ class _OrderTrackBody extends ConsumerWidget {
     );
   }
 }
+
+/// Why a buyer returns an order; the first part of the note the shop and
+/// admin see.
+List<String> get returnReasons => [
+      tr('Damaged'),
+      tr('Wrong item'),
+      tr('Missing item'),
+      tr('Poor quality'),
+      tr('Other'),
+    ];

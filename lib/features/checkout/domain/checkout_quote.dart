@@ -70,6 +70,12 @@ class CheckoutQuote {
   final List<QuoteShop> shops;
   final List<QuoteBundle> bundles;
 
+  /// Reward points applied (1 point = Rs. 1), the buyer's balance, and the
+  /// most this order can take.
+  final int pointsUsed;
+  final int pointsBalance;
+  final int pointsMax;
+
   const CheckoutQuote({
     required this.subtotal,
     required this.total,
@@ -83,6 +89,9 @@ class CheckoutQuote {
     this.needsCity = false,
     this.shops = const [],
     this.bundles = const [],
+    this.pointsUsed = 0,
+    this.pointsBalance = 0,
+    this.pointsMax = 0,
   });
 
   /// From a quote (`couponDiscount`, `bundleDiscount`) or the cart summary
@@ -106,5 +115,8 @@ class CheckoutQuote {
             .map((b) => QuoteBundle(
                 kitName: b.str('kitName'), discount: b.dbl('discount')))
             .toList(),
+        pointsUsed: map.integer('pointsUsed'),
+        pointsBalance: map.integer('pointsBalance'),
+        pointsMax: map.integer('pointsMax'),
       );
 }
